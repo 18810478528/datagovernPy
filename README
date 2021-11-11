@@ -26,7 +26,8 @@
 
 二、启动
 
-gunicorn -c gunicorn_conf.py manage:app
+部署：gunicorn -c gunicorn_conf.py manage:app
+调试：python manager.py runserver
 
 三、添加接口
 1. cube/__init__.py

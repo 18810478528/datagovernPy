@@ -1,0 +1,38 @@
+一、结构
+
+.
+├── cube   后端代码
+│  ├── cube_algorithm            算法模块
+│  ├── cube_api                  接口模块
+│  ├── cube_tools                工具模块（本体相关工具）
+│  ├── database                  数据库模块
+│  ├── admin                     管理模块
+│  ├── __init__.py               初始化app
+│  └── utils                     公共模块
+│      ├── base_func.py              公共函数
+│      ├── constant.py               公共常量
+├── config.py                   配置文件：数据库、路径等
+├── setting.py                  设置文件：设置文件
+├── gunicorn_5001.py            gunicorn 启动文件
+├── logs                        日志
+├── manage.py                   flask 启动文件
+├── initialization.py           初始化操作
+├── README.md                  
+├── requirements_api.txt        api 依赖
+├── requirements_algorithm.txt  algorithm 依赖
+└── templates                   html 文件
+└── static                      静态  文件
+ 
+
+二、启动
+
+gunicorn -c gunicorn_conf.py manage:app
+
+三、添加接口
+1. cube/__init__.py
+例：
+from cube.cube_api.relation_extract import relation_blue
+app.register_blueprint(relation_blue)
+
+2. cube/cube_api/功能模块/__init__.py
+定义

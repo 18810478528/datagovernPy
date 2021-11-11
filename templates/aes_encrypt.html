@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+{% block main_content %}
+<!-- /.content-header -->
+<!-- 主体内容 -->
+<hr>
+<section class="content">
+  <div class="container-fluid">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        {% include 'include/flush.html' %}
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">AES加密</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/admin/aes/1" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传文件（txt）</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="file" class="form-control" id="exampleInputFile" name="file">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6"></div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">AES解密</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/admin/aes/0" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传文件（model）</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="file" class="form-control" name="file">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+    </div>
+  </div>
+</section>
+<!-- /.content -->
+{% endblock main_content %}

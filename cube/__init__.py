@@ -1,0 +1,27 @@
+from flask import Flask
+# 导入flask_session扩展，可以指定服务器端session的存储和签名
+from flask_session import Session
+# 导入配置信息
+from setting import app_mode, setup_log
+
+
+# 定义函数，工厂函数，通过传入不同的参数，来生产不同的app
+def create_app(mode_name):
+    # flask app
+    app = Flask(__name__)
+    app.static_folder = '../static'
+    app.template_folder = '../templates'
+    # 项目日志
+    setup_log(mode_name)
+    # 其他配置
+    app.config.from_object(app_mode[mode_name])
+    # 实例化Session
+    Session(app)
+    # 注册蓝图
+    from cube.admin import admin_blue
+    app.register_blueprint(admin_blue)
+
+    from cube.cube_api.fragmentation import fra_blue
+    app.register_blueprint(fra_blue)
+
+    return app

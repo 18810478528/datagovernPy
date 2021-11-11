@@ -1,0 +1,123 @@
+<div class="modal fade update" tabindex="-1" role="dialog" id="add">
+  <div class="modal-dialog" role="document">
+    <form id="addform" action="{{request.path}}" method="post" enctype="multipart/form-data">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Add</h4>
+      </div>
+      <div class="modal-body">
+          <div class="row">
+          {% for k in table_cols %}
+             {% if k=='uuid'%}
+                 {% if table_name=='business'%}
+                 {% else %}
+                 <div class="form-group col-md-12">
+                   <label>{{ k }}</label>
+                   <input type="file" class="form-control" name="file">
+                 </div>
+                 {% endif %}
+             {% elif k=='id'%}
+             {% else %}
+                <div class="form-group col-md-12">
+                   <label>{{ k }}</label>
+                   <input type="text" class="form-control" name={{ k }}>
+                </div>
+             {% endif %}
+          {% endfor %}
+          </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="submit" id="addsubmit" class="btn btn-primary">Save changes</button>
+      </div>
+    </div><!-- /.modal-content -->
+    </form>
+  </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<!-- /.update modal -->
+<div class="modal fade update" tabindex="-1" role="dialog" id="info_update">
+<div class="modal-dialog" role="document">
+<form id="updateForm">
+<div class="modal-content">
+  <div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    <h4 class="modal-title">Update</h4>
+  </div>
+  <div class="modal-body">
+      <div class="row">
+      {% for k in table_cols %}
+      {% if loop.index==1%}
+          <div class="col-md-6">
+            <div class="input-group input-group-md">
+               <span class="label-primary input-group-addon">{{ k }}</span>
+               <input type="text" class="form-control" name={{ k }} readonly>
+            </div>
+          </div>
+      {% elif k=='Date_Created'%}
+         <div class="col-md-6">
+            <div class="input-group input-group-md">
+               <span class="label-primary input-group-addon">{{ k }}</span>
+               <input type="text" class="form-control update_Date_Created" name={{ k }}>
+             </div>
+         </div>
+      {% elif k=='Date_PiChange'%}
+         <div class="col-md-6">
+            <div class="input-group input-group-md">
+               <span class="label-primary input-group-addon">{{ k }}</span>
+               <input type="text" class="form-control update_Date_PiChange" name={{ k }}>
+             </div>
+         </div>
+      {% elif k=='Date_Modified'%}
+      {% elif k=='Status'%}
+         <div class="col-md-6">
+            <div class="input-group input-group-md">
+               <span class="label-primary input-group-addon">{{ k }}</span>
+                <input list="statuslist" type="text" class="form-control" name="{{ k }}" autocomplete="off">
+                    <datalist id="statuslist">
+                        <option value="disabled">Disabled</option>
+                        <option value="enabled">Enabled</option>
+                        <option value="broken">Broken</option>
+                    </datalist>
+             </div>
+         </div>
+      {% else %}
+        <div class="col-md-6">
+            <div class="input-group input-group-md">
+               <span class="label-primary input-group-addon">{{ k }}</span>
+               <input type="text" class="form-control" name={{ k }}>
+             </div>
+        </div>
+      {% endif %}
+      {% endfor %}
+      </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+    <button type="button" class="btn btn-primary update_submit">Save changes</button></i>
+  </div>
+</div><!-- /.modal-content -->
+</form>
+</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<!-- /.delte modal -->
+<div class="modal modal-warning fade" id="info_delete">
+  <div class="modal-dialog">
+    <div class="modal-content message_align">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+        <h4 class="modal-title">Prompt information</h4>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete it? <br></p>
+      </div>
+      <div class="modal-footer">
+         <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+         <button id="info_del_btn" class="btn btn-success">Delete</button>
+      </div>
+    </div><!-- /.modal-content -->
+  </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+

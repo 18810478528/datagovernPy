@@ -21,12 +21,22 @@ class BasePathConfig:
     logs_path = root_path + '/logs/'
 
 
+class MysqlConfig:
+    host = '10.0.47.165'
+    # host = '127.0.0.1'
+    port = 3306
+    db_name = 'cube_admin'
+    mysql_user = 'admin'
+    mysql_password = 'Bmzt2016_mysql'
+
+
 class GraphDBConfig:
     db = "neo4j"
     url = "bolt://10.0.46.53:7687"
     auth = ("neo4j", "root")
     # url = "bolt://10.0.43.194/:7687"
     # auth = ("neo4j", "123456")
+    graph_import_path = r"D:\OwnSoftware_data\Neo4jDesktop\\relate-data\dbmss\dbms-09883d1c-f58e-4a56-ae34-521b9d0d285c\import\\"
 
 
 class MongoDBConfig:

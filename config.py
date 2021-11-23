@@ -2,7 +2,7 @@ import os
 
 
 class ProjectConfig:
-    host = '10.0.47.165'
+    host = '10.0.46.79'
     port = '5001'
     mode_name = 'development'  # production or development
 
@@ -18,31 +18,27 @@ class BasePathConfig:
     root_path = os.getcwd()
     templates_path = root_path + '/templates/'
     static_path = root_path + '/static/'
-    upload_path = root_path + '/../SemanticCube_data/upload_files/'
-    fast_dfs_conf_path = root_path + '/cube/database/fast_dfs/client.conf'
     logs_path = root_path + '/logs/'
-    algorithm_data_dir = root_path + "/cube/cube_algorithm/utils/"
 
 
-class MysqlConfig:
-    host = '10.0.47.165'
-    # host = '127.0.0.1'
-    port = 3306
-    db_name = 'cube_admin'
-    mysql_user = 'admin'
-    mysql_password = 'Bmzt2016_mysql'
+class GraphDBConfig:
+    db = "neo4j"
+    url = "bolt://10.0.46.53:7687"
+    auth = ("neo4j", "root")
+    # url = "bolt://10.0.43.194/:7687"
+    # auth = ("neo4j", "123456")
+
+
+class MongoDBConfig:
+    host = '10.0.46.53'
+    port = '27017'
+    user = 'admin'
+    pwd = 'Bmzt2016_admin'
+    db = 'data_db_govern'
 
 
 class RedisConfig:
-    host = '10.0.47.165'
-    port = 6379
-    db = 2
+    host = '10.0.46.130'
+    port = 46379
+    db = 15
     pwd = 'Bmzt2016_redis'
-
-
-class KeyWordBertServiceConfig:
-    host = "10.0.47.165"
-    port = 5555
-
-
-response_dict = {'status_code': 200}

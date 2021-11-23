@@ -33,14 +33,15 @@ class FastDfsBase(object):
 
 
 if __name__ == '__main__':
-    fast_dfs = FastDfsBase('10.0.47.165', 22122)
+    fast_dfs = FastDfsBase('10.0.45.231', 22122)
     # for i in [
     #     'group1/M00/00/2F/CgAugmDAdqqAZdoZAACTKDy9Tnw5073292',
     # ]:
     #     delete_res = fast_dfs.delete_file(i.encode())
     #     print(delete_res)
-    res1 = fast_dfs.upload_filename('upload_file_data/塔河油田T903井区三叠系油气藏工程设计.docx')
-    print(res1)
+    # 'group1/M00/00/F1/CgAt52GcMIuAD3tOAAAADvR7W1A689.csv'
+    # res1 = fast_dfs.upload_filename(r'C:\Users\huzhe\Downloads\reports.csv')
+
 
 
 

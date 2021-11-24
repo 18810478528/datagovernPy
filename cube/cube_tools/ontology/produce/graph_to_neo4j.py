@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import numpy as np
 
+from cube.database.mongo.base_func import MongoDBOP
 from cube.database.neo4j.base_func import GraPhBase
 from cube.database.redis.base_func import RedisBaseOP
 
@@ -10,10 +11,10 @@ from cube.database.redis.base_func import RedisBaseOP
 class CreateCOGraPhBase(GraPhBase):
     """概念本体入图库基类
     """
-    def __init__(self, ontology_type, co_path):
-        super().__init__(ontology_type)
-        self.ontology_type = ontology_type
-        self.co_path = co_path
+    def __init__(self, co_label_name):
+        super().__init__(co_label_name)
+        self.co_label_name = co_label_name
+        self.mongo_obj = MongoDBOP()
         self.cols = {'ConceptCO': '概念', 'ConditionCO': '条件', 'RangeCO': '值域', 'ConstraintCO': '约束', 'FeaturesCO': '特征'}
 
     @staticmethod
@@ -40,7 +41,7 @@ class CreateCOGraPhBase(GraPhBase):
         data = self.split_col_data(data, col_name)
         co_cypher = "UNWIND $data AS row " \
                     "WITH row WHERE row.{0} IS NOT NULL and row.{0} <> '' " \
-                    "MERGE (c:{1}:{2}{{rowID: row.ID, name: row.{0}}})".format(col_name, self.ontology_type, col)
+                    "MERGE (c:{1}:{2}{{rowID: row.ID, name: row.{0}}})".format(col_name, self.co_label_name, col)
         self.graph.run(co_cypher, data=data)
 
     def col_create_relationship(self, col):
@@ -55,7 +56,7 @@ class CreateCOGraPhBase(GraPhBase):
         upper_col = col.upper()
         cql = "MATCH (n:{0}:ConceptCO) " \
               "MATCH (a:{0}:{1}) WHERE a.rowID=n.rowID " \
-              "MERGE (n){2}[:{4}]{3}(a)".format(self.ontology_type, col, direction1, direction2, upper_col)
+              "MERGE (n){2}[:{4}]{3}(a)".format(self.co_label_name, col, direction1, direction2, upper_col)
         self.graph.run(cql)
 
 
@@ -65,7 +66,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
     def create_node_main(self):
         """创建节点主函数
         """
-        data = pd.read_csv(self.co_path, usecols=['ID', '概念', '条件', '值域', '约束', '特征'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['ID', '概念', '条件', '值域', '约束', '特征'])
         data.replace('\\', "\\\\", regex=False, inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
         with ThreadPoolExecutor(max_workers=5) as t:
@@ -95,7 +96,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
         """ 创建本体间关系
         :return:
         """
-        data = pd.read_csv(self.co_path, usecols=['ID', '继承'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['ID', '继承'])
         data.replace('\\', "\\\\", regex=False, inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
         data = self.split_col_data(data, '继承')
@@ -103,7 +104,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
               "WITH row WHERE row.继承 IS NOT NULL " \
               "MATCH (s:{0}:ConceptCO{{rowID: row.ID}}) " \
               "MATCH (f:{0}:ConceptCO{{name: row.继承}}) " \
-              "MERGE (s)-[:INHERIT]->(f)".format(self.ontology_type)
+              "MERGE (s)-[:INHERIT]->(f)".format(self.co_label_name)
         self.graph.run(cql, data=data)
 
     def create_co_graph(self):
@@ -125,10 +126,10 @@ class CreateCOGraPh(CreateCOGraPhBase):
 class CreateCOGraPhAttribute(object):
     """创建概念图谱属性
     """
-    def __init__(self, ontology_type, co_path):
-        self.ontology_type = ontology_type
-        self.co_path = co_path
-        self.graph_obj = GraPhBase(self.ontology_type)
+    def __init__(self, co_label_name):
+        self.co_label_name = co_label_name
+        self.graph_obj = GraPhBase(self.co_label_name)
+        self.mongo_obj = MongoDBOP()
 
     def get_all_name_type_code(self):
         """获取所有概念及其属性
@@ -137,7 +138,7 @@ class CreateCOGraPhAttribute(object):
         """获取概念对应属性
         :return:
         """
-        data = pd.read_csv(self.co_path, usecols=['概念', '条件', '值域', '约束', '特征'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['概念', '条件', '值域', '约束', '特征'])
         # 获取所有概念为一列
         name_data = pd.concat([data['概念'], data['条件'], data['值域'], data['约束'], data['特征']])
         name_data.drop_duplicates(inplace=True)
@@ -178,7 +179,7 @@ class CreateCOGraPhAttribute(object):
         """获取概念对应属性
         :return:
         """
-        data = pd.read_csv(self.co_path, usecols=['概念', '类别'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['概念', '类别'])
         data.columns = ['name', 'attribute']
         data.drop_duplicates(subset=['name'], inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
@@ -195,13 +196,13 @@ class CreateCOGraPhAttribute(object):
             co_cypher = "UNWIND $data AS row " \
                         "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
                         "MATCH (c:{0}{{name: row.name}}) " \
-                        "SET c.typeCode=row.attribute".format(self.ontology_type)
+                        "SET c.typeCode=row.attribute".format(self.co_label_name)
         else:
             data = self.get_all_name_category()
             co_cypher = "UNWIND $data AS row " \
                         "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
                         "MATCH (c:{0}{{name: row.name}}) " \
-                        "SET c.category=row.attribute".format(self.ontology_type)
+                        "SET c.category=row.attribute".format(self.co_label_name)
         self.graph_obj.graph.run(co_cypher, data=data)
 
     def create_attribute_main(self):

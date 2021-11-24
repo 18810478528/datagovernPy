@@ -4,6 +4,8 @@ import pandas as pd
 from py2neo import Graph
 
 from config import GraphDBConfig
+from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.para import co_head
 
 
 class COSupplementPartSpeech(object):
@@ -57,12 +59,13 @@ class COSupplementPartSpeech(object):
             words = []
         return feature_res
 
-    def supplement_part_of_speech(self, raw_file):
+    def supplement_part_of_speech(self, co_label_name):
         """补充词性
-        :param raw_file:
+        :param co_label_name:
         :return:
         """
-        data = pd.read_csv(raw_file, engine='python')
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         # 词性字典
         cx_dict = data.set_index(['概念'])['类型'].to_dict()
         graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
@@ -77,35 +80,38 @@ class COSupplementPartSpeech(object):
                 is_feature = self.judge_is_feature(paths, cx_dict)
                 feature_res = self.judge_is_relation(is_feature, paths, cx_dict)
                 data.loc[index, '词性'] = feature_res
-        data.to_csv(raw_file, index=False, encoding='utf-8-sig')
+        mongo_obj.insert_dataframe(co_label_name, data)
 
 
 class COSupplementOther(object):
     """补充概念本体重度、频度
     """
     @staticmethod
-    def supplement_importance(raw_file):
+    def supplement_importance(co_label_name):
         """补充重度
-        :param raw_file:
+        :param co_label_name:
         :return:
         """
-        data = pd.read_csv(raw_file, engine='python')
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         for index, row in data.iterrows():
             if pd.isna(row['重要度']) == 0:
                 continue
             if (row['词性'] in ['关联属性', '关联特征']) or row['类型'] == '标识信息':
                 data.loc[index, '重要度'] = 'M'
-        data.to_csv(raw_file, index=False, encoding='utf-8-sig')
+        mongo_obj = MongoDBOP()
+        mongo_obj.insert_dataframe(co_label_name, data)
 
     @staticmethod
-    def supplement_frequency(raw_file):
+    def supplement_frequency(co_label_name):
         """补充频度
-        :param raw_file:
+        :param co_label_name:
         :return:
         """
         frequency_mark = 'n'
         # 概念有时间、空间含义的
-        data = pd.read_csv(raw_file, engine='python')
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         screening_conditions = data['概念'].str.contains('日期|时间|年|月|日|.时.')
         data.loc[screening_conditions, '频度'] = frequency_mark
         screening_conditions = data['概念'].str.contains('深')
@@ -126,4 +132,5 @@ class COSupplementOther(object):
             if res:
                 row_id_list.extend(res[0]['res'])
         data.loc[data['ID'].isin(row_id_list), '频度'] = frequency_mark
-        data.to_csv(raw_file, index=False, encoding='utf-8-sig')
+        mongo_obj = MongoDBOP()
+        mongo_obj.insert_dataframe(co_label_name, data)

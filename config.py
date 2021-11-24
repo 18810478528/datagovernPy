@@ -53,3 +53,8 @@ class RedisConfig:
     port = 46379
     db = 15
     pwd = 'Bmzt2016_redis'
+
+
+class FastDfsConfig:
+    host = "10.0.45.231"
+    port = 22122

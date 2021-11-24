@@ -1,5 +1,6 @@
 import pandas as pd
 
+from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
 
 
@@ -10,16 +11,30 @@ class WordsToRedis(object):
         self.redis_obj = RedisBaseOP()
 
     def words_to_redis(self, words_file):
-        data = pd.read_csv(words_file, usecols=['概念', '类型代码', '是否专用'])
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(words_file, ['概念', '类型代码', '是否专用'])
         data.replace(r'\.', '', regex=False, inplace=True)
+        # 基础词
+        # # 类型代码
         base_data = data[data['概念'].apply(lambda x: len(str(x))) <= 3]
         type_code_data = base_data.dropna(axis=0, subset=['类型代码'])
         words_dict = type_code_data.set_index(['概念'])['类型代码'].to_dict()
         self.redis_obj.store_hash('words_dict_test', 'base_words', words_dict)
-        del words_dict
+        # # 专用
         base_data = base_data[base_data['是否专用'] == 'Y']
         words_dict = base_data.set_index(['概念'])['是否专用'].to_dict()
         self.redis_obj.store_hash('words_dict_test', 'base_special_words', words_dict)
+        del words_dict,
+        # 组合词
+        # # 类型代码
+        combine_data = data[data['概念'].apply(lambda x: len(str(x))) > 3]
+        type_code_data = combine_data.dropna(axis=0, subset=['类型代码'])
+        words_dict = type_code_data.set_index(['概念'])['类型代码'].to_dict()
+        self.redis_obj.store_hash('words_dict_test', 'combine_words', words_dict)
+        # # 专用
+        combine_data = combine_data[combine_data['是否专用'] == 'Y']
+        words_dict = combine_data.set_index(['概念'])['是否专用'].to_dict()
+        self.redis_obj.store_hash('words_dict_test', 'combine_special_words', words_dict)
 
 
 if __name__ == '__main__':

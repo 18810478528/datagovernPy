@@ -1,11 +1,14 @@
 import pandas as pd
 
+from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.para import co_head
+
 
 class LinearFeedbackSupplement(object):
     """线性结果反馈补充本体
     """
     @staticmethod
-    def supplement_main(co_path, linear_path):
+    def supplement_main(co_label_name, linear_path):
         split_fh = '；'
         # 筛选有改变的元素
         linear_data = pd.read_csv(linear_path, usecols=['要素名称', '同义词', '继承关系', '必须删除的继承'])
@@ -13,8 +16,8 @@ class LinearFeedbackSupplement(object):
         linear_data = linear_data[(linear_data['同义词'].notna()) |
                                   (linear_data['继承关系'].notna()) |
                                   (linear_data['必须删除的继承'].notna())]
-
-        co_data = pd.read_csv(co_path)
+        mongo_obj = MongoDBOP()
+        co_data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         update_data = []
         for index, row in linear_data.iterrows():
             name, synonym, inherit, inherit_del = row['要素名称'], row['同义词'], row['继承关系'], row['必须删除的继承']
@@ -42,4 +45,4 @@ class LinearFeedbackSupplement(object):
         # 替换
         co_data = pd.concat([co_data, update_data])
         co_data.drop_duplicates(subset=['ID', '概念'], keep='last', inplace=True)
-        co_data.to_csv(co_path, index=False, encoding='utf-8-sig')
+        mongo_obj.insert_dataframe(co_label_name, co_data)

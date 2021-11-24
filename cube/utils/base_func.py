@@ -24,7 +24,7 @@ class InvalidUsage(Exception):
     """
     status_code = 400
 
-    def __init__(self,  status_code=None, message=None, payload=None):
+    def __init__(self,  status_code=500, message='Service error', payload=None):
         Exception.__init__(self)
         self.message = message
         if status_code is not None:

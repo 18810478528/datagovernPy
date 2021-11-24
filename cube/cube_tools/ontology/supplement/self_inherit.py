@@ -1,10 +1,11 @@
 import re
 
 import pandas as pd
-from werkzeug.utils import secure_filename
 
 from cube.cube_tools.seg_mark.seg_mark import COSegMarkDG
+from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
+from cube.utils.para import co_head
 
 
 class CODeconstruct(object):
@@ -19,19 +20,6 @@ class CODeconstruct(object):
         """
         str_val = re.sub(r'▲|；', '', str_val)
         return str_val
-
-    @staticmethod
-    def read_file(co_path):
-        """读取csv或xlsx
-        :param co_path:
-        :return:
-        """
-        filename = secure_filename(co_path.filename)
-        if filename.endswith('csv'):
-            data = pd.read_csv(co_path)
-        else:
-            data = pd.read_excel(co_path)
-        return data
 
     @staticmethod
     def list_duplicate_removal(list_val, which_type):
@@ -53,14 +41,14 @@ class CODeconstruct(object):
             res = list(set(list_val))
         return res
 
-    def co_deconstruct(self, co_path, new_co_path):
+    def co_deconstruct(self, co_label_name):
         """拆解概念本体，补充继承
-        :param co_path:
-        :param new_co_path:
+        :param co_label_name:
         :return:
         """
         seg_obj = COSegMarkDG('seg')
-        data = self.read_file(co_path)
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         cols = data.columns
         for index, row in data.iterrows():
             for col_name in cols:
@@ -141,19 +129,20 @@ class CODeconstruct(object):
         data.replace(r'[(（《].*?[》）)]|\.。|。', '', regex=True, inplace=True)
         data.replace(r'[.]*、[.]*', '、', regex=True, inplace=True)
         data.replace(r'\.[.]*', '.', regex=True, inplace=True)
-        data.to_csv(new_co_path, index=False, encoding='utf_8_sig')
+        mongo_obj.insert_dataframe(co_label_name, data)
         # words_none = list(set(seg_obj.words_none))
         # with open(r'C:\Users\huzhe\Downloads\words_none.txt', 'w') as f:
         #     f.write(''.join(words_none))
 
-    def co_add_cx(self, co_path, new_co_path):
+    @staticmethod
+    def co_add_cx(co_label_name):
         """概念本体添加词性
-        :param co_path:
-        :param new_co_path:
+        :param co_label_name:
         :return:
         """
         seg_obj = COSegMarkDG('seg')
-        data = self.read_file(co_path)
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         cols = data.columns
         for index, row in data.iterrows():
             for col_name in cols:
@@ -181,13 +170,8 @@ class CODeconstruct(object):
                 if new_val and col_name in ['继承', '条件', '值域', '约束', '特征']:
                     new_val += '；'
                 data.loc[index, col_name] = new_val
-        data.to_csv(new_co_path, index=False, encoding='utf_8_sig')
+        mongo_obj.insert_dataframe(co_label_name, data)
 
-
-if __name__ == '__main__':
-    raw_path = r'C:\Users\huzhe\Downloads\钻井.xlsx'
-    res_path = r'C:\Users\huzhe\Downloads\钻井_res.xlsx'
-    co_obj = CODeconstruct()
 
 
 

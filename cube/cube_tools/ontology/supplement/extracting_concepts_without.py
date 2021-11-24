@@ -1,6 +1,9 @@
 import pandas as pd
 
+from config import FastDfsConfig
 from cube.cube_tools.seg_mark.seg_mark import COSegMarkDG
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
+from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
 
 
@@ -8,7 +11,8 @@ class ExtractingConceptsWithout(object):
     """石化全本体 提取没有的概念，包括没有继承的概念
     """
     def __init__(self, raw_file):
-        self.data = pd.read_csv(raw_file, usecols=['ID', '概念', '继承', '词性', '条件', '值域', '约束', '特征'])
+        mongo_obj = MongoDBOP()
+        self.data = mongo_obj.get_to_dataframe(raw_file, ['ID', '概念', '继承', '词性', '条件', '值域', '约束', '特征'])
 
     def extracting_concept_none(self):
         """概念列中没有的概念
@@ -94,9 +98,8 @@ class ExtractingConceptsWithout(object):
                             res_data.append(res)
         return res_data
 
-    def extract_main(self, res_file):
+    def extract_main(self):
         """提取的主函数
-        :param res_file: 没有的概念
         :return: 没有的概念
         """
         # 在条件、继承等出现的概念在概念列没有出现
@@ -106,4 +109,6 @@ class ExtractingConceptsWithout(object):
         # 不存在的本体
         data = pd.DataFrame(res_data, columns=['words', 'father'])
         data.sort_values('words', ascending=True, inplace=True)
-        data.to_csv(res_file, index=False, encoding='utf-8-sig')
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        remote_file_id = fast_obj.dataframe_to_fast(data)
+        return remote_file_id

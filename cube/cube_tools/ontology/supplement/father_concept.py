@@ -1,5 +1,8 @@
 import pandas as pd
 
+from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.para import co_head
+
 
 class COSupplementConcept(object):
     """业务域本体 补充在石化本体中存在的相关概念
@@ -47,17 +50,18 @@ class COSupplementConcept(object):
         else:
             return add_list, concept_none
 
-    def supplement_concept(self, co_file, raw_file):
+    def supplement_concept(self, co_label_other, co_label_name):
         """补充概念主函数
-        :param co_file: 所有本体
-        :param raw_file: 目前的本体（如 COJT）
+        :param co_label_other: 所有本体
+        :param co_label_name: 目前的本体（如 COJT）
         :return: 没有的概念
         """
         # 全部概念本体
-        co_data = pd.read_csv(co_file)
+        mongo_obj = MongoDBOP()
+        co_data = mongo_obj.get_to_dataframe(co_label_other, co_head)
         co_concept_list = co_data['概念'].values.tolist()
         # 业务域概念本体
-        data = pd.read_csv(raw_file)
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         concept_list = data['概念'].values.tolist()
         add_list, concept_none = [], []   # 在原本体有的, 没有的概念
         # 递归获取当前没有而原来本体有的本体， 以及原来也没有的概念
@@ -66,4 +70,5 @@ class COSupplementConcept(object):
         # 添加原有的本体
         add_data = co_data[co_data['概念'].isin(add_list)]
         data = data.append(add_data)
-        data.to_csv(raw_file, index=False, encoding='utf-8-sig')
+        mongo_obj.insert_dataframe(co_label_name, data)
+        return data

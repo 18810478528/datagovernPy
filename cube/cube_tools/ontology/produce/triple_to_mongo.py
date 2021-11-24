@@ -7,10 +7,11 @@ class COTripleJsonRaw(object):
     """概念本体转三元组，不拆概念
     """
     @staticmethod
-    def co_to_triple(co_path):
+    def co_to_triple(co_label_name):
         cols_dict = {'概念': 'Concept', '条件': 'CONDITION', '值域': 'RANGE', '约束': 'CONSTRAINT',
                      '特征': 'FEATURES', "继承": 'INHERIT'}
-        data = pd.read_csv(co_path, usecols=list(cols_dict.keys()))
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, list(cols_dict.keys()))
         triple_dict_list = []
         for index, row in data.iterrows():
             concept_val = row['概念']
@@ -90,10 +91,12 @@ class COTripleJson(object):
             concept_val.append(min_words[word_index])
         return dict_list, concept_val
 
-    def co_to_triple(self, co_path):
+    def co_to_triple(self, co_label_name):
         cols_dict = {'概念': 'Concept', '条件': 'CONDITION', '值域': 'RANGE', '约束': 'CONSTRAINT',
                      '特征': 'FEATURES', "继承": 'INHERIT'}
-        data = pd.read_csv(co_path, usecols=list(cols_dict.keys()))
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe
+        data = mongo_obj.get_to_dataframe(co_label_name, list(cols_dict.keys()))
         triple_dict_list = []
         for index, row in data.iterrows():
             concept_val = row['概念']
@@ -122,15 +125,3 @@ class COTripleJson(object):
                             dict_val = {"s": concept, "rl": cols_dict[col], "e": word}
                             triple_dict_list.append(dict_val)
         return triple_dict_list
-
-
-if __name__ == '__main__':
-    triple_obj = COTripleJson()
-    json_list = triple_obj.co_to_triple(r'C:\Users\huzhe\Downloads\井筒工程_频度.csv')
-    mongo_obj = MongoDBOP()
-    mongo_obj.insert_json_list('COJT', json_list)
-
-    # triple_obj = COTripleJsonRaw()
-    # json_list = triple_obj.co_to_triple(r'C:\Users\huzhe\Downloads\井筒工程_频度.csv')
-    # mongo_obj = MongoDBOP()
-    # mongo_obj.triple_json_to_mongo('COJT_raw', json_list)

@@ -1,4 +1,11 @@
+import logging
+import os
+
 from fdfs_client.client import Fdfs_client
+
+from config import BasePathConfig
+from cube.utils.base_func import get_short_uuid, InvalidUsage
+from cube.utils.error_code import error_dict
 
 
 class FastDfsBase(object):
@@ -31,6 +38,24 @@ class FastDfsBase(object):
         res = self.client.delete_file(file_id)
         return res
 
+    def dataframe_to_fast(self, data):
+        """dataframe 保存csv到fast
+        :param data:
+        :return:
+        """
+        file_uuid = get_short_uuid()
+        file_path = BasePathConfig.upload_path+file_uuid+'.csv'
+        try:
+            data.to_csv(file_path, index=False, encoding='utf_8_sig')
+            res = self.upload_filename(file_path)
+            remote_file_id = res['Remote file_id'].decode()
+        except IOError as e:
+            raise e
+        finally:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+        return remote_file_id
+
 
 if __name__ == '__main__':
     fast_dfs = FastDfsBase('10.0.45.231', 22122)
@@ -41,7 +66,6 @@ if __name__ == '__main__':
     #     print(delete_res)
     # 'group1/M00/00/F1/CgAt52GcMIuAD3tOAAAADvR7W1A689.csv'
     # res1 = fast_dfs.upload_filename(r'C:\Users\huzhe\Downloads\reports.csv')
-
 
 
 

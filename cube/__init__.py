@@ -21,9 +21,6 @@ def create_app(mode_name):
     from cube.admin import admin_blue
     app.register_blueprint(admin_blue)
 
-    from cube.cube_api.fragmentation import fra_blue
-    app.register_blueprint(fra_blue)
-
     from cube.cube_api.ontology import ontology_blue
     app.register_blueprint(ontology_blue)
 

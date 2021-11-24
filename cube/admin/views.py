@@ -11,7 +11,7 @@ from flask import render_template, request, redirect, url_for, make_response
 from . import admin_blue
 from .encrypt import AESEncrypt
 from .func import txt_to_dict, model_type_api
-from ..database.cube_redis.redis_base_func import RedisBaseOP
+from ..database.redis.base_func import RedisBaseOP
 from ..database.msyql.business import BusinessSql, WordsDictSql, ModelFileSql
 from ..database.msyql.data_init import table_cols_show
 from ..utils.base_func import get_short_uuid, InvalidUsage

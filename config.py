@@ -19,6 +19,7 @@ class BasePathConfig:
     templates_path = root_path + '/templates/'
     static_path = root_path + '/static/'
     logs_path = root_path + '/logs/'
+    upload_path = root_path + '/../ontology_data/'
 
 
 class MysqlConfig:

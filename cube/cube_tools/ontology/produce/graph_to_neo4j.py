@@ -1,0 +1,219 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+import pandas as pd
+import numpy as np
+
+from cube.database.neo4j.base_func import GraPhBase
+from cube.database.redis.base_func import RedisBaseOP
+
+
+class CreateCOGraPhBase(GraPhBase):
+    """概念本体入图库基类
+    """
+    def __init__(self, ontology_type, co_path):
+        super().__init__(ontology_type)
+        self.ontology_type = ontology_type
+        self.co_path = co_path
+        self.cols = {'ConceptCO': '概念', 'ConditionCO': '条件', 'RangeCO': '值域', 'ConstraintCO': '约束', 'FeaturesCO': '特征'}
+
+    @staticmethod
+    def split_col_data(data, col_name):
+        """切分该列数据
+        data： dataframe
+        col_name: 列名
+        :return:
+        """
+        data.loc[:, col_name] = data[col_name].str.split('；')
+        data = data.dropna(axis=0, subset=[col_name])
+        res = pd.DataFrame({'ID': data.ID.repeat(data[col_name].str.len()),
+                            col_name: np.concatenate(data[col_name].values)})
+        res = res.to_dict('records')
+        return res
+
+    def col_create_node(self, data, col):
+        """每列创建节点
+        :param data: 该列数据
+        :param col:  ConceptCO...
+        :return:
+        """
+        col_name = self.cols[col]
+        data = self.split_col_data(data, col_name)
+        co_cypher = "UNWIND $data AS row " \
+                    "WITH row WHERE row.{0} IS NOT NULL and row.{0} <> '' " \
+                    "MERGE (c:{1}:{2}{{rowID: row.ID, name: row.{0}}})".format(col_name, self.ontology_type, col)
+        self.graph.run(co_cypher, data=data)
+
+    def col_create_relationship(self, col):
+        """每列与核心词的关系
+        :param col:
+        :return:
+        """
+        if col in ['ConditionCO', 'RangeCO']:
+            direction1, direction2 = '-', '->'
+        else:
+            direction1, direction2 = '<-', '-'
+        upper_col = col.upper()
+        cql = "MATCH (n:{0}:ConceptCO) " \
+              "MATCH (a:{0}:{1}) WHERE a.rowID=n.rowID " \
+              "MERGE (n){2}[:{4}]{3}(a)".format(self.ontology_type, col, direction1, direction2, upper_col)
+        self.graph.run(cql)
+
+
+class CreateCOGraPh(CreateCOGraPhBase):
+    """概念本体入图库
+    """
+    def create_node_main(self):
+        """创建节点主函数
+        """
+        data = pd.read_csv(self.co_path, usecols=['ID', '概念', '条件', '值域', '约束', '特征'])
+        data.replace('\\', "\\\\", regex=False, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        with ThreadPoolExecutor(max_workers=5) as t:
+            obj_list = []
+            for col, col_name in self.cols.items():
+                co_data = data[['ID', col_name]]
+                obj = t.submit(self.col_create_node, co_data, col)
+                obj_list.append(obj)
+            for future in as_completed(obj_list):
+                future.result()
+
+    def col_create_relationship_main(self):
+        """创建每行关系
+        :return:
+        """
+        with ThreadPoolExecutor(max_workers=4) as t:
+            obj_list = []
+            for col in self.cols:
+                if col == 'ConceptCO':
+                    continue
+                obj = t.submit(self.col_create_relationship, col)
+                obj_list.append(obj)
+            for future in as_completed(obj_list):
+                future.result()
+
+    def create_inherit_relationship(self):
+        """ 创建本体间关系
+        :return:
+        """
+        data = pd.read_csv(self.co_path, usecols=['ID', '继承'])
+        data.replace('\\', "\\\\", regex=False, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data = self.split_col_data(data, '继承')
+        cql = "UNWIND $data AS row " \
+              "WITH row WHERE row.继承 IS NOT NULL " \
+              "MATCH (s:{0}:ConceptCO{{rowID: row.ID}}) " \
+              "MATCH (f:{0}:ConceptCO{{name: row.继承}}) " \
+              "MERGE (s)-[:INHERIT]->(f)".format(self.ontology_type)
+        self.graph.run(cql, data=data)
+
+    def create_co_graph(self):
+        """创建概念图谱
+        :return:
+        """
+        # 删除节点
+        self.delete_graph()
+        # 创建索引
+        self.create_index('rowID', 'name')
+        # 创建节点
+        self.create_node_main()
+        # 创建行关系
+        self.col_create_relationship_main()
+        # 创建本体间关系
+        self.create_inherit_relationship()
+
+
+class CreateCOGraPhAttribute(object):
+    """创建概念图谱属性
+    """
+    def __init__(self, ontology_type, co_path):
+        self.ontology_type = ontology_type
+        self.co_path = co_path
+        self.graph_obj = GraPhBase(self.ontology_type)
+
+    def get_all_name_type_code(self):
+        """获取所有概念及其属性
+        :return:
+        """
+        """获取概念对应属性
+        :return:
+        """
+        data = pd.read_csv(self.co_path, usecols=['概念', '条件', '值域', '约束', '特征'])
+        # 获取所有概念为一列
+        name_data = pd.concat([data['概念'], data['条件'], data['值域'], data['约束'], data['特征']])
+        name_data.drop_duplicates(inplace=True)
+        # 概念列用；分割
+        data = pd.DataFrame()
+        data['temporary'] = np.array([1 for i in range(len(name_data))])
+        data['name'] = name_data.values
+        data['name'] = data['name'].str.split('；')
+        data.dropna(axis=0, subset=['name'], inplace=True)
+        data = pd.DataFrame({'temporary': data.temporary.repeat(data['name'].str.len()),
+                             'name': np.concatenate(data['name'].values)})
+        data.drop_duplicates(subset=['name'], inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.dropna(axis=0, subset=['name'], inplace=True)
+        # 获取概念属性列
+        words_tool = RedisBaseOP()
+        words_dict = words_tool.get_hash('words_dict', 'base_words')
+        combine_words_dict = words_tool.get_hash('words_dict', 'combine_words')
+        data['attribute'] = data.name.apply(self.get_name_type_code,
+                                            words_dict=words_dict, combine_words_dict=combine_words_dict)
+        data = data[['name', 'attribute']]
+        data.replace('\\', "\\\\", regex=False, inplace=True)
+        return data.to_dict('records')
+
+    @staticmethod
+    def get_name_type_code(word, words_dict, combine_words_dict):
+        new_word = word.replace('.', '')
+        type_code = words_dict.get(new_word, None) if len(new_word) <= 3 else combine_words_dict.get(new_word, None)
+        if type_code is None:
+            new_word = word.split('.')[-1]
+            type_code = words_dict.get(new_word, '')
+        return type_code
+
+    def get_all_name_category(self):
+        """获取所有概念及其属性
+        :return:
+        """
+        """获取概念对应属性
+        :return:
+        """
+        data = pd.read_csv(self.co_path, usecols=['概念', '类别'])
+        data.columns = ['name', 'attribute']
+        data.drop_duplicates(subset=['name'], inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.dropna(axis=0, subset=['name'], inplace=True)
+        data.replace('\\', "\\\\", regex=False, inplace=True)
+        return data.to_dict('records')
+
+    def create_node_attribute(self, attribute):
+        """节点添加属性
+        :return:
+        """
+        if attribute == '类型代码':
+            data = self.get_all_name_type_code()
+            co_cypher = "UNWIND $data AS row " \
+                        "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
+                        "MATCH (c:{0}{{name: row.name}}) " \
+                        "SET c.typeCode=row.attribute".format(self.ontology_type)
+        else:
+            data = self.get_all_name_category()
+            co_cypher = "UNWIND $data AS row " \
+                        "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
+                        "MATCH (c:{0}{{name: row.name}}) " \
+                        "SET c.category=row.attribute".format(self.ontology_type)
+        self.graph_obj.graph.run(co_cypher, data=data)
+
+    def create_attribute_main(self):
+        """图谱添加属性主函数
+        :return:
+        """
+        with ThreadPoolExecutor(max_workers=2) as t:
+            obj_list = []
+            for attribute in ['类型代码', '类别']:
+                obj = t.submit(self.create_node_attribute, attribute)
+                obj_list.append(obj)
+            for future in as_completed(obj_list):
+                future.result()
+
+

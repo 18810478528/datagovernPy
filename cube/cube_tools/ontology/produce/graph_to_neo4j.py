@@ -15,7 +15,8 @@ class CreateCOGraPhBase(GraPhBase):
         super().__init__(co_label_name)
         self.co_label_name = co_label_name
         self.mongo_obj = MongoDBOP()
-        self.cols = {'ConceptCO': '概念', 'ConditionCO': '条件', 'RangeCO': '值域', 'ConstraintCO': '约束', 'FeaturesCO': '特征'}
+        self.cols = {'ConceptCO': 'concept', 'ConditionCO': 'condition', 'RangeCO': 'range',
+                     'ConstraintCO': 'constraint', 'FeaturesCO': 'feature'}
 
     @staticmethod
     def split_col_data(data, col_name):
@@ -26,7 +27,7 @@ class CreateCOGraPhBase(GraPhBase):
         """
         data.loc[:, col_name] = data[col_name].str.split('；')
         data = data.dropna(axis=0, subset=[col_name])
-        res = pd.DataFrame({'ID': data.ID.repeat(data[col_name].str.len()),
+        res = pd.DataFrame({'rowID': data.ID.repeat(data[col_name].str.len()),
                             col_name: np.concatenate(data[col_name].values)})
         res = res.to_dict('records')
         return res
@@ -66,13 +67,13 @@ class CreateCOGraPh(CreateCOGraPhBase):
     def create_node_main(self):
         """创建节点主函数
         """
-        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['ID', '概念', '条件', '值域', '约束', '特征'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'concept', 'condition', 'range', 'constraint', 'feature'])
         data.replace('\\', "\\\\", regex=False, inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
         with ThreadPoolExecutor(max_workers=5) as t:
             obj_list = []
             for col, col_name in self.cols.items():
-                co_data = data[['ID', col_name]]
+                co_data = data[['rowID', col_name]]
                 obj = t.submit(self.col_create_node, co_data, col)
                 obj_list.append(obj)
             for future in as_completed(obj_list):
@@ -96,14 +97,14 @@ class CreateCOGraPh(CreateCOGraPhBase):
         """ 创建本体间关系
         :return:
         """
-        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['ID', '继承'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'inherit'])
         data.replace('\\', "\\\\", regex=False, inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
-        data = self.split_col_data(data, '继承')
+        data = self.split_col_data(data, 'inherit')
         cql = "UNWIND $data AS row " \
-              "WITH row WHERE row.继承 IS NOT NULL " \
+              "WITH row WHERE row.inherit IS NOT NULL " \
               "MATCH (s:{0}:ConceptCO{{rowID: row.ID}}) " \
-              "MATCH (f:{0}:ConceptCO{{name: row.继承}}) " \
+              "MATCH (f:{0}:ConceptCO{{name: row.inherit}}) " \
               "MERGE (s)-[:INHERIT]->(f)".format(self.co_label_name)
         self.graph.run(cql, data=data)
 
@@ -138,9 +139,9 @@ class CreateCOGraPhAttribute(object):
         """获取概念对应属性
         :return:
         """
-        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['概念', '条件', '值域', '约束', '特征'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', 'condition', 'range', 'constraint', 'feature'])
         # 获取所有概念为一列
-        name_data = pd.concat([data['概念'], data['条件'], data['值域'], data['约束'], data['特征']])
+        name_data = pd.concat([data['concept'], data['condition'], data['range'], data['constraint'], data['feature']])
         name_data.drop_duplicates(inplace=True)
         # 概念列用；分割
         data = pd.DataFrame()
@@ -179,7 +180,7 @@ class CreateCOGraPhAttribute(object):
         """获取概念对应属性
         :return:
         """
-        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['概念', '类别'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', 'category'])
         data.columns = ['name', 'attribute']
         data.drop_duplicates(subset=['name'], inplace=True)
         data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
@@ -191,7 +192,7 @@ class CreateCOGraPhAttribute(object):
         """节点添加属性
         :return:
         """
-        if attribute == '类型代码':
+        if attribute == 'type_code':
             data = self.get_all_name_type_code()
             co_cypher = "UNWIND $data AS row " \
                         "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
@@ -211,7 +212,7 @@ class CreateCOGraPhAttribute(object):
         """
         with ThreadPoolExecutor(max_workers=2) as t:
             obj_list = []
-            for attribute in ['类型代码', '类别']:
+            for attribute in ['type_code', 'category']:
                 obj = t.submit(self.create_node_attribute, attribute)
                 obj_list.append(obj)
             for future in as_completed(obj_list):

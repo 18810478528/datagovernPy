@@ -52,20 +52,20 @@ class CODeconstruct(object):
         cols = data.columns
         for index, row in data.iterrows():
             for col_name in cols:
-                if row['ID'] == 101606 and col_name == '概念':
+                if row['rowID'] == 101606 and col_name == 'concept':
                     a = 1
-                concept_val = row['概念']
+                concept_val = row['concept']
                 col_val = row[col_name]
                 # 不做处理的列
-                if col_name in ['ID', '编码', '类型', '类别', '词性', '重要度',	'频度',
-                                '表达式', '来源',	'源编码', '源代码', '是否专用', '类型代码']:
+                if col_name in ['rowID', 'coding', 'co_type', 'category', 'part_speech', 'importance',	'frequency',
+                                'expression', 'source',	'source_code', 'verilog', 'special', 'type_code']:
                     continue
                 # 如果不是汉字不做处理
                 if pd.isna(col_val) or TypeJudgment.is_chinese(col_val) == 0:
                     continue
                 # 概念单独做处理
-                elif col_name == '概念':
-                    raw_jc = '' if pd.isna(row['继承']) else row['继承']
+                elif col_name == 'concept':
+                    raw_jc = '' if pd.isna(row['inherit']) else row['inherit']
                     seg_mark_dict = {}
                     # 获取概念所有基础词和词性
                     for word in concept_val.split('.'):
@@ -79,15 +79,15 @@ class CODeconstruct(object):
                     if seg_len == 1 and len(concept_val) == 2:
                         if '井' in concept_val:
                             if raw_jc.startswith('井；') == 0:
-                                data.loc[index, '继承'] = '井' + '；' + raw_jc
-                                row['继承'] = '井' + '；' + raw_jc
+                                data.loc[index, 'inherit'] = '井' + '；' + raw_jc
+                                row['inherit'] = '井' + '；' + raw_jc
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
                         min_word_dict = seg_obj.seg_mark(min_word)
                         if min_word_dict and (min_word_dict[min_word] in ['b_', 'o_', 'v_', 'po']):
-                            data.loc[index, '继承'] = min_word+'；'+raw_jc
-                            row['继承'] = min_word + '；' + raw_jc
+                            data.loc[index, 'inherit'] = min_word+'；'+raw_jc
+                            row['inherit'] = min_word + '；' + raw_jc
                     else:
                         for min_index, min_word in enumerate(seg_mark_list[::-1]):
                             # 如果基础词个数>1,不是最后一个词，且词性是行业、活动、对象、结构，放继承
@@ -96,8 +96,8 @@ class CODeconstruct(object):
                             if min_index > 0 and cx in ['b_', 'o_', 'v_', 'po']:
                                 min_word_g = '.'.join(seg_mark_list[0:min_word_index+1])
                                 jc_new_val = min_word_g+'；'+raw_jc
-                                data.loc[index, '继承'] = jc_new_val
-                                row['继承'] = jc_new_val
+                                data.loc[index, 'inherit'] = jc_new_val
+                                row['inherit'] = jc_new_val
                                 break
 
                     # # 基础词拆分概念
@@ -146,10 +146,10 @@ class CODeconstruct(object):
         cols = data.columns
         for index, row in data.iterrows():
             for col_name in cols:
-                if row['ID'] == 150145 and col_name == '继承':
+                if row['rowID'] == 150145 and col_name == 'inherit':
                     a = 1
-                if col_name in ['ID', '编码', '类型', '类别', '词性', '重要度',	'频度',
-                                '表达式', '来源',	'源编码', '源代码', '是否专用', '类型代码']:
+                if col_name in ['rowID', 'coding', 'co_type', 'category', 'part_speech', 'importance',	'frequency',
+                                'expression', 'source',	'source_code', 'verilog', 'special', 'type_code']:
                     continue
                 concept_val = row[col_name]
                 new_val_list = []
@@ -165,9 +165,9 @@ class CODeconstruct(object):
                         new_val_list.append(''.join(min_word_list))
                 # 用分号连接，末尾加；，方便excel搜索
                 new_val = '；'.join(new_val_list)
-                if new_val and col_name in ['概念', '继承', '条件', '值域', '约束', '特征']:
+                if new_val and col_name in ['concept', 'inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val = new_val.strip('.')
-                if new_val and col_name in ['继承', '条件', '值域', '约束', '特征']:
+                if new_val and col_name in ['inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val += '；'
                 data.loc[index, col_name] = new_val
         mongo_obj.insert_dataframe(co_label_name, data)

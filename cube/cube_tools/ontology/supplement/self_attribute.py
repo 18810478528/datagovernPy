@@ -6,6 +6,7 @@ from py2neo import Graph
 from config import GraphDBConfig
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.para import co_head
+from cube.utils.re_expression import pattern13
 
 
 class COSupplementPartSpeech(object):
@@ -38,7 +39,7 @@ class COSupplementPartSpeech(object):
         """
         find_cx = '活动类' if is_feature else '对象类'
         relation_res = '关联特征' if find_cx == '活动类' else '关联属性'
-        feature_res = '特征' if find_cx == '活动类' else '属性'
+        feature_res = 'feature' if find_cx == '活动类' else '属性'
         words, pre_words = [], []
         for path in paths:
             for node in path['path']:
@@ -67,19 +68,19 @@ class COSupplementPartSpeech(object):
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         # 词性字典
-        cx_dict = data.set_index(['概念'])['类型'].to_dict()
+        cx_dict = data.set_index(['concept'])['co_type'].to_dict()
         graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
         for index, row in data.iterrows():
-            if pd.isna(row['类别']) == 0:
+            if pd.isna(row['category']) == 0:
                 continue
-            if row['类型'] == '参数类':
-                row_id, name = row['ID'], row['概念']
-                cql = "MATCH p=((s{{oType:'{0}'}})<-[*]-(e{{oType:'{0}', rowID:'{1}', name:'{2}'}})) " \
-                      "WITH *, nodes(p) AS path RETURN path".format('COJT', row_id, name)
+            if row['co_type'] == '参数类':
+                row_id, name = row['rowID'], row['concept']
+                cql = "MATCH p=((s:{0})<-[*]-(e:{0}{{rowID:'{1}', name:'{2}'}})) " \
+                      "WITH *, nodes(p) AS path RETURN path".format(co_label_name, row_id, name)
                 paths = graph.run(cql).data()
                 is_feature = self.judge_is_feature(paths, cx_dict)
                 feature_res = self.judge_is_relation(is_feature, paths, cx_dict)
-                data.loc[index, '词性'] = feature_res
+                data.loc[index, 'part_speech'] = feature_res
         mongo_obj.insert_dataframe(co_label_name, data)
 
 
@@ -95,10 +96,10 @@ class COSupplementOther(object):
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         for index, row in data.iterrows():
-            if pd.isna(row['重要度']) == 0:
+            if pd.isna(row['importance']) == 0:
                 continue
-            if (row['词性'] in ['关联属性', '关联特征']) or row['类型'] == '标识信息':
-                data.loc[index, '重要度'] = 'M'
+            if (row['part_speech'] in ['关联属性', '关联特征']) or row['co_type'] == '标识信息':
+                data.loc[index, 'importance'] = 'M'
         mongo_obj = MongoDBOP()
         mongo_obj.insert_dataframe(co_label_name, data)
 
@@ -112,25 +113,24 @@ class COSupplementOther(object):
         # 概念有时间、空间含义的
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
-        screening_conditions = data['概念'].str.contains('日期|时间|年|月|日|.时.')
-        data.loc[screening_conditions, '频度'] = frequency_mark
-        screening_conditions = data['概念'].str.contains('深')
-        data.loc[screening_conditions, '频度'] = frequency_mark
+        screening_conditions = data['concept'].str.contains('日期|时间|年|月|日|.时.')
+        data.loc[screening_conditions, 'frequency'] = frequency_mark
+        screening_conditions = data['concept'].str.contains('深')
+        data.loc[screening_conditions, 'frequency'] = frequency_mark
         # 有时间、空间含义的概念的父级
         graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
         row_id_list = []
-        pattern = re.compile(r'日期|时间|年|月|日|深|\.时\.')
         for index, row in data.iterrows():
-            if pattern.search(row['概念']) is None:
+            if pattern13.search(row['concept']) is None:
                 continue
-            row_id, name = row['ID'], row['概念']
-            cql = "MATCH (s{{oType:'{0}', hType:'Concept', rowID:'{1}', name:'{2}'}})" \
-                  "-[r]->(e{{oType:'{0}', hType:'Concept'}})  " \
+            row_id, name = row['rowID'], row['concept']
+            cql = "MATCH (s:{0}:ConceptCO{{rowID:'{1}', name:'{2}'}})" \
+                  "-[r]->(e:{0}:ConceptCO)  " \
                   "WITH toInteger(e.rowID) AS rowID " \
-                  "RETURN collect(rowID) as res".format('COJT', row_id, name)
+                  "RETURN collect(rowID) as res".format(co_label_name, row_id, name)
             res = graph.run(cql).data()
             if res:
                 row_id_list.extend(res[0]['res'])
-        data.loc[data['ID'].isin(row_id_list), '频度'] = frequency_mark
+        data.loc[data['rowID'].isin(row_id_list), 'frequency'] = frequency_mark
         mongo_obj = MongoDBOP()
         mongo_obj.insert_dataframe(co_label_name, data)

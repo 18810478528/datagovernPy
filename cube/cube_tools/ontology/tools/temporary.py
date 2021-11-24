@@ -16,7 +16,7 @@ class TemporaryTools(object):
         seg_obj = COSegMarkDG('find_word')
         data = pd.read_excel(dict_path, sheet_name='Sheet3')
         for index, row in data.iterrows():
-            concept_val = row['概念']
+            concept_val = row['concept']
             seg_mark_dict = seg_obj.seg_mark(concept_val, concept_val)
             word_keys = seg_mark_dict.keys()
             seg_len = len(word_keys)

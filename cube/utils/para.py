@@ -1,9 +1,10 @@
 # -*- coding:utf8 -*-
 
 # 概念本体表头
-co_head = ["rowID", " ontology_id", "concept", "coding", "co_type", "category", "part_speech ", "importance",
-           "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint", "feature",
-           "expression", "explain", "source", "source_code", "verilog", "exclusive_status", "type_code", "update_time"]
+co_head = ["rowID", "concept", "coding", "co_type", "category", "part_speech", "importance",
+           "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint",
+           "feature", "expression", "explain", "source", "source_code", "verilog", "special",
+           "type_code", "update_time"]
 
 # 分割词
 word_split = '.||'           # w_split1

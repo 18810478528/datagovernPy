@@ -24,25 +24,25 @@ class LinearFeedbackSupplement(object):
             if pd.isna(name):
                 continue
             name = name.split('/')[0]
-            co_data1 = co_data[co_data['概念'] == name]
+            co_data1 = co_data[co_data['concept'] == name]
             # 补充同义词
             if pd.isna(synonym) == 0 and synonym.strip():
-                co_data1['同义词'].fillna('', inplace=True)
-                co_data1['同义词'] = co_data1['同义词']+split_fh+synonym
+                co_data1['synonym'].fillna('', inplace=True)
+                co_data1['synonym'] = co_data1['synonym']+split_fh+synonym
             # 补充继承
             if pd.isna(inherit) == 0 and inherit.strip():
-                co_data1['同义词'].fillna('', inplace=True)
-                co_data1['继承'] = co_data1['继承']+split_fh+inherit
+                co_data1['synonym'].fillna('', inplace=True)
+                co_data1['inherit'] = co_data1['inherit']+split_fh+inherit
             # 删除继承
             if pd.isna(inherit_del) == 0 and inherit_del.strip():
-                co_data1['同义词'].fillna('', inplace=True)
+                co_data1['synonym'].fillna('', inplace=True)
                 re_str = r'^{0}$|^{0}{1}|{1}{0}{1}|{1}{0}$'.format(inherit_del, split_fh)
                 re_str = re_str.replace('.', r'\.')
-                co_data1['继承'].replace(re_str, split_fh, regex=True, inplace=True)
+                co_data1['inherit'].replace(re_str, split_fh, regex=True, inplace=True)
             update_data.append(co_data1)
         # 拼接
         update_data = pd.concat(update_data)
         # 替换
         co_data = pd.concat([co_data, update_data])
-        co_data.drop_duplicates(subset=['ID', '概念'], keep='last', inplace=True)
+        co_data.drop_duplicates(subset=['rowID', 'concept'], keep='last', inplace=True)
         mongo_obj.insert_dataframe(co_label_name, co_data)

@@ -35,7 +35,7 @@ class GetSubset(object):
         id_list = id_list_f+id_list_sons
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(self.co_label_name, co_head)
-        data = data[data['ID'].isin(id_list)]
+        data = data[data['rowID'].isin(id_list)]
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         remote_file_id = fast_obj.dataframe_to_fast(data)
         return remote_file_id

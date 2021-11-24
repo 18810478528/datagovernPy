@@ -12,17 +12,18 @@ class ExtractingConceptsWithout(object):
     """
     def __init__(self, raw_file):
         mongo_obj = MongoDBOP()
-        self.data = mongo_obj.get_to_dataframe(raw_file, ['ID', '概念', '继承', '词性', '条件', '值域', '约束', '特征'])
+        self.data = mongo_obj.get_to_dataframe(raw_file, ['rowID', 'concept', 'inherit', 'part_speech',
+                                                          'condition', 'range', 'constraint', 'feature'])
 
     def extracting_concept_none(self):
         """概念列中没有的概念
-        '继承', '条件', '值域', '约束', '特征'中有的概念，查看是否在本体中存在
+        'inherit', 'condition', 'range', 'constraint', 'feature'中有的概念，查看是否在本体中存在
         :return: 本体里没有定义的概念
         """
-        # '继承', '条件', '值域', '约束', '特征'中有的概念，查看是否在本体中存在
+        # 'inherit', 'condition', 'range', 'constraint', 'feature'中有的概念，查看是否在本体中存在
         concept_none = []
-        cols = ['继承', '条件', '值域', '约束', '特征']
-        concept_list = self.data['概念'].values.tolist()
+        cols = ['inherit', 'condition', 'range', 'constraint', 'feature']
+        concept_list = self.data['concept'].values.tolist()
         for index, row in self.data.iterrows():
             check_words = []
             # 每列要检查的所有词
@@ -49,14 +50,14 @@ class ExtractingConceptsWithout(object):
         """
         res_data = []
         # 在现本体中有没有
-        min_word_data = self.data[self.data['概念'] == min_word]
+        min_word_data = self.data[self.data['concept'] == min_word]
         if none_word == min_word:
             return [none_word, '']
         elif min_word_data.empty:
             res_data = [none_word, min_word]
         # 本体中有这个概念但这个概念没有继承
-        elif len([i for i in min_word_data['继承'].values if (pd.isna(i) == 0 and str(i).strip())]) == 0:
-            res_data = [none_word, '%s(%s)' % (min_word, min_word_data['ID'].values[0])]
+        elif len([i for i in min_word_data['inherit'].values if (pd.isna(i) == 0 and str(i).strip())]) == 0:
+            res_data = [none_word, '%s(%s)' % (min_word, min_word_data['rowID'].values[0])]
         return res_data
 
     def concept_none_deconstruct(self, concept_none):

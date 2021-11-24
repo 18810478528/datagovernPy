@@ -10,7 +10,7 @@ class COSupplementConcept(object):
     def supplement_concept_none(self, data, co_concept_list, concept_list,
                                 concept_none, co_data, add_list):
         """概念列中没有的概念
-        '继承', '条件', '值域', '约束', '特征'中有的概念，查看是否在当前本体和原本体中存在
+        'inherit', 'condition', 'range', 'constraint', 'feature'中有的概念，查看是否在当前本体和原本体中存在
         :param data: 业务域本体
         :param co_concept_list: 原本体所有概念
         :param concept_list:    现本体所有概念
@@ -19,8 +19,8 @@ class COSupplementConcept(object):
         :param add_list:        添加到现有本体的本体概念
         :return: 直接补充的概念， 所有本体里没有定义的概念
         """
-        # '继承', '条件', '值域', '约束', '特征'中有的概念，查看是否在当前本体和原本体中存在
-        cols = ['继承', '条件', '值域', '约束', '特征']
+        # 'inherit', 'condition', 'range', 'constraint', 'feature'中有的概念，查看是否在当前本体和原本体中存在
+        cols = ['inherit', 'condition', 'range', 'constraint', 'feature']
         add_min_list = []
         for index, row in data.iterrows():
             check_words = []
@@ -39,10 +39,10 @@ class COSupplementConcept(object):
                     add_min_list.append(check_word)
                 else:
                     concept_none.append(check_word)
-        # 新补充的本体的'继承', '条件', '值域', '约束'中又有新的概念，所以递归查询
+        # 新补充的本体的'inherit', 'condition', 'range', 'constraint'中又有新的概念，所以递归查询
         concept_list.extend(add_min_list)
         add_list.extend(add_min_list)
-        data = co_data[co_data['概念'].isin(add_min_list)]
+        data = co_data[co_data['concept'].isin(add_min_list)]
         concept_none = list(set(concept_none))
         if add_min_list:
             return self.supplement_concept_none(data, co_concept_list, concept_list,
@@ -59,16 +59,15 @@ class COSupplementConcept(object):
         # 全部概念本体
         mongo_obj = MongoDBOP()
         co_data = mongo_obj.get_to_dataframe(co_label_other, co_head)
-        co_concept_list = co_data['概念'].values.tolist()
+        co_concept_list = co_data['concept'].values.tolist()
         # 业务域概念本体
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
-        concept_list = data['概念'].values.tolist()
+        concept_list = data['concept'].values.tolist()
         add_list, concept_none = [], []   # 在原本体有的, 没有的概念
         # 递归获取当前没有而原来本体有的本体， 以及原来也没有的概念
         add_list, concept_none = self.supplement_concept_none(data, co_concept_list, concept_list,
                                                               concept_none, co_data, add_list)
         # 添加原有的本体
-        add_data = co_data[co_data['概念'].isin(add_list)]
+        add_data = co_data[co_data['concept'].isin(add_list)]
         data = data.append(add_data)
         mongo_obj.insert_dataframe(co_label_name, data)
-        return data

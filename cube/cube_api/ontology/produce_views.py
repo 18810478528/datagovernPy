@@ -1,6 +1,6 @@
 import logging
 
-from flask import request, flash, render_template
+from flask import request, flash, render_template, jsonify
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.produce.graph_to_neo4j import CreateCOGraPh, CreateCOGraPhAttribute
@@ -25,6 +25,8 @@ def co_triple_to_mongo():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
+        response_dict = {"status_code": 200}
+        return jsonify(response_dict)
     return render_template('ontology/produce.html')
 
 
@@ -41,6 +43,8 @@ def words_dict_to_redis():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
+        response_dict = {"status_code": 200}
+        return jsonify(response_dict)
 
 
 @ontology_blue.route('/co_graph_to_neo4j', methods=['POST'])
@@ -58,3 +62,6 @@ def co_graph_to_neo4j():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
+        response_dict = {"status_code": 200}
+        return jsonify(response_dict)
+

@@ -1,6 +1,7 @@
+import json
 import logging
 
-from flask import request, flash, render_template, jsonify
+from flask import request, render_template, jsonify
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.produce.graph_to_neo4j import CreateCOGraPh, CreateCOGraPhAttribute
@@ -17,7 +18,9 @@ def co_triple_to_mongo():
     """
     if request.method == 'POST':
         try:
-            co_uuid = request.form.get('co_uuid')
+            request_json = request.get_data()
+            request_dict = json.loads(request_json)
+            co_uuid = request_dict.get("co_uuid")
             triple_obj = COTripleJsonRaw()
             json_list = triple_obj.co_to_triple(co_uuid)
             mongo_obj = MongoDBOP()
@@ -37,7 +40,9 @@ def words_dict_to_redis():
     """
     if request.method == 'POST':
         try:
-            co_uuid = request.form.get('co_uuid')
+            request_json = request.get_data()
+            request_dict = json.loads(request_json)
+            co_uuid = request_dict.get("co_uuid")
             words_tool = WordsToRedis()
             words_tool.words_to_redis(co_uuid)
         except Exception as e:
@@ -54,7 +59,9 @@ def co_graph_to_neo4j():
     """
     if request.method == 'POST':
         try:
-            co_uuid = request.form.get('co_uuid')
+            request_json = request.get_data()
+            request_dict = json.loads(request_json)
+            co_uuid = request_dict.get("co_uuid")
             co_obj = CreateCOGraPh(co_uuid)
             co_obj.create_co_graph()
             co_obj = CreateCOGraPhAttribute(co_uuid)

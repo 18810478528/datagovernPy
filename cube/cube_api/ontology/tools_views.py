@@ -1,4 +1,4 @@
-from flask import request, send_file
+from flask import request, send_file, render_template
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct
@@ -52,3 +52,8 @@ def extract_docx_table_content():
     tools_obj.extract_docx_table_content(file, res_path)
     return send_file(res_path, as_attachment=True)
 
+
+# 方便测试
+@ontology_blue.route('/test', methods=['GET', 'POST'])
+def test():
+    return render_template('test.html')

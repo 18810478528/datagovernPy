@@ -1,3 +1,4 @@
+import json
 import logging
 
 from flask import request, render_template, jsonify
@@ -19,7 +20,9 @@ def co_deconstruct():
     """
     if request.method == 'POST':
         try:
-            co_uuid = request.form.get('co_uuid')
+            request_json = request.get_data()
+            request_dict = json.loads(request_json)
+            co_uuid = request_dict.get("co_uuid")
             co_obj = CODeconstruct()
             co_obj.co_deconstruct(co_uuid)
         except Exception as e:
@@ -37,7 +40,9 @@ def find_concept_none():
     :return:
     """
     try:
-        co_uuid = request.form.get('co_uuid')
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
         tools_obj = ExtractingConceptsWithout(co_uuid)
         remote_file_id = tools_obj.extract_main()
     except Exception as e:
@@ -53,7 +58,9 @@ def supplement_co_part_of_speech():
     :return:
     """
     try:
-        co_uuid = request.form.get('co_uuid')
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
         tools_obj = COSupplementPartSpeech()
         tools_obj.supplement_part_of_speech(co_uuid)
     except Exception as e:
@@ -70,7 +77,9 @@ def supplement_co_other(which):
     :return:
     """
     try:
-        co_uuid = request.form.get('co_uuid')
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
         tools_obj = COSupplementOther()
         if which == 'importance':
             tools_obj.supplement_importance(co_uuid)
@@ -87,8 +96,10 @@ def supplement_co_other(which):
 @ontology_blue.route('/co_supplement/other_co', methods=['POST'])
 def supplement_co_concept():
     try:
-        co_uuid = request.form.get('co_uuid')
-        other_co = request.form.get('other_co')
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
+        other_co = request_dict.get('other_co')
         tools_obj = COSupplementConcept()
         tools_obj.supplement_concept(other_co, co_uuid)
     except Exception as e:
@@ -108,8 +119,10 @@ def reports_supplement_co():
 @ontology_blue.route('/co_supplement/linear_feedback', methods=['POST'])
 def linear_feedback_supplement_co():
     try:
-        co_uuid = request.form.get('co_uuid')
-        line_file = request.form.get('file')
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
+        line_file = request_dict.get("file")
         LinearFeedbackSupplement.supplement_main(co_uuid, line_file)
     except Exception as e:
         logging.error(e, exc_info=True)

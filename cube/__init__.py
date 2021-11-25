@@ -1,7 +1,8 @@
-from flask import Flask
+from flask import Flask, jsonify
 # 导入flask_session扩展，可以指定服务器端session的存储和签名
 from flask_session import Session
 # 导入配置信息
+from cube.utils.base_func import InvalidUsage
 from setting import app_mode, setup_log
 
 
@@ -20,8 +21,13 @@ def create_app(mode_name):
     # 注册蓝图
     from cube.admin import admin_blue
     app.register_blueprint(admin_blue)
-
     from cube.cube_api.ontology import ontology_blue
     app.register_blueprint(ontology_blue)
+
+    # 自定义异常
+    @app.errorhandler(InvalidUsage)
+    def handle_invalid_usage(error):
+        response = jsonify(error.to_dict())
+        return response
 
     return app

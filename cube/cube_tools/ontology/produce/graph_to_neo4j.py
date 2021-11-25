@@ -27,7 +27,7 @@ class CreateCOGraPhBase(GraPhBase):
         """
         data.loc[:, col_name] = data[col_name].str.split('；')
         data = data.dropna(axis=0, subset=[col_name])
-        res = pd.DataFrame({'rowID': data.ID.repeat(data[col_name].str.len()),
+        res = pd.DataFrame({'rowID': data.rowID.repeat(data[col_name].str.len()),
                             col_name: np.concatenate(data[col_name].values)})
         res = res.to_dict('records')
         return res
@@ -42,7 +42,7 @@ class CreateCOGraPhBase(GraPhBase):
         data = self.split_col_data(data, col_name)
         co_cypher = "UNWIND $data AS row " \
                     "WITH row WHERE row.{0} IS NOT NULL and row.{0} <> '' " \
-                    "MERGE (c:{1}:{2}{{rowID: row.ID, name: row.{0}}})".format(col_name, self.co_label_name, col)
+                    "MERGE (c:{1}:{2}{{rowID: row.rowID, name: row.{0}}})".format(col_name, self.co_label_name, col)
         self.graph.run(co_cypher, data=data)
 
     def col_create_relationship(self, col):
@@ -103,7 +103,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
         data = self.split_col_data(data, 'inherit')
         cql = "UNWIND $data AS row " \
               "WITH row WHERE row.inherit IS NOT NULL " \
-              "MATCH (s:{0}:ConceptCO{{rowID: row.ID}}) " \
+              "MATCH (s:{0}:ConceptCO{{rowID: row.rowID}}) " \
               "MATCH (f:{0}:ConceptCO{{name: row.inherit}}) " \
               "MERGE (s)-[:INHERIT]->(f)".format(self.co_label_name)
         self.graph.run(cql, data=data)

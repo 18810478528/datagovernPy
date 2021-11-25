@@ -1,4 +1,4 @@
-from .para import same_kind_score1, same_kind_score2, word_split, type_code_split, jc_col, and_list, type_code_score
+from .para import same_kind_score1, same_kind_score2, word_split, type_code_split, and_list, type_code_score
 
 
 def judge_same_kind(score1, score2):
@@ -28,22 +28,6 @@ def is_father_center(jc_dict, now_jc_col, word):
             if word == jc_dict[c_col]:
                 is_father = 1
                 break
-    return is_father
-
-
-def is_father_center_min(jc_dict, now_jc_col, word):
-    """父级核心词部分
-    :param jc_dict:
-    :param now_jc_col:
-    :param word:
-    :return:
-    """
-    is_father = 0
-    for c_col in jc_dict:
-        if (c_col > now_jc_col) or ((c_col < now_jc_col-2) and (c_col > jc_col)):
-            continue
-        if word in jc_dict[c_col]:
-            is_father = 1
     return is_father
 
 

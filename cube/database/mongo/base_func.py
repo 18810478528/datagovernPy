@@ -2,6 +2,7 @@ import pymongo
 import pandas as pd
 
 from config import MongoDBConfig
+from cube.utils.para import co_head
 
 
 class MongoDBOP(object):
@@ -46,6 +47,7 @@ class MongoDBOP(object):
         :param data: dataFrame
         :return:
         """
+        data.fillna('', inplace=True)
         json_list = data.to_dict(orient='records')
         self.insert_json_list(collection_name, json_list)
 
@@ -61,7 +63,10 @@ class MongoDBOP(object):
 
 
 if __name__ == '__main__':
-    # data = pd.read_csv(r'C:\Users\huzhe\Downloads\CO_ontology_补充概念-副本.csv')
+    data = pd.read_csv(r'C:\Users\huzhe\Downloads\CO_ontology_补充概念-副本.csv')
+    data.columns = co_head[0:-1]
+    data['update_time'] = ['2021' for i in data['rowID']]
     mongo_obj = MongoDBOP()
-    data = mongo_obj.get_to_dataframe('COHU_1', ['概念', '继承'])
+    # data = mongo_obj.get_to_dataframe('COHU_1', ['概念', '继承'])
+    mongo_obj.insert_dataframe('COHU_1', data)
     print(data)

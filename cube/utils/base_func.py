@@ -22,7 +22,6 @@ class InvalidUsage(Exception):
     """
     异常定义
     """
-    status_code = 400
 
     def __init__(self,  status_code=500, message='Service error', payload=None):
         Exception.__init__(self)

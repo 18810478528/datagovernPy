@@ -1,6 +1,6 @@
 import logging
 
-from flask import request, send_file, render_template
+from flask import request, render_template, jsonify
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.supplement.extracting_concepts_without import ExtractingConceptsWithout
@@ -8,7 +8,6 @@ from cube.cube_tools.ontology.supplement.father_concept import COSupplementConce
 from cube.cube_tools.ontology.supplement.linear_feedback_co import LinearFeedbackSupplement
 from cube.cube_tools.ontology.supplement.self_attribute import COSupplementPartSpeech, COSupplementOther
 from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct
-from config import BasePathConfig
 from cube.utils.base_func import InvalidUsage
 
 
@@ -26,6 +25,9 @@ def co_deconstruct():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
+        response_dict = {"status_code": 200}
+        return jsonify(response_dict)
+
     return render_template('ontology/supplement.html')
 
 
@@ -41,7 +43,8 @@ def find_concept_none():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
-    return remote_file_id
+    response_dict = {"status_code": 200, 'data': {'file': remote_file_id}}
+    return jsonify(response_dict)
 
 
 @ontology_blue.route('/co_supplement/part_of_speech', methods=['POST'])
@@ -56,6 +59,8 @@ def supplement_co_part_of_speech():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
+    response_dict = {"status_code": 200}
+    return jsonify(response_dict)
 
 
 @ontology_blue.route('/co_supplement/<which>', methods=['POST'])
@@ -74,6 +79,8 @@ def supplement_co_other(which):
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
+    response_dict = {"status_code": 200}
+    return jsonify(response_dict)
 
 
 # =============用更全的本体补充==========
@@ -87,6 +94,8 @@ def supplement_co_concept():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
+    response_dict = {"status_code": 200}
+    return jsonify(response_dict)
 
 
 # =============成果报告补充本体===========
@@ -100,9 +109,11 @@ def reports_supplement_co():
 def linear_feedback_supplement_co():
     try:
         co_uuid = request.form.get('co_uuid')
-        line_file = request.files.get('file')
+        line_file = request.form.get('file')
         LinearFeedbackSupplement.supplement_main(co_uuid, line_file)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
+    response_dict = {"status_code": 200}
+    return jsonify(response_dict)
 

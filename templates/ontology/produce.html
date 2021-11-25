@@ -19,10 +19,10 @@
               <form role="form" action="/ontology/co_triple_to_mongo" method="post" enctype="multipart/form-data">
                 <div class="card-body">
                   <div class="form-group">
-                    <label for="exampleInputFile">上传概念本体</label>
+                    <label for="exampleInputFile">概念本体</label>
                     <div class="input-group">
                       <div class="custom-file">
-                        <input type="file" class="form-control" name="file">
+                        <input type="text" class="form-control" name="co_uuid">
                       </div>
                       <div class="input-group-append">
                         <button type="submit" class="input-group-text">上传</button>
@@ -46,14 +46,10 @@
               <form role="form" action="/ontology/co_graph_to_neo4j" method="post" enctype="multipart/form-data">
                 <div class="card-body">
                   <div class="form-group">
-                    <label>概念本体标签</label>
-                    <div class="input-group">
-                      <input type="text" class="form-control" name="graph_type">
-                    </div>
                     <label for="exampleInputFile">上传概念本体（csv）</label>
                     <div class="input-group">
                       <div class="custom-file">
-                        <input type="file" class="form-control" name="file">
+                        <input type="text" class="form-control" name="co_uuid">
                       </div>
                       <div class="input-group-append">
                         <button type="submit" class="input-group-text">上传</button>
@@ -76,25 +72,11 @@
               <!-- form start -->
               <form role="form" action="/ontology/words_dict_to_redis" method="post" enctype="multipart/form-data">
                 <div class="card-body">
-                  <div class="form-group clearfix">
-                      <div class="icheck-primary d-inline">
-                        <input type="radio" id="radioPrimary3" name="dict_type" value="1" checked="">
-                        <label for="radioPrimary3">
-                          单词
-                        </label>
-                      </div>
-                      <div class="icheck-primary d-inline">
-                        <input type="radio" id="radioPrimary4" name="dict_type" value="2">
-                        <label for="radioPrimary4">
-                          组合词
-                        </label>
-                      </div>
-                  </div>
                   <div class="form-group">
                     <label for="exampleInputFile">上传本体（xlsx）</label>
                     <div class="input-group">
                       <div class="custom-file">
-                        <input type="file" class="form-control" name="file">
+                        <input type="text" class="form-control" name="co_uuid">
                       </div>
                       <div class="input-group-append">
                         <button type="submit" class="input-group-text">上传</button>

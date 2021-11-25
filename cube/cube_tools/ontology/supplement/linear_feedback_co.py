@@ -11,7 +11,7 @@ class LinearFeedbackSupplement(object):
     def supplement_main(co_label_name, linear_path):
         split_fh = '；'
         # 筛选有改变的元素
-        linear_data = pd.read_csv(linear_path)
+        linear_data = pd.read_excel(linear_path)
         linear_data = linear_data.dropna(axis=0, subset=['要素名称'])
         linear_data = linear_data[(linear_data['同义词'].notna()) |
                                   (linear_data['继承关系'].notna()) |

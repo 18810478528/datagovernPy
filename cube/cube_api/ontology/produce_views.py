@@ -1,14 +1,14 @@
 import json
 import logging
 
-from flask import request, render_template, jsonify
+from flask import request, render_template
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.produce.graph_to_neo4j import CreateCOGraPh, CreateCOGraPhAttribute
 from cube.cube_tools.ontology.produce.triple_to_mongo import COTripleJsonRaw
 from cube.cube_tools.ontology.produce.wods_dict_to_redis import WordsToRedis
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.base_func import InvalidUsage
+from cube.utils.base_func import InvalidUsage, ResponseJson
 
 
 @ontology_blue.route('/co_triple_to_mongo', methods=['GET', 'POST'])
@@ -28,8 +28,7 @@ def co_triple_to_mongo():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
-        response_dict = {"status_code": 200}
-        return jsonify(response_dict)
+        return ResponseJson.to_json()
     return render_template('ontology/produce.html')
 
 
@@ -48,8 +47,7 @@ def words_dict_to_redis():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
-        response_dict = {"status_code": 200}
-        return jsonify(response_dict)
+        return ResponseJson.to_json()
 
 
 @ontology_blue.route('/co_graph_to_neo4j', methods=['POST'])
@@ -69,6 +67,5 @@ def co_graph_to_neo4j():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
-        response_dict = {"status_code": 200}
-        return jsonify(response_dict)
+        return ResponseJson.to_json()
 

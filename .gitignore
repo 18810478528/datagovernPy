@@ -161,3 +161,6 @@ classify/mymodel
 key_word/data
 ner/data
 segmentation/data
+
+# develop test py
+test.py

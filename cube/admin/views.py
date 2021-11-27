@@ -16,7 +16,6 @@ from ..database.msyql.business import BusinessSql, WordsDictSql, ModelFileSql
 from ..database.msyql.data_init import table_cols_show
 from ..utils.base_func import get_short_uuid, InvalidUsage
 from config import BasePathConfig, ProjectConfig, MysqlConfig
-from ..utils.error_code import error_dict
 from ..utils.verification import file_suffix_vf
 
 
@@ -52,7 +51,7 @@ def business_admin():
         except Exception as e:
             status_code = '31002'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         # 删除业务
@@ -122,7 +121,7 @@ def words_dict_admin(business_uuid):
         except Exception as e:
             status_code = '31001'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         uuid = request.args.get('uuid')
@@ -177,7 +176,7 @@ def model_files_admin(business_uuid):
         except Exception as e:
             status_code = '31001'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         suffix = '.bin'

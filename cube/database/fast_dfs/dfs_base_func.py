@@ -4,8 +4,7 @@ import os
 from fdfs_client.client import Fdfs_client
 
 from config import BasePathConfig
-from cube.utils.base_func import get_short_uuid, InvalidUsage
-from cube.utils.error_code import error_dict
+from cube.utils.base_func import get_short_uuid
 
 
 class FastDfsBase(object):

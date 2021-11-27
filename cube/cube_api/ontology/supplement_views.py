@@ -9,7 +9,7 @@ from cube.cube_tools.ontology.supplement.father_concept import COSupplementConce
 from cube.cube_tools.ontology.supplement.linear_feedback_co import LinearFeedbackSupplement
 from cube.cube_tools.ontology.supplement.self_attribute import COSupplementPartSpeech, COSupplementOther
 from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct
-from cube.utils.base_func import InvalidUsage
+from cube.utils.base_func import InvalidUsage, ResponseJson
 
 
 # ========自身补充===============
@@ -28,8 +28,7 @@ def co_deconstruct():
         except Exception as e:
             logging.error(e, exc_info=True)
             raise InvalidUsage()
-        response_dict = {"status_code": 200}
-        return jsonify(response_dict)
+        return ResponseJson.to_json()
 
     return render_template('ontology/supplement.html')
 
@@ -48,8 +47,7 @@ def find_concept_none():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
-    response_dict = {"status_code": 200, 'data': {'file': remote_file_id}}
-    return jsonify(response_dict)
+    return ResponseJson.to_json({'file': remote_file_id})
 
 
 @ontology_blue.route('/co_supplement/part_of_speech', methods=['POST'])
@@ -65,9 +63,8 @@ def supplement_co_part_of_speech():
         tools_obj.supplement_part_of_speech(co_uuid)
     except Exception as e:
         logging.error(e, exc_info=True)
-        raise InvalidUsage()
-    response_dict = {"status_code": 200}
-    return jsonify(response_dict)
+        raise InvalidUsage('graph_not_found')
+    return ResponseJson.to_json()
 
 
 @ontology_blue.route('/co_supplement/<which>', methods=['POST'])
@@ -87,14 +84,13 @@ def supplement_co_other(which):
             tools_obj.supplement_frequency(co_uuid)
     except Exception as e:
         logging.error(e, exc_info=True)
-        raise InvalidUsage()
-    response_dict = {"status_code": 200}
-    return jsonify(response_dict)
+        raise InvalidUsage('graph_not_found')
+    return ResponseJson.to_json()
 
 
 # =============用更全的本体补充==========
 @ontology_blue.route('/co_supplement/other_co', methods=['POST'])
-def supplement_co_concept():
+def other_co_supplement_co():
     try:
         request_json = request.get_data()
         request_dict = json.loads(request_json)
@@ -105,8 +101,7 @@ def supplement_co_concept():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
-    response_dict = {"status_code": 200}
-    return jsonify(response_dict)
+    return ResponseJson.to_json()
 
 
 # =============成果报告补充本体===========
@@ -127,6 +122,5 @@ def linear_feedback_supplement_co():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
-    response_dict = {"status_code": 200}
-    return jsonify(response_dict)
+    return ResponseJson.to_json()
 

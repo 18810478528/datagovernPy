@@ -1,7 +1,7 @@
 import json
 import logging
 
-from flask import request, render_template, jsonify
+from flask import request, render_template
 
 from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.supplement.extracting_concepts_without import ExtractingConceptsWithout

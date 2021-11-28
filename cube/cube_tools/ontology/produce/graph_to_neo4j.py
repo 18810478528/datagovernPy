@@ -68,8 +68,8 @@ class CreateCOGraPh(CreateCOGraPhBase):
         """创建节点主函数
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'concept', 'condition', 'range', 'constraint', 'feature'])
-        data.replace('\\', "\\\\", regex=False, inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.replace('\\', "\\\\", regex=True, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         with ThreadPoolExecutor(max_workers=5) as t:
             obj_list = []
             for col, col_name in self.cols.items():
@@ -98,8 +98,8 @@ class CreateCOGraPh(CreateCOGraPhBase):
         :return:
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'inherit'])
-        data.replace('\\', "\\\\", regex=False, inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.replace('\\', "\\\\", regex=True, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         data = self.split_col_data(data, 'inherit')
         cql = "UNWIND $data AS row " \
               "WITH row WHERE row.inherit IS NOT NULL " \
@@ -152,7 +152,7 @@ class CreateCOGraPhAttribute(object):
         data = pd.DataFrame({'temporary': data.temporary.repeat(data['name'].str.len()),
                              'name': np.concatenate(data['name'].values)})
         data.drop_duplicates(subset=['name'], inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
         # 获取概念属性列
         words_tool = RedisBaseOP()
@@ -161,7 +161,7 @@ class CreateCOGraPhAttribute(object):
         data['attribute'] = data.name.apply(self.get_name_type_code,
                                             words_dict=words_dict, combine_words_dict=combine_words_dict)
         data = data[['name', 'attribute']]
-        data.replace('\\', "\\\\", regex=False, inplace=True)
+        data.replace('\\', "\\\\", regex=True, inplace=True)
         return data.to_dict('records')
 
     @staticmethod
@@ -183,9 +183,9 @@ class CreateCOGraPhAttribute(object):
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', 'category'])
         data.columns = ['name', 'attribute']
         data.drop_duplicates(subset=['name'], inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=False, inplace=True)
+        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
-        data.replace('\\', "\\\\", regex=False, inplace=True)
+        data.replace('\\', "\\\\", regex=True, inplace=True)
         return data.to_dict('records')
 
     def create_node_attribute(self, attribute):

@@ -26,8 +26,12 @@ class FastDfsBase(object):
         return res
 
     def download_file(self, file_id, filename):
-        res = self.client.download_to_file(filename, file_id)
-        return res
+        # res = self.client.download_to_file(filename, file_id)
+        # return res
+        file_buffer = self.download_buffer(file_id)
+        content = file_buffer['Content']
+        with open(filename, 'wb') as f:
+            f.write(content)
 
     def download_buffer(self, file_id):
         res = self.client.download_to_buffer(file_id)
@@ -64,7 +68,11 @@ if __name__ == '__main__':
     #     delete_res = fast_dfs.delete_file(i.encode())
     #     print(delete_res)
     # 'group1/M00/00/F1/CgAt52GcMIuAD3tOAAAADvR7W1A689.csv'
-    # res1 = fast_dfs.upload_filename(r'C:\Users\huzhe\Downloads\reports.csv')
+    # 'group1/M00/00/F1/CgAt52GjdNKACsrRADTpCCMH5D006.docx'
+    # res1 = fast_dfs.upload_filename(r'C:\Users\huzhe\Downloads\123.docx')
+    # print(res1)
+    # file_id = 'group1/M00/00/F1/CgAt52GjdNKACsrRADTpCCMH5D006.docx'
+    # fast_dfs.download_file(file_id.encode(), './test.docx')
 
 
 

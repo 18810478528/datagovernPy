@@ -58,3 +58,4 @@ class RedisConfig:
 class FastDfsConfig:
     host = "10.0.45.231"
     port = 22122
+

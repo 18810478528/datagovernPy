@@ -23,6 +23,8 @@ def create_app(mode_name):
     app.register_blueprint(admin_blue)
     from cube.cube_api.ontology import ontology_blue
     app.register_blueprint(ontology_blue)
+    from cube.cube_api.find_new_words import find_word_blue
+    app.register_blueprint(find_word_blue)
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

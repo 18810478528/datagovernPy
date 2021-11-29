@@ -1,7 +1,7 @@
 import pandas as pd
 
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.para import co_head
+from cube.utils.para import co_head, co_branch_split
 
 
 class LinearFeedbackSupplement(object):
@@ -9,13 +9,14 @@ class LinearFeedbackSupplement(object):
     """
     @staticmethod
     def supplement_main(co_label_name, linear_path):
-        split_fh = '；'
+        split_fh = co_branch_split
         # 筛选有改变的元素
         linear_data = pd.read_excel(linear_path, engine="openpyxl")
         linear_data = linear_data.dropna(axis=0, subset=['要素名称'])
         linear_data = linear_data[(linear_data['同义词'].notna()) |
                                   (linear_data['继承关系'].notna()) |
                                   (linear_data['必须删除的继承'].notna())]
+        linear_data.replace(r'；', split_fh, regex=True, inplace=True)
         mongo_obj = MongoDBOP()
         co_data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         update_data = []

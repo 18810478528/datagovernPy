@@ -1,6 +1,7 @@
 import pandas as pd
 
 from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.para import co_branch_split
 
 
 class COTripleJsonRaw(object):
@@ -22,7 +23,7 @@ class COTripleJsonRaw(object):
                 cell_word = row[col]
                 if pd.isna(cell_word):
                     continue
-                cell_word = cell_word.strip().replace('；', ';')
+                cell_word = cell_word.strip().replace('；', co_branch_split)
                 if cell_word:
                     row_dict[col] = cell_word
             concept = row_dict['concept']
@@ -71,10 +72,10 @@ class COTripleJson(object):
         """
         word_index = 0 if (col in ['constraint', 'feature']) else -1
         # 去掉符号
-        cell_word = cell_word.replace('；', ';')
+        cell_word = cell_word.replace('；', co_branch_split)
         # 字典列表，头词，尾词
         dict_list, concept_val = [], []
-        words = [i for i in cell_word.split('；') if i]
+        words = [i for i in cell_word.split(co_branch_split) if i]
         for word in words:
             min_words = [i for i in word.split('.') if i.strip()]
             len_words = len(min_words)

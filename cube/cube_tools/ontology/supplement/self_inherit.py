@@ -5,12 +5,15 @@ import pandas as pd
 from cube.cube_tools.seg_mark.seg_mark import COSegMarkDG
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
-from cube.utils.para import co_head
+from cube.utils.para import co_head, co_branch_split
 
 
-class CODeconstruct(object):
+class CODeconstruct(COSegMarkDG):
     """概念本体用基础词拆解
     """
+    def __init__(self):
+        super(CODeconstruct, self).__init__('seg')
+        self.combine_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_words')
 
     @staticmethod
     def replace_handle(str_val):
@@ -18,14 +21,14 @@ class CODeconstruct(object):
         :param str_val:
         :return:
         """
-        str_val = re.sub(r'▲|；', '', str_val)
+        str_val = re.sub(r'▲|;', '', str_val)
         return str_val
 
     @staticmethod
     def list_duplicate_removal(list_val, which_type):
         """列表去重
         :param list_val:
-        :param which_type: 0： 紧挨的重复的去掉；1：所有元素重复的去掉
+        :param which_type: 0： 紧挨的重复的去掉;1：所有元素重复的去掉
         :return:
         """
         list_val = [i for i in list_val]
@@ -41,12 +44,24 @@ class CODeconstruct(object):
             res = list(set(list_val))
         return res
 
+    def get_name_type_code(self, word):
+        """获取概念类型代码
+        :param word:
+        :return:
+        """
+        new_word = word.replace('.', '')
+        type_code = self.words_dict.get(new_word, None) \
+            if len(new_word) <= 3 else self.combine_words_dict.get(new_word, None)
+        if type_code is None:
+            new_word = word.split('.')[-1]
+            type_code = self.words_dict.get(new_word, '')
+        return type_code
+
     def co_deconstruct(self, co_label_name):
         """拆解概念本体，补充继承
         :param co_label_name:
         :return:
         """
-        seg_obj = COSegMarkDG('seg')
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
         cols = data.columns
@@ -69,7 +84,7 @@ class CODeconstruct(object):
                     seg_mark_dict = {}
                     # 获取概念所有基础词和词性
                     for word in concept_val.split('.'):
-                        seg_mark_dict_min = seg_obj.seg_mark(word)
+                        seg_mark_dict_min = self.seg_mark(word)
                         for min_word, cx in seg_mark_dict_min.items():
                             seg_mark_dict[min_word] = cx
                     # 基础词拆分概念，并补充继承
@@ -78,24 +93,23 @@ class CODeconstruct(object):
                     # 包含’井‘的，两个字的，放在继承。
                     if seg_len == 1 and len(concept_val) == 2:
                         if '井' in concept_val:
-                            if raw_jc.startswith('井；') == 0:
-                                data.loc[index, 'inherit'] = '井' + '；' + raw_jc
-                                row['inherit'] = '井' + '；' + raw_jc
+                            if raw_jc.startswith('井;') == 0:
+                                data.loc[index, 'inherit'] = '井' + ';' + raw_jc
+                                row['inherit'] = '井' + ';' + raw_jc
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
-                        min_word_dict = seg_obj.seg_mark(min_word)
+                        min_word_dict = self.seg_mark(min_word)
                         if min_word_dict and (min_word_dict[min_word] in ['b_', 'o_', 'v_', 'po']):
-                            data.loc[index, 'inherit'] = min_word+'；'+raw_jc
-                            row['inherit'] = min_word + '；' + raw_jc
+                            data.loc[index, 'inherit'] = min_word+';'+raw_jc
+                            row['inherit'] = min_word + ';' + raw_jc
                     else:
-                        for min_index, min_word in enumerate(seg_mark_list[::-1]):
+                        for min_index in range(seg_len):
                             # 如果基础词个数>1,不是最后一个词，且词性是行业、活动、对象、结构，放继承
-                            cx = seg_mark_dict.get(min_word)
-                            min_word_index = seg_mark_list.index(min_word)
-                            if min_index > 0 and cx in ['b_', 'o_', 'v_', 'po']:
-                                min_word_g = '.'.join(seg_mark_list[0:min_word_index+1])
-                                jc_new_val = min_word_g+'；'+raw_jc
+                            min_word = '.'.join(seg_mark_list[:seg_len-1])
+                            cx = self.get_name_type_code(min_word)
+                            if cx and cx in ['b_', 'o_', 'v_', 'po']:
+                                jc_new_val = min_word+';'+raw_jc
                                 data.loc[index, 'inherit'] = jc_new_val
                                 row['inherit'] = jc_new_val
                                 break
@@ -109,10 +123,10 @@ class CODeconstruct(object):
                     col_new_list = []
                     if pd.isna(col_val):
                         continue
-                    for word in col_val.split('；'):
+                    for word in col_val.split(co_branch_split):
                         min_new_list = []
                         for min_word in word.split('.'):
-                            seg_mark_dict = seg_obj.seg_mark(min_word)
+                            seg_mark_dict = self.seg_mark(min_word)
                             # 如果该词字数>=4, 用.将基础词隔开
                             if len(min_word) >= 4:
                                 min_new_list.extend(list(seg_mark_dict.keys()))
@@ -124,11 +138,12 @@ class CODeconstruct(object):
                         col_new_list.append(min_new_val)
                     col_new_list = self.list_duplicate_removal(col_new_list, 1)
                     col_new_list = [i for i in col_new_list if i != concept_val]
-                    data.loc[index, col_name] = '；'.join(col_new_list)
+                    data.loc[index, col_name] = co_branch_split.join(col_new_list)
         # 去掉一些符号
-        data.replace(r'[(（《].*?[》）)]|\.。|。', '', regex=True, inplace=True)
+        data.replace(r'[(（《].*?[》）)]|\.。|。|\.$|。$', '', regex=True, inplace=True)
         data.replace(r'[.]*、[.]*', '、', regex=True, inplace=True)
         data.replace(r'\.[.]*', '.', regex=True, inplace=True)
+        data.replace(r'\.;', ';', regex=True, inplace=True)
         mongo_obj.insert_dataframe(co_label_name, data)
         # words_none = list(set(seg_obj.words_none))
         # with open(r'C:\Users\huzhe\Downloads\words_none.txt', 'w') as f:
@@ -155,7 +170,7 @@ class CODeconstruct(object):
                 new_val_list = []
                 if pd.isna(concept_val):
                     continue
-                for word in concept_val.split('；'):
+                for word in concept_val.split(co_branch_split):
                     min_word_list = []
                     if word:
                         for min_word in word.split('.'):
@@ -163,12 +178,12 @@ class CODeconstruct(object):
                                 min_word = seg_obj.seg_mark1(min_word, '.')
                                 min_word_list.append(min_word)
                         new_val_list.append(''.join(min_word_list))
-                # 用分号连接，末尾加；，方便excel搜索
-                new_val = '；'.join(new_val_list)
+                # 用分号连接，末尾加;，方便excel搜索
+                new_val = co_branch_split.join(new_val_list)
                 if new_val and col_name in ['concept', 'inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val = new_val.strip('.')
                 if new_val and col_name in ['inherit', 'condition', 'range', 'constraint', 'feature']:
-                    new_val += '；'
+                    new_val += co_branch_split
                 data.loc[index, col_name] = new_val
         mongo_obj.insert_dataframe(co_label_name, data)
 

@@ -6,6 +6,7 @@ import numpy as np
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.neo4j.base_func import GraPhBase
 from cube.database.redis.base_func import RedisBaseOP
+from cube.utils.para import co_branch_split
 
 
 class CreateCOGraPhBase(GraPhBase):
@@ -25,7 +26,7 @@ class CreateCOGraPhBase(GraPhBase):
         col_name: 列名
         :return:
         """
-        data.loc[:, col_name] = data[col_name].str.split('；')
+        data.loc[:, col_name] = data[col_name].str.split(co_branch_split)
         data = data.dropna(axis=0, subset=[col_name])
         res = pd.DataFrame({'rowID': data.rowID.repeat(data[col_name].str.len()),
                             col_name: np.concatenate(data[col_name].values)})
@@ -68,8 +69,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
         """创建节点主函数
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'concept', 'condition', 'range', 'constraint', 'feature'])
-        data.replace('\\', "\\\\", regex=True, inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
+        data.replace('\\', "\\\\", regex=False, inplace=True)
         with ThreadPoolExecutor(max_workers=5) as t:
             obj_list = []
             for col, col_name in self.cols.items():
@@ -98,8 +98,7 @@ class CreateCOGraPh(CreateCOGraPhBase):
         :return:
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['rowID', 'inherit'])
-        data.replace('\\', "\\\\", regex=True, inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
+        data.replace('\\', "\\\\", regex=False, inplace=True)
         data = self.split_col_data(data, 'inherit')
         cql = "UNWIND $data AS row " \
               "WITH row WHERE row.inherit IS NOT NULL " \
@@ -108,20 +107,23 @@ class CreateCOGraPh(CreateCOGraPhBase):
               "MERGE (s)-[:INHERIT]->(f)".format(self.co_label_name)
         self.graph.run(cql, data=data)
 
-    def create_co_graph(self):
+    def create_co_graph(self, create_type):
         """创建概念图谱
+        :param: create_type: 创建节点 or 关系
         :return:
         """
-        # 删除节点
-        self.delete_graph()
-        # 创建索引
-        self.create_index('rowID', 'name')
-        # 创建节点
-        self.create_node_main()
-        # 创建行关系
-        self.col_create_relationship_main()
-        # 创建本体间关系
-        self.create_inherit_relationship()
+        if 'node' in create_type:
+            # 删除节点
+            self.delete_graph()
+            # 创建索引
+            self.create_index('rowID', 'name')
+            # 创建节点
+            self.create_node_main()
+        if 'relationship' in create_type:
+            # 创建行关系
+            self.col_create_relationship_main()
+            # 创建本体间关系
+            self.create_inherit_relationship()
 
 
 class CreateCOGraPhAttribute(object):
@@ -147,12 +149,11 @@ class CreateCOGraPhAttribute(object):
         data = pd.DataFrame()
         data['temporary'] = np.array([1 for i in range(len(name_data))])
         data['name'] = name_data.values
-        data['name'] = data['name'].str.split('；')
+        data['name'] = data['name'].str.split(co_branch_split)
         data.dropna(axis=0, subset=['name'], inplace=True)
         data = pd.DataFrame({'temporary': data.temporary.repeat(data['name'].str.len()),
                              'name': np.concatenate(data['name'].values)})
         data.drop_duplicates(subset=['name'], inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
         # 获取概念属性列
         words_tool = RedisBaseOP()
@@ -161,7 +162,7 @@ class CreateCOGraPhAttribute(object):
         data['attribute'] = data.name.apply(self.get_name_type_code,
                                             words_dict=words_dict, combine_words_dict=combine_words_dict)
         data = data[['name', 'attribute']]
-        data.replace('\\', "\\\\", regex=True, inplace=True)
+        data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')
 
     @staticmethod
@@ -183,9 +184,8 @@ class CreateCOGraPhAttribute(object):
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', 'category'])
         data.columns = ['name', 'attribute']
         data.drop_duplicates(subset=['name'], inplace=True)
-        data.replace(r'^\s*$', np.nan, regex=True, inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
-        data.replace('\\', "\\\\", regex=True, inplace=True)
+        data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')
 
     def create_node_attribute(self, attribute):

@@ -18,7 +18,7 @@ class WordsToRedis(object):
         data.dropna(subset=['概念'], inplace=True)
         data.fillna('', inplace=True)
         self.data = data
-        self.hash_name = 'words_dict'
+        self.hash_name = 'words_dict_test'
 
     @staticmethod
     def synonym_complement_each_other(synonym, word):

@@ -83,15 +83,10 @@ class CreateCOGraPh(CreateCOGraPhBase):
         """创建每行关系
         :return:
         """
-        with ThreadPoolExecutor(max_workers=4) as t:
-            obj_list = []
-            for col in self.cols:
-                if col == 'ConceptCO':
-                    continue
-                obj = t.submit(self.col_create_relationship, col)
-                obj_list.append(obj)
-            for future in as_completed(obj_list):
-                future.result()
+        for col in self.cols:
+            if col == 'ConceptCO':
+                continue
+            self.col_create_relationship(col)
 
     def create_inherit_relationship(self):
         """ 创建本体间关系

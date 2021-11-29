@@ -23,7 +23,7 @@ class COTripleJsonRaw(object):
                 cell_word = row[col]
                 if pd.isna(cell_word):
                     continue
-                cell_word = cell_word.strip().replace('；', co_branch_split)
+                cell_word = cell_word.strip()
                 if cell_word:
                     row_dict[col] = cell_word
             concept = row_dict['concept']

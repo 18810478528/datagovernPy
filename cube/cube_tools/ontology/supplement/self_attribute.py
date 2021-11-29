@@ -1,5 +1,3 @@
-import re
-
 import pandas as pd
 from py2neo import Graph
 

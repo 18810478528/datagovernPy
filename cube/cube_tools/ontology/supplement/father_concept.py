@@ -1,7 +1,7 @@
 import pandas as pd
 
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.para import co_head
+from cube.utils.para import co_head, co_branch_split
 
 
 class COSupplementConcept(object):
@@ -29,7 +29,7 @@ class COSupplementConcept(object):
                 val = row[col_name]
                 if col_name not in cols or pd.isna(val):
                     continue
-                check_words.extend(val.split('；'))
+                check_words.extend(val.split(co_branch_split))
             # 检查
             for check_word in check_words:
                 # 现本体中有而

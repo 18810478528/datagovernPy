@@ -16,6 +16,8 @@ special_split = '.+'
 # 标点符号标识符
 fh_split = '/100.||'
 jh_split = '/101.||'
+# 本体符号
+co_branch_split = ';'
 # 词性重要度排序
 type_code_sort = ['b_', 'o_', 'v_', 'm_', 'l_', 'po', 'pm', 'pc', 'ps', 'pp', 't_', 'pd', 'a_']
 type_code_sort = [type_code_split+i for i in type_code_sort]

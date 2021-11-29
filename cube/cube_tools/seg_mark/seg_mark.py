@@ -197,8 +197,8 @@ class COSegMarkDG(object):
     """专为数据治理概念本体分词（只用基本词分词）
     """
     def __init__(self, for_what):
-        words_dict_obj = RedisBaseOP()
-        self.words_dict = words_dict_obj.get_hash('words_dict', 'base_words')
+        self.words_dict_obj = RedisBaseOP()
+        self.words_dict = self.words_dict_obj.get_hash('words_dict', 'base_words')
         self.words_none = []
         self.for_what = for_what  # seg：为了拆解本体， find_word: 找不存在的基础词
 

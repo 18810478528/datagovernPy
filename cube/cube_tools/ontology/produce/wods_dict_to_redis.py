@@ -1,4 +1,3 @@
-import pandas as pd
 import numpy as np
 
 from cube.database.mongo.base_func import MongoDBOP

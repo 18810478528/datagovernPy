@@ -15,7 +15,7 @@ class WordsToRedis(object):
         data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special'])
         data.replace(r'[(（《].*?[》）)]', np.nan, regex=True, inplace=True)
         data.replace(r'\.|。|\s|[\r\n]', '', regex=True, inplace=True)
-        data.dropna(subset=['概念'], inplace=True)
+        data.dropna(subset=['concept'], inplace=True)
         data.fillna('', inplace=True)
         self.data = data
         self.hash_name = 'words_dict_test'
@@ -37,21 +37,21 @@ class WordsToRedis(object):
         :return:
         """
         # 基础词
-        base_data = self.data[self.data['概念'].apply(lambda x: len(str(x))) <= 3]
-        words_dict = base_data.set_index(['概念'])['类型代码'].to_dict()
+        base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) <= 3]
+        words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
         words_dict['。'] = 'jh'
         self.redis_obj.store_hash(self.hash_name, 'base_words', words_dict)
         del words_dict
-        base_data = base_data[base_data['是否专用'] == 'Y']
-        words_dict = base_data.set_index(['概念'])['是否专用'].to_dict()
+        base_data = base_data[base_data['special'] == 'Y']
+        words_dict = base_data.set_index(['concept'])['special'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'base_special_words', words_dict)
         # 组合词
-        base_data = self.data[self.data['概念'].apply(lambda x: len(str(x))) > 3]
-        words_dict = base_data.set_index(['概念'])['类型代码'].to_dict()
+        base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) > 3]
+        words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'combine_words', words_dict)
         del words_dict
-        base_data = base_data[base_data['是否专用'] == 'Y']
-        words_dict = base_data.set_index(['概念'])['是否专用'].to_dict()
+        base_data = base_data[base_data['special'] == 'Y']
+        words_dict = base_data.set_index(['concept'])['special'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'combine_special_words', words_dict)
 
     def synonym(self):
@@ -60,16 +60,16 @@ class WordsToRedis(object):
         """
         data_new = []
         for index, row in self.data.iterrows():
-            for word in row['同义词'].split(co_branch_split):
+            for word in row['synonym'].split(co_branch_split):
                 if word == '':
                     continue
-                data1 = self.data[self.data['概念'] == word]
-                data1['同义词'] = data1['同义词'].apply(self.synonym_complement_each_other, word=row['概念'])
+                data1 = self.data[self.data['concept'] == word]
+                data1['synonym'] = data1['synonym'].apply(self.synonym_complement_each_other, word=row['概念'])
                 data_new.append(data1)
         data_new = pd.concat(data_new)
         data = pd.concat([self.data, data_new])
-        data.drop_duplicates(subset=['概念'], keep='last', inplace=True)
-        words_dict = data.set_index(['概念'])['同义词'].to_dict()
+        data.drop_duplicates(subset=['concept'], keep='last', inplace=True)
+        words_dict = data.set_index(['concept'])['synonym'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'synonym_words', words_dict)
 
     def words_to_redis(self, dict_type):

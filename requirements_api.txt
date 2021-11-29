@@ -16,3 +16,6 @@ py2neo==2021.2.3
 python-docx==0.8.11
 pymongo==3.12.1
 openpyxl==3.0.9
+
+zhon==1.1.5
+

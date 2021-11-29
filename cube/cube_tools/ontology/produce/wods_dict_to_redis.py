@@ -20,18 +20,6 @@ class WordsToRedis(object):
         self.data = data
         self.hash_name = 'words_dict_test'
 
-    @staticmethod
-    def synonym_complement_each_other(synonym, word):
-        """同义词互相补充
-        :param synonym:
-        :param word:
-        :return:
-        """
-        synonym_list = [i for i in synonym.split(co_branch_split) if i]
-        if word not in synonym_list:
-            synonym_list.append(word)
-        return co_branch_split.join(list(set(synonym_list)))
-
     def type_code_special(self):
         """类型代码，专用
         :return:
@@ -58,18 +46,31 @@ class WordsToRedis(object):
         """同义词
         :return:
         """
-        data_new = []
-        for index, row in self.data.iterrows():
-            for word in row['synonym'].split(co_branch_split):
-                if word == '':
-                    continue
-                data1 = self.data[self.data['concept'] == word]
-                data1['synonym'] = data1['synonym'].apply(self.synonym_complement_each_other, word=row['概念'])
-                data_new.append(data1)
-        data_new = pd.concat(data_new)
-        data = pd.concat([self.data, data_new])
-        data.drop_duplicates(subset=['concept'], keep='last', inplace=True)
-        words_dict = data.set_index(['concept'])['synonym'].to_dict()
+        words_dict = {}
+        data = self.data[['concept', 'synonym']]
+        data = data[data['synonym'] != '']
+        for index, row in data.iterrows():
+            # 循环同义词单元格中的每个词
+            concept = row['concept']
+            synonym_val = row['synonym']
+            if concept == '':
+                continue
+            synonym_list = [i for i in synonym_val.split(co_branch_split) if i]
+            # 同义词
+            for word in synonym_list:
+                word_synonym_list = [i for i in words_dict.get(word, '').split(co_branch_split) if i]
+                word_synonym_list.append(concept)
+                word_synonym_list.extend(synonym_list)
+                word_synonym_list = list(set(word_synonym_list))
+                word_synonym_list.remove(word)
+                words_dict[word] = co_branch_split.join(word_synonym_list)
+            # 概念
+            concept_synonym_list = [i for i in words_dict.get(concept, '').split(co_branch_split) if i]
+            concept_synonym_list.extend(synonym_list)
+            concept_synonym_list = list(set(concept_synonym_list))
+            if concept in concept_synonym_list:
+                concept_synonym_list.remove(concept)
+            words_dict[concept] = co_branch_split.join(concept_synonym_list)
         self.redis_obj.store_hash(self.hash_name, 'synonym_words', words_dict)
 
     def words_to_redis(self, dict_type):

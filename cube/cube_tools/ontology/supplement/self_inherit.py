@@ -52,9 +52,6 @@ class CODeconstruct(COSegMarkDG):
         new_word = word.replace('.', '')
         type_code = self.words_dict.get(new_word, None) \
             if len(new_word) <= 3 else self.combine_words_dict.get(new_word, None)
-        if type_code is None:
-            new_word = word.split('.')[-1]
-            type_code = self.words_dict.get(new_word, '')
         return type_code
 
     def co_deconstruct(self, co_label_name):
@@ -94,22 +91,22 @@ class CODeconstruct(COSegMarkDG):
                     if seg_len == 1 and len(concept_val) == 2:
                         if '井' in concept_val:
                             if raw_jc.startswith('井;') == 0:
-                                data.loc[index, 'inherit'] = '井' + ';' + raw_jc
-                                row['inherit'] = '井' + ';' + raw_jc
+                                data.loc[index, 'inherit'] = '井' + co_branch_split + raw_jc
+                                row['inherit'] = '井' + co_branch_split + raw_jc
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
                         min_word_dict = self.seg_mark(min_word)
-                        if min_word_dict and (min_word_dict[min_word] in ['b_', 'o_', 'v_', 'po']):
-                            data.loc[index, 'inherit'] = min_word+';'+raw_jc
-                            row['inherit'] = min_word + ';' + raw_jc
+                        if min_word_dict and (min_word_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
+                            data.loc[index, 'inherit'] = min_word+co_branch_split+raw_jc
+                            row['inherit'] = min_word + co_branch_split + raw_jc
                     else:
-                        for min_index in range(seg_len):
+                        for min_index in range(seg_len, 1, -1):
                             # 如果基础词个数>1,不是最后一个词，且词性是行业、活动、对象、结构，放继承
-                            min_word = '.'.join(seg_mark_list[:seg_len-1])
+                            min_word = '.'.join(seg_mark_list[:min_index-1])
                             cx = self.get_name_type_code(min_word)
                             if cx and cx in ['b_', 'o_', 'v_', 'po']:
-                                jc_new_val = min_word+';'+raw_jc
+                                jc_new_val = min_word+co_branch_split+raw_jc
                                 data.loc[index, 'inherit'] = jc_new_val
                                 row['inherit'] = jc_new_val
                                 break
@@ -143,7 +140,7 @@ class CODeconstruct(COSegMarkDG):
         data.replace(r'[(（《].*?[》）)]|\.。|。|\.$|。$', '', regex=True, inplace=True)
         data.replace(r'[.]*、[.]*', '、', regex=True, inplace=True)
         data.replace(r'\.[.]*', '.', regex=True, inplace=True)
-        data.replace(r'\.;', ';', regex=True, inplace=True)
+        data.replace(r'\.;', co_branch_split, regex=True, inplace=True)
         mongo_obj.insert_dataframe(co_label_name, data)
         # words_none = list(set(seg_obj.words_none))
         # with open(r'C:\Users\huzhe\Downloads\words_none.txt', 'w') as f:

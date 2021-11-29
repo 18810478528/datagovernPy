@@ -33,7 +33,7 @@ class GetSubset(GraPhBase):
         row_id_list = self.graph.run(cql).data()
         id_list_sons_name = []
         for id_list_son_name in row_id_list[0]['name']:
-            if id_list_son_name in id_list_sons_name or '罐顶气.轻烃.录井' in id_list_son_name:
+            if id_list_son_name in id_list_sons_name:
                 continue
             id_list_sons_name.append(id_list_son_name)
         for id_son_name in id_list_sons_name:

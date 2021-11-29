@@ -22,13 +22,14 @@ def participle_new_words():
         request_json = request.get_data()
         request_dict = json.loads(request_json)
         special_files = request_dict.get("special")
+        other_special_file = request_dict.get('other_special')
         general_files = request_dict.get("general")
         # 处理文件
         store_path = BasePathConfig.upload_path
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        first_special_file = special_files[0]
-        second_special_file = special_files[1]
-        general_file = general_files[0]
+        first_special_file = special_files
+        second_special_file = other_special_file
+        general_file = general_files
         # 需要分词的文章
         first_file_path = store_path + first_special_file.split('/')[-1]
         fast_obj.download_file(first_special_file.encode(), first_file_path)

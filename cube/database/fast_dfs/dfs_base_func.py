@@ -3,7 +3,7 @@ import os
 
 from fdfs_client.client import Fdfs_client
 
-from config import BasePathConfig
+from config import BasePathConfig, FastDfsConfig
 from cube.utils.base_func import get_short_uuid
 
 
@@ -19,26 +19,28 @@ class FastDfsBase(object):
 
     def upload_filename(self, filename):
         res = self.client.upload_by_filename(filename)
-        return res
+        remote_file_id = res['Remote file_id'].decode()
+        return remote_file_id
 
     def upload_buffer(self, buffer, ext_name):
         res = self.client.upload_by_buffer(buffer, file_ext_name=ext_name)
-        return res
+        remote_file_id = res['Remote file_id'].decode()
+        return remote_file_id
 
     def download_file(self, file_id, filename):
         # res = self.client.download_to_file(filename, file_id)
         # return res
-        file_buffer = self.download_buffer(file_id)
-        content = file_buffer['Content']
+        buffer_content = self.download_buffer(file_id)
         with open(filename, 'wb') as f:
-            f.write(content)
+            f.write(buffer_content)
 
     def download_buffer(self, file_id):
-        res = self.client.download_to_buffer(file_id)
-        return res
+        file_buffer = self.client.download_to_buffer(file_id.encode())
+        buffer_content = file_buffer['Content']
+        return buffer_content
 
     def delete_file(self, file_id):
-        res = self.client.delete_file(file_id)
+        res = self.client.delete_file(file_id.encode())
         return res
 
     def dataframe_to_fast(self, data):
@@ -50,8 +52,7 @@ class FastDfsBase(object):
         file_path = BasePathConfig.upload_path+file_uuid+'.csv'
         try:
             data.to_csv(file_path, index=False, encoding='utf_8_sig')
-            res = self.upload_filename(file_path)
-            remote_file_id = res['Remote file_id'].decode()
+            remote_file_id = self.upload_filename(file_path)
         except IOError as e:
             raise e
         finally:
@@ -61,18 +62,18 @@ class FastDfsBase(object):
 
 
 if __name__ == '__main__':
-    fast_dfs = FastDfsBase('10.0.45.231', 22122)
+    fast_dfs = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
     # for i in [
     #     'group1/M00/00/2F/CgAugmDAdqqAZdoZAACTKDy9Tnw5073292',
     # ]:
-    #     delete_res = fast_dfs.delete_file(i.encode())
+    #     delete_res = fast_dfs.delete_file(i)
     #     print(delete_res)
     # 'group1/M00/00/F1/CgAt52GcMIuAD3tOAAAADvR7W1A689.csv'
     # 'group1/M00/00/F1/CgAt52GjdNKACsrRADTpCCMH5D006.docx'
     # res1 = fast_dfs.upload_filename(r'C:\Users\huzhe\Downloads\123.docx')
     # print(res1)
     # file_id = 'group1/M00/00/F1/CgAt52GjdNKACsrRADTpCCMH5D006.docx'
-    # fast_dfs.download_file(file_id.encode(), './test.docx')
+    # fast_dfs.download_file(file_id, './test.docx')
 
 
 

@@ -1,8 +1,11 @@
 # 分词脚本，长词优先
 import re
+from io import BytesIO
 
 from docx import Document
 
+from config import FastDfsConfig
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import type_judgment, TypeJudgment
 from cube.utils.para import word_split, type_code_split, combine_split
@@ -14,11 +17,8 @@ class SegMark(object):
        先按正向最大匹配把段落中存在的组合词标注好，然后再将组合词和其他用基本词标注好。
         总之，目的是用基础词标注后，再标记哪些基础词是习惯组合在一起使用的
     """
-    def __init__(self, raw_file, res_file):
+    def __init__(self):
         self.words_none = []   # 词库中没有的词
-        self.raw_file = raw_file
-        self.res_file = res_file
-        self.document = Document(raw_file)
         # 加载词库
         words_dict_obj = RedisBaseOP()
         self.words_dict = words_dict_obj.get_hash('words_dict', 'base_words')
@@ -140,19 +140,28 @@ class SegMark(object):
                     cx_text += try_word
         return cx_text
 
-    def word_fen_ci(self):
+    def word_file_seg_mark(self, raw_file):
         """
         word文档分词主函数
         :return: 保存标注文件
         """
-        for paragraph in self.document.paragraphs:
-            a = paragraph.text
+        suffix = 'docx'
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        content_buffer = fast_obj.download_buffer(raw_file)
+        content = BytesIO(content_buffer)
+        document = Document(content)
+        for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             cx_text = self.paragraph_seg_mark(text)
             paragraph.text = cx_text
-
-        self.document.add_paragraph("不存在词：" + ",".join(self.words_none))
-        self.document.save(self.res_file)
+        document.add_paragraph("不存在词：" + ",".join(self.words_none))
+        # 保存
+        output = BytesIO()
+        document.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        return remote_file_id
 
 
 class COSegMark(object):

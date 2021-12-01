@@ -324,7 +324,7 @@ class Screening(object):
             res.write('\n')
             new_two_dict = {"word": item, 'n': times}
             new_two_list.append(new_two_dict)
-        self.mongo_obj.insert_json_list('new_two_words',new_two_list)
+
 
         # 组3个字的词---------------------------------------------------------------------------------
         # 井筒液---井筒p1,10： 液p2,20    井筒液p3    p1/p3
@@ -405,7 +405,7 @@ class Screening(object):
             res.write('\n')
             new_three_dict = {"word": item, 'n': times}
             new_three_list.append(new_three_dict)
-        self.mongo_obj.insert_json_list('new_three_words', new_three_list)
+
         # print('分组后的3个字的长度', len(res_three))
         # print('第一次去噪后的两个字的长度', len(three_words))
         # print('第二次去噪后的两个字的长度', len(three_add_set))
@@ -576,7 +576,7 @@ class Screening(object):
             res.write('\n')
             new_four_dict = {"word": item, 'n': times}
             new_four_list.append(new_four_dict)
-        self.mongo_obj.insert_json_list('new_four_words', new_four_list)
+
         # print('分组后的4个字的长度', len(res_four))
         # print('第一次去噪后的4个字的长度', len(four_words))
         # print('第二次去噪后的4个字的长度', len(four_add_set))
@@ -888,7 +888,7 @@ class Screening(object):
             res.write('\n')
             new_five_dict = {"word": item, 'n': times}
             new_five_list.append(new_five_dict)
-        self.mongo_obj.insert_json_list('new_five_words', new_five_list)
+
         # print('分组后的5个字的长度', len(res_five))
         # print('第一次去噪后的5个字的长度', len(five_words))
         # print('第二次去噪后的5个字的长度', len(five_add_set))
@@ -1206,7 +1206,7 @@ class Screening(object):
             res.write('\n')
             new_six_dict = {"word": item, 'n': times}
             new_six_list.append(new_six_dict)
-        self.mongo_obj.insert_json_list('new_six_words', new_six_list)
+
         # print('分组后的6个字的长度', len(res_six))
         # print('第一次去噪后的6个字的长度', len(six_words))
         # print('第二次去噪后的6个字的长度', len(six_add_set))
@@ -1948,7 +1948,7 @@ class Screening(object):
             res.write('\n')
             new_seven_dict = {"word": item, 'n': times}
             new_seven_list.append(new_seven_dict)
-        self.mongo_obj.insert_json_list('new_seven_words', new_seven_list)
+
         # print('分组后的7个字的长度', len(res_seven))
         # print('第一次去噪后的7个字的长度', len(seven_words))
         # print('第二次去噪后的7个字的长度', len(seven_add_set))
@@ -3453,6 +3453,15 @@ class Screening(object):
             res.write('\n')
             new_eight_dict = {"word": item, 'n': times}
             new_eight_list.append(new_eight_dict)
+
+
+        # 入库
+        self.mongo_obj.insert_json_list('new_two_words', new_two_list)
+        self.mongo_obj.insert_json_list('new_three_words', new_three_list)
+        self.mongo_obj.insert_json_list('new_four_words', new_four_list)
+        self.mongo_obj.insert_json_list('new_five_words', new_five_list)
+        self.mongo_obj.insert_json_list('new_six_words', new_six_list)
+        self.mongo_obj.insert_json_list('new_seven_words', new_seven_list)
         self.mongo_obj.insert_json_list('new_eight_words', new_eight_list)
         # print('分组后的8个字的长度', len(res_eight))
         # print('第一次去噪后的8个字的长度', len(eight_words))

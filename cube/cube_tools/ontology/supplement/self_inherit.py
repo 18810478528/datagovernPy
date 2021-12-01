@@ -78,14 +78,12 @@ class CODeconstruct(COSegMarkDG):
                 # 概念单独做处理
                 elif col_name == 'concept':
                     raw_jc = '' if pd.isna(row['inherit']) else row['inherit']
-                    seg_mark_dict = {}
-                    # 获取概念所有基础词和词性
+                    seg_mark_list = []
+                    # 获取概念所有基础词
                     for word in concept_val.split('.'):
-                        seg_mark_dict_min = self.seg_mark(word)
-                        for min_word, cx in seg_mark_dict_min.items():
-                            seg_mark_dict[min_word] = cx
+                        seg_mark_list_min = self.seg_mark(word)
+                        seg_mark_list.extend(seg_mark_list_min)
                     # 基础词拆分概念，并补充继承
-                    seg_mark_list = list(seg_mark_dict.keys())
                     seg_len = len(seg_mark_list)
                     # 包含’井‘的，两个字的，放在继承。
                     if seg_len == 1 and len(concept_val) == 2:
@@ -96,8 +94,8 @@ class CODeconstruct(COSegMarkDG):
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
-                        min_word_dict = self.seg_mark(min_word)
-                        if min_word_dict and (min_word_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
+                        min_word_list = self.seg_mark(min_word)
+                        if min_word_list and (min_word_list.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
                             data.loc[index, 'inherit'] = min_word+co_branch_split+raw_jc
                             row['inherit'] = min_word + co_branch_split + raw_jc
                     else:
@@ -123,10 +121,10 @@ class CODeconstruct(COSegMarkDG):
                     for word in col_val.split(co_branch_split):
                         min_new_list = []
                         for min_word in word.split('.'):
-                            seg_mark_dict = self.seg_mark(min_word)
+                            seg_mark_list_min = self.seg_mark(min_word)
                             # 如果该词字数>=4, 用.将基础词隔开
                             if len(min_word) >= 4:
-                                min_new_list.extend(list(seg_mark_dict.keys()))
+                                min_new_list.extend(seg_mark_list_min)
                             else:
                                 min_new_list.append(min_word)
                         # 基础词去重

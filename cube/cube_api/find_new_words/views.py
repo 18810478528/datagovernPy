@@ -32,13 +32,13 @@ def participle_new_words():
         general_file = general_files
         # 需要分词的文章
         first_file_path = store_path + first_special_file.split('/')[-1]
-        fast_obj.download_file(first_special_file.encode(), first_file_path)
+        fast_obj.download_file(first_special_file, first_file_path)
         # 另一行业专业文章路径
         second_file_path = store_path + second_special_file.split('/')[-1]
-        fast_obj.download_file(second_special_file.encode(), second_file_path)
+        fast_obj.download_file(second_special_file, second_file_path)
         # 通用文章名路径
         general_file_path = store_path + general_file.split('/')[-1]
-        fast_obj.download_file(general_file.encode(), general_file_path)
+        fast_obj.download_file(general_file, general_file_path)
         # 调用功能函数
         screen_obj = Screening(first_file_path, second_file_path, general_file_path)
         result = screen_obj.find_new_words()

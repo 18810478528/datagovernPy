@@ -1,5 +1,5 @@
 import re
-from io import BytesIO
+from io import BytesIO, StringIO
 
 import pandas as pd
 
@@ -122,9 +122,9 @@ class ReportsKnowledge(object):
         df = pd.DataFrame(data, columns=['解析内容'])
         # 保存
         suffix = 'csv'
-        output = BytesIO()
-        df.to_csv(output, index=False, encoding='utf_8_sig')
+        output = StringIO()
+        df.to_csv(output, index=False, encoding='utf-8-sig')
         output.seek(0)
-        save_bytes = output.getvalue()
+        save_bytes = output.getvalue().encode('utf-8-sig')
         remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
         return remote_file_id

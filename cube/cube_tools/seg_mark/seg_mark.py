@@ -8,7 +8,7 @@ from config import FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import type_judgment, TypeJudgment
-from cube.utils.para import word_split, type_code_split, combine_split
+from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import pattern3
 
 
@@ -63,7 +63,7 @@ class SegMark(object):
                 try_word += type_code_split + cx
                 # 如果是专用词用'+'标记
                 if is_special:
-                    try_word += '.+'
+                    try_word += special_split
                 cx_text += try_word + word_split
             else:
                 other_text += try_word
@@ -122,7 +122,7 @@ class SegMark(object):
                     try_word += type_code_split + cx
                     # 如果是专用词用'+'标记
                     if is_special:
-                        try_word += '.+'
+                        try_word += special_split
                 # 识别数字
                 elif type_judgment.fun_isdigit(try_word):
                     try_word += type_code_split + 'pd'

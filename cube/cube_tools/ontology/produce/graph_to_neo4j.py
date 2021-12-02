@@ -142,9 +142,9 @@ class CreateCOGraPhAttribute(object):
         name_data.drop_duplicates(inplace=True)
         # 概念列用；分割
         data = pd.DataFrame()
-        data['temporary'] = np.array([1 for i in range(len(name_data))])
-        data['name'] = name_data.values
-        data['name'] = data['name'].str.split(co_branch_split)
+        data.loc[:, 'temporary'] = np.array([1 for i in range(len(name_data))])
+        data.loc[:, 'name'] = name_data.values
+        data.loc[:, 'name'] = data['name'].str.split(co_branch_split)
         data.dropna(axis=0, subset=['name'], inplace=True)
         data = pd.DataFrame({'temporary': data.temporary.repeat(data['name'].str.len()),
                              'name': np.concatenate(data['name'].values)})
@@ -154,8 +154,8 @@ class CreateCOGraPhAttribute(object):
         words_tool = RedisBaseOP()
         words_dict = words_tool.get_hash('words_dict', 'base_words')
         combine_words_dict = words_tool.get_hash('words_dict', 'combine_words')
-        data['attribute'] = data.name.apply(self.get_name_type_code,
-                                            words_dict=words_dict, combine_words_dict=combine_words_dict)
+        data.loc[:, 'attribute'] = data.name.apply(self.get_name_type_code,
+                                                   words_dict=words_dict, combine_words_dict=combine_words_dict)
         data = data[['name', 'attribute']]
         data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')

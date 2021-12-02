@@ -183,5 +183,36 @@ class CODeconstruct(COSegMarkDG):
         mongo_obj.insert_dataframe(co_label_name, data)
 
 
+class ParameterPlusObject(object):
+    """参数开头补充条件中的对象，为了投影中提公因式
+    """
+    @staticmethod
+    def parameter_concept_handle(x):
+        """参数 的 概念处理
+        :param x: （条件，概念）
+        :return:
+        """
+        condition = x[0]
+        concept = x[1]
+        if pd.isna(condition):
+            return concept
+        if len(condition.split(co_branch_split)) > 1:
+            return concept
+        if condition in concept.split('.'):
+            return concept
+        return condition + '.' + concept
+
+    def parameter_plus_object(self, co_label_name):
+        """参数开头加对象
+        :param co_label_name:
+        :return:
+        """
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
+        data.loc[data['co_type'] == '参数类', 'concept'] = data.loc[data['co_type'] == '参数类', ['条件', 'condition']].apply(
+            self.parameter_concept_handle, axis=1)
+        mongo_obj.insert_dataframe(co_label_name, data)
+
+
 
 

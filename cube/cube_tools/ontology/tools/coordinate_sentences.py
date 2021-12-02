@@ -2,7 +2,7 @@ import re
 
 from cube.utils.base_func1 import get_score
 from cube.utils.para import word_split, type_code_split, combine_type_split, and_list, same_kind_score3, \
-    same_kind_score4, same_kind_score5
+    same_kind_score4, same_kind_score5, type_code_score, type_code_sort, special_split
 from cube.cube_tools.seg_mark.word_score_file import ScoreConversion
 from cube.utils.re_expression import pattern12
 
@@ -11,7 +11,8 @@ class PhraseAndSentence(object):
     """解析并列句
     """
     def __init__(self, sentence):
-        self.and_list = [i+type_code_split+'1' for i in and_list]
+        qualifier = type_code_split + str(type_code_score[type_code_split + 'a_'])
+        self.and_list = [i+qualifier for i in and_list]
         self.sentences = [sentence]  # 存储并列句
         self.res_sentences = []  # 存储结果，非并列句
 
@@ -99,7 +100,7 @@ class PhraseAndSentence(object):
                     max_score = score
                 sentence += combine_type_split + str(max_score)
         words = sentence.split(word_split3)
-        if words and (combine_type_split+'/1' == words[0]):
+        if words and (combine_type_split+type_code_split+'1' == words[0]):
             words.pop(0)
         return words
 
@@ -178,6 +179,38 @@ class PhraseAndSentence(object):
                 self.res_sentences.append(sentence)
 
 
+class PhraseAndSentenceMain(object):
+    """解析并列句并返回需要的格式
+    """
+    @staticmethod
+    def phrase_and_sentence(sentence):
+        """输入类型标识并列句返回简单句列表
+        :param sentence:
+        :return:
+        """
+        res = []
+        score_obj = ScoreConversion()
+        score_sentence = score_obj.mark_to_score(sentence).replace('..', '.')
+        and_obj = PhraseAndSentence(score_sentence)
+        and_obj.and_sentence_handle()
+        special_dict = score_obj.file_special_words_dict
+        for and_sentence in and_obj.res_sentences:
+            new_words = []
+            for word in and_sentence.split(word_split):
+                if word:
+                    word_list = word.split(type_code_split)
+                    try:
+                        type_code_index = -int(word_list[-1])
+                        type_code = type_code_split+type_code_sort[type_code_index]
+                    except:
+                        type_code = ''
+                    is_special = special_split if special_dict.get(word, None) else ''
+                    new_words.append(word_split[0]+type_code+is_special)
+            new_sentence = word_split.join(new_words)
+            res.append(new_sentence)
+        return res
+
+
 if __name__ == '__main__':
     sentence11 = '由于/a_.||设计/v_.||中/pd.||未能/pc.||给出/pp.||扫塞/pm.||、/a_.||' \
                '提钻/po.||等第/po.||一/pd.||步/po.||施工/v_.||设计/v_.||时间/t_.||，/fh.||'
@@ -202,9 +235,5 @@ if __name__ == '__main__':
                 '.||二维/b_.||定量/pd.||荧光/po.||、/a_.||氯离子/po.||滴定/pm.||、/a_.||罐顶气/o_.||轻烃.%气相.%色谱.%分析/po.||、/a_' \
                 '.||地球.%物理.%测井/b_.||、/a_.||岩矿.%鉴定/v_.||、/a_.||孢粉/po.||化石/o_.||分析/pm.||、/a_.||核磁.%共振/pm.||、/a_' \
                 '.||介形虫/po.||分析/pm.||等/a_.||各项/pd.||录井/b_.||工作/ps.||'
-
-    score_obj = ScoreConversion()
-    score_sentence = score_obj.mark_to_score(sentence4)
-    and_obj = PhraseAndSentence(score_sentence)
-    and_obj.and_sentence_handle()
-    print(and_obj.res_sentences)
+    for s in PhraseAndSentenceMain.phrase_and_sentence(sentence11):
+        print(s)

@@ -78,14 +78,12 @@ class CODeconstruct(COSegMarkDG):
                 # 概念单独做处理
                 elif col_name == 'concept':
                     raw_jc = '' if pd.isna(row['inherit']) else row['inherit']
-                    seg_mark_dict = {}
-                    # 获取概念所有基础词和词性
+                    seg_mark_list = []
+                    # 获取概念所有基础词
                     for word in concept_val.split('.'):
-                        seg_mark_dict_min = self.seg_mark(word)
-                        for min_word, cx in seg_mark_dict_min.items():
-                            seg_mark_dict[min_word] = cx
+                        seg_mark_list_min = self.seg_mark(word)
+                        seg_mark_list.extend(seg_mark_list_min)
                     # 基础词拆分概念，并补充继承
-                    seg_mark_list = list(seg_mark_dict.keys())
                     seg_len = len(seg_mark_list)
                     # 包含’井‘的，两个字的，放在继承。
                     if seg_len == 1 and len(concept_val) == 2:
@@ -96,8 +94,8 @@ class CODeconstruct(COSegMarkDG):
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
-                        min_word_dict = self.seg_mark(min_word)
-                        if min_word_dict and (min_word_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
+                        min_word_list = self.seg_mark(min_word)
+                        if min_word_list and (min_word_list.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
                             data.loc[index, 'inherit'] = min_word+co_branch_split+raw_jc
                             row['inherit'] = min_word + co_branch_split + raw_jc
                     else:
@@ -123,10 +121,10 @@ class CODeconstruct(COSegMarkDG):
                     for word in col_val.split(co_branch_split):
                         min_new_list = []
                         for min_word in word.split('.'):
-                            seg_mark_dict = self.seg_mark(min_word)
+                            seg_mark_list_min = self.seg_mark(min_word)
                             # 如果该词字数>=4, 用.将基础词隔开
                             if len(min_word) >= 4:
-                                min_new_list.extend(list(seg_mark_dict.keys()))
+                                min_new_list.extend(seg_mark_list_min)
                             else:
                                 min_new_list.append(min_word)
                         # 基础词去重
@@ -182,6 +180,37 @@ class CODeconstruct(COSegMarkDG):
                 if new_val and col_name in ['inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val += co_branch_split
                 data.loc[index, col_name] = new_val
+        mongo_obj.insert_dataframe(co_label_name, data)
+
+
+class ParameterPlusObject(object):
+    """参数开头补充条件中的对象，为了投影中提公因式
+    """
+    @staticmethod
+    def parameter_concept_handle(x):
+        """参数 的 概念处理
+        :param x: （条件，概念）
+        :return:
+        """
+        condition = x[0]
+        concept = x[1]
+        if pd.isna(condition):
+            return concept
+        if len(condition.split(co_branch_split)) > 1:
+            return concept
+        if condition in concept.split('.'):
+            return concept
+        return condition + '.' + concept
+
+    def parameter_plus_object(self, co_label_name):
+        """参数开头加对象
+        :param co_label_name:
+        :return:
+        """
+        mongo_obj = MongoDBOP()
+        data = mongo_obj.get_to_dataframe(co_label_name, co_head)
+        data.loc[data['co_type'] == '参数类', 'concept'] = data.loc[data['co_type'] == '参数类', ['条件', 'condition']].apply(
+            self.parameter_concept_handle, axis=1)
         mongo_obj.insert_dataframe(co_label_name, data)
 
 

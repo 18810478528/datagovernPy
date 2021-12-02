@@ -8,7 +8,7 @@ from config import FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import type_judgment, TypeJudgment
-from cube.utils.para import word_split, type_code_split, combine_split
+from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import pattern3
 
 
@@ -63,7 +63,7 @@ class SegMark(object):
                 try_word += type_code_split + cx
                 # 如果是专用词用'+'标记
                 if is_special:
-                    try_word += '.+'
+                    try_word += special_split
                 cx_text += try_word + word_split
             else:
                 other_text += try_word
@@ -122,7 +122,7 @@ class SegMark(object):
                     try_word += type_code_split + cx
                     # 如果是专用词用'+'标记
                     if is_special:
-                        try_word += '.+'
+                        try_word += special_split
                 # 识别数字
                 elif type_judgment.fun_isdigit(try_word):
                     try_word += type_code_split + 'pd'
@@ -222,7 +222,7 @@ class COSegMarkDG(object):
         if args:
             raw_text = args[0]
         max_length = 4
-        cx_text = {}
+        cx_text = []
         if isinstance(text, str) == 0:
             return ''
         len_now = len(text)
@@ -248,15 +248,15 @@ class COSegMarkDG(object):
             # 如果词库里有词性则加标注
             cx = self.words_dict.get(try_word, "")
             if cx and isinstance(cx, str):
-                cx_text[try_word] = cx
+                cx_text.append(try_word)
             # 识别数字
             elif type_judgment.fun_isdigit(try_word):
-                cx_text[try_word] = 'pd'
+                cx_text.append(try_word)
             else:
                 if len(raw_text) < 10:
                     self.words_none.append(try_word+'(%s)\n' % raw_text)
                 if self.for_what == 'seg':
-                    cx_text[try_word] = ''
+                    cx_text.append(try_word)
         return cx_text
 
     def seg_mark1(self, text, split_fh):

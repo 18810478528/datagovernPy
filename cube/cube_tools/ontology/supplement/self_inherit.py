@@ -224,3 +224,4 @@ class ParameterPlusObject(object):
             redis_obj.store_hash('words_dict_test', 'para_concept_condition_dict', words_dict)
             redis_obj.store_hash('words_dict_test', 'para_condition_concept_dict', words_dict_new)
 
+

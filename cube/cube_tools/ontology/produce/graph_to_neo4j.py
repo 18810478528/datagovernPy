@@ -43,7 +43,8 @@ class CreateCOGraPhBase(GraPhBase):
         data = self.split_col_data(data, col_name)
         co_cypher = "UNWIND $data AS row " \
                     "WITH row WHERE row.{0} IS NOT NULL and row.{0} <> '' " \
-                    "MERGE (c:{1}:{2}{{rowID: row.rowID, name: row.{0}}})".format(col_name, self.co_label_name, col)
+                    "MERGE (c:{1}:{2}{{rowID: row.rowID, name: row.{0}}}) " \
+                    "ON CREATE SET c.label='{2}'".format(col_name, self.co_label_name, col)
         self.graph.run(co_cypher, data=data)
 
     def col_create_relationship(self, col):

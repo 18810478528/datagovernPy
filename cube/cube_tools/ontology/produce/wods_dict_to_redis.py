@@ -75,13 +75,13 @@ class WordsToRedis(object):
         self.redis_obj.store_hash(self.hash_name, 'synonym_words', words_dict)
 
     def importance(self):
-        base_data = self.data[self.data['重要度'] != '']
-        words_dict = base_data.set_index(['概念'])['重要度'].to_dict()
+        base_data = self.data[self.data['importance'] != '']
+        words_dict = base_data.set_index(['concept'])['importance'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'importance_words', words_dict)
 
     def frequency(self):
-        base_data = self.data[self.data['频度'] != '']
-        words_dict = base_data.set_index(['概念'])['频度'].to_dict()
+        base_data = self.data[self.data['frequency'] != '']
+        words_dict = base_data.set_index(['concept'])['frequency'].to_dict()
         self.redis_obj.store_hash(self.hash_name, 'frequency_words', words_dict)
 
     def words_to_redis(self, dict_type):

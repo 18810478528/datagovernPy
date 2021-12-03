@@ -4,6 +4,7 @@ import pandas as pd
 
 from cube.cube_tools.seg_mark.seg_mark import COSegMarkDG
 from cube.database.mongo.base_func import MongoDBOP
+from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import co_head, co_branch_split
 
@@ -200,7 +201,7 @@ class ParameterPlusObject(object):
             return concept
         if condition in concept.split('.'):
             return concept
-        return condition + '.' + concept
+        return condition + concept
 
     def parameter_plus_object(self, co_label_name):
         """参数开头加对象
@@ -209,10 +210,18 @@ class ParameterPlusObject(object):
         """
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(co_label_name, co_head)
-        data.loc[data['co_type'] == '参数类', 'concept'] = data.loc[data['co_type'] == '参数类', ['条件', 'condition']].apply(
-            self.parameter_concept_handle, axis=1)
-        mongo_obj.insert_dataframe(co_label_name, data)
-
-
+        data = data[['concept', 'co_type', 'condition']]
+        data = data[data['co_type'] == '参数类']
+        data.replace(r'\.', '', regex=True, inplace=True)
+        data.fillna('', inplace=True)
+        if data.concept.empty:
+            pass
+        else:
+            data['new_concept'] = data.loc[:, ['condition', 'concept']].apply(self.parameter_concept_handle, axis=1)
+            words_dict = data.set_index(['concept'])['new_concept'].to_dict()
+            words_dict_new = dict(zip(words_dict.values(), words_dict.keys()))
+            redis_obj = RedisBaseOP()
+            redis_obj.store_hash('words_dict_test', 'para_concept_condition_dict', words_dict)
+            redis_obj.store_hash('words_dict_test', 'para_condition_concept_dict', words_dict_new)
 
 

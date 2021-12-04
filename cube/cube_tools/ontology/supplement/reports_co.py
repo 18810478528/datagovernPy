@@ -13,7 +13,3 @@ class ReportsSupplementCO(object):
         mongo_obj = MongoDBOP()
         co_data = mongo_obj.get_to_dataframe(self.co_label_name, co_head)
         identify = mongo_obj.get_to_dataframe(self.co_label_name, ['rowID'])
-
-
-
-

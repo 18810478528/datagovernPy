@@ -95,8 +95,7 @@ class CODeconstruct(COSegMarkDG):
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
-                        min_word_list = self.seg_mark(min_word)
-                        if min_word_list and (min_word_list.get(min_word, '') in ['b_', 'o_', 'v_', 'po']):
+                        if self.words_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']:
                             data.loc[index, 'inherit'] = min_word+co_branch_split+raw_jc
                             row['inherit'] = min_word + co_branch_split + raw_jc
                     else:

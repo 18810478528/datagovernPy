@@ -35,7 +35,7 @@ class SegMark(object):
         # 去掉段落序号，如（1）
         text = re.sub(pattern3, '', text)
         # 设置长词最大长度
-        max_length = 22
+        max_length = 30
         cx_text = ''
         other_text = ''
         len_now = len(text)
@@ -82,7 +82,7 @@ class SegMark(object):
         :return: 标注好词性的文本
         """
         # 设置长词最大长度
-        max_length = 4
+        max_length = 30
         cx_text = ''
         len_now = len(text)
         # 为解决类似 钻井工.程 的问题

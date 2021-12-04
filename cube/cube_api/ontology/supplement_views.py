@@ -7,6 +7,7 @@ from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.supplement.extracting_concepts_without import ExtractingConceptsWithout
 from cube.cube_tools.ontology.supplement.father_concept import COSupplementConcept
 from cube.cube_tools.ontology.supplement.linear_feedback_co import LinearFeedbackSupplement
+from cube.cube_tools.ontology.supplement.reports_co import ReportsSupplementCO
 from cube.cube_tools.ontology.supplement.self_attribute import COSupplementPartSpeech, COSupplementOther
 from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct, ParameterPlusObject
 from cube.cube_tools.ontology.tools.extracting_reports_knowledge import ReportsKnowledge
@@ -145,7 +146,17 @@ def extracting_reports_knowledge():
 
 @ontology_blue.route('/co_supplement/reports', methods=['POST'])
 def reports_supplement_co():
-    return 'ok'
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get('co_uuid')
+        identify = request_dict.get('identify')
+        report_obj = ReportsSupplementCO(co_uuid, identify)
+        report_obj.report_supplement_co()
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json()
 
 
 # ============投影反馈补充===============

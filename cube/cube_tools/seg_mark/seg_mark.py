@@ -124,7 +124,8 @@ class SegMark(object):
                     if is_special:
                         try_word += special_split
                 # 识别数字
-                elif type_judgment.fun_isdigit(try_word):
+                # elif type_judgment.fun_isdigit(try_word):
+                elif TypeJudgment.is_chinese(try_word) == 0:
                     try_word += type_code_split + 'pd'
                 # else:
                 #     self.words_none[try_word] = 1

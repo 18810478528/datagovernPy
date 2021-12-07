@@ -14,8 +14,8 @@ class GetSubset(GraPhBase):
         super().__init__(co_label_name)
         self.co_label_name = co_label_name
 
-    def get_node_all_related(self, node_name):
-        """获取该节点的子节点和父节点
+    def get_node_all_related_min(self, node_name):
+        """获取该节点的子节点和父节点的rowID
         :param node_name:
         :return:
         """
@@ -51,6 +51,16 @@ class GetSubset(GraPhBase):
         id_list_f = [i for i in row_id_list[0]['rowID']]
         id_list = id_list_f + id_list_sons
         id_list = list(set(id_list))
+        return id_list
+
+    def get_node_all_related(self, node_name):
+        """获取该节点的子节点和父节点
+        :param node_name:
+        :return:
+        """
+        id_list1 = self.get_node_all_related_min(node_name)
+        id_list2 = self.get_node_all_related_min('井设计')
+        id_list = list(set(id_list1+id_list2))
         # 插入
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(self.co_label_name, co_head)

@@ -59,4 +59,5 @@ class FastDfsConfig:
     # host = "10.0.45.231"
     # port = 22122
     host = "10.0.46.130"
-    port = 22122
+    port = 44144
+

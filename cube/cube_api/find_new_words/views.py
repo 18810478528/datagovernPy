@@ -9,7 +9,7 @@ from . import find_word_blue
 from ...cube_tools.find_new_words.screen import Screening
 from cube.utils.base_func import InvalidUsage, ResponseJson
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
-
+from cube.cube_tools.find_new_words.words_features import Features
 
 @find_word_blue.route('/participle', methods=['POST'])
 def participle_new_words():
@@ -24,6 +24,8 @@ def participle_new_words():
         special_files = request_dict.get("special")
         other_special_file = request_dict.get('other_special')
         general_files = request_dict.get("general")
+        # 新增行业标签
+        industry_name = request_dict.get("industry_lable")
         # 处理文件
         store_path = BasePathConfig.upload_path
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
@@ -39,9 +41,11 @@ def participle_new_words():
         # 通用文章名路径
         general_file_path = store_path + general_file.split('/')[-1]
         fast_obj.download_file(general_file, general_file_path)
-        # 调用功能函数
-        screen_obj = Screening(first_file_path, second_file_path, general_file_path)
-        result = screen_obj.find_new_words()
+        # 调用分词功能函数
+        screen_obj = Screening(first_file_path, second_file_path, general_file_path, industry_name)
+        screen_obj.find_new_words()
+        # 调用标注词性功能函数
+        result = screen_obj.words_features()
         # 使用完移除文件
         os.remove(first_file_path)
         os.remove(second_file_path)

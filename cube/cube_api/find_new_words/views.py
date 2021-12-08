@@ -9,7 +9,7 @@ from . import find_word_blue
 from ...cube_tools.find_new_words.screen import Screening
 from cube.utils.base_func import InvalidUsage, ResponseJson
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
-from cube.cube_tools.find_new_words.words_features import Features
+
 
 @find_word_blue.route('/participle', methods=['POST'])
 def participle_new_words():

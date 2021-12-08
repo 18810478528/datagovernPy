@@ -2,7 +2,7 @@
 from docx import Document
 
 from cube.utils.base_func1 import get_score
-from cube.utils.para import word_split, type_code_split
+from cube.utils.para import word_split, type_code_split, special_split
 
 
 class ScoreConversion(object):
@@ -16,25 +16,25 @@ class ScoreConversion(object):
         :param text: 标注文本
         :return: 重度标注文本
         """
-        new_text = ''
+        new_words = []
         words = text.split(word_split)
         for word in words:
             # 如果没有词性，过
             if type_code_split not in word:
-                new_text += word + word_split
+                new_words.append(word)
                 continue
             # 获取词性、重度、专用
             is_special = 0
-            if word[-1] == '+':
-                word = word.replace('+', '')
+            if special_split in word[-3:]:
+                word = word.replace(special_split, '')
                 is_special = 1
             score = get_score.get_word_score1(word)
-            new_text += word[0:-3]
-            new_text += type_code_split + str(round(score, 2)) + word_split
+            new_word = word[0:-2] + str(score)
+            new_words.append(new_word)
             # 记录文章专用词
             if is_special:
-                special_word = word[0:-3]+type_code_split+str(round(score, 2))
-                self.file_special_words_dict[special_word] = 1
+                self.file_special_words_dict[new_word] = 1
+        new_text = word_split.join(new_words)
         return new_text
 
     def word_score_file(self, raw_file, save_file):

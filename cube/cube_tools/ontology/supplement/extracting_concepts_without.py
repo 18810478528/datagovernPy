@@ -78,7 +78,7 @@ class ExtractingConceptsWithout(object):
             # 3个字的词，判断前2个字
             if seg_len == 1 and len(none_word) == 3:
                 min_word = none_word[:2]
-                min_cx = seg_obj.seg_mark(min_word).get(min_word, None)
+                min_cx = seg_obj.words_dict.get(min_word, None)
                 if min_cx is None:
                     continue
                 if min_cx in ['b_', 'o_', 'v_', 'po']:
@@ -89,7 +89,7 @@ class ExtractingConceptsWithout(object):
             elif seg_len > 1 and len(none_word) > 3:
                 for min_index, min_word in enumerate(min_word_list):
                     # 如果基础词个数>1,不是最后一个词，且词性是行业、活动、对象、结构，判断
-                    cx = seg_obj.seg_mark(min_word).get(min_word, None)
+                    cx = seg_obj.words_dict.get(min_word, None)
                     if cx is None:
                         break
                     min_word_index = min_word_list.index(min_word)

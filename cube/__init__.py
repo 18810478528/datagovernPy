@@ -25,14 +25,10 @@ def create_app(mode_name):
     app.register_blueprint(ontology_blue)
     from cube.cube_api.find_new_words import find_word_blue
     app.register_blueprint(find_word_blue)
-
     from cube.cube_api.identify_ontology import identify_ontology_blue
     app.register_blueprint(identify_ontology_blue)
-
-
     from cube.cube_api.seg_mark import seg_mark_blue
     app.register_blueprint(seg_mark_blue)
-
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

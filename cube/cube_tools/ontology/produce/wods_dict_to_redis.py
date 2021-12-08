@@ -27,6 +27,8 @@ class WordsToRedis(object):
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) <= 3]
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
         words_dict['。'] = 'jh'
+        words_dict['，'] = 'fh'
+        words_dict['、'] = 'a_'
         self.redis_obj.store_hash(self.hash_name, 'base_words', words_dict)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']
@@ -72,6 +74,16 @@ class WordsToRedis(object):
             words_dict[concept] = co_branch_split.join(concept_synonym_list)
         self.redis_obj.store_hash(self.hash_name, 'synonym_words', words_dict)
 
+    def importance(self):
+        base_data = self.data[self.data['importance'] != '']
+        words_dict = base_data.set_index(['concept'])['importance'].to_dict()
+        self.redis_obj.store_hash(self.hash_name, 'importance_words', words_dict)
+
+    def frequency(self):
+        base_data = self.data[self.data['frequency'] != '']
+        words_dict = base_data.set_index(['concept'])['frequency'].to_dict()
+        self.redis_obj.store_hash(self.hash_name, 'frequency_words', words_dict)
+
     def words_to_redis(self, dict_type):
         """字典入redis主函数
         :param dict_type:
@@ -81,6 +93,10 @@ class WordsToRedis(object):
             self.type_code_special()
         elif 'synonym' in dict_type:
             self.synonym()
+        elif 'importance' in dict_type:
+            self.importance()
+        elif 'frequency' in dict_type:
+            self.frequency()
 
 
 if __name__ == '__main__':

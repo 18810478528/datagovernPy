@@ -130,12 +130,12 @@ class GetWordScore:
         :param word: 词
         :return: 重度
         """
-        cx = word[-3:]
-        if cx in ['/t_', '/bd']:
-            cx = '/pd'
+        cx = word[-2:]
+        if cx in ['t_', 'bd']:
+            cx = 'pd'
         score = 0
         try:
-            score = type_code_score[cx]
+            score = type_code_score[type_code_split+cx]
         except Exception as e:
             print(word, e)
         return score

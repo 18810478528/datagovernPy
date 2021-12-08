@@ -38,18 +38,17 @@ def words_dict_to_redis():
     """本体生成字典入redis
     :return:
     """
-    if request.method == 'POST':
-        try:
-            request_json = request.get_data()
-            request_dict = json.loads(request_json)
-            co_uuid = request_dict.get("co_uuid")
-            dict_type = request_dict.get("dict_type")
-            words_tool = WordsToRedis(co_uuid)
-            words_tool.words_to_redis(dict_type)
-        except Exception as e:
-            logging.error(e, exc_info=True)
-            raise InvalidUsage()
-        return ResponseJson.to_json()
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
+        dict_type = request_dict.get("dict_type")
+        words_tool = WordsToRedis(co_uuid)
+        words_tool.words_to_redis(dict_type)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json()
 
 
 @ontology_blue.route('/co_graph_to_neo4j', methods=['POST'])

@@ -7,8 +7,11 @@ from cube.cube_api.ontology import ontology_blue
 from cube.cube_tools.ontology.supplement.extracting_concepts_without import ExtractingConceptsWithout
 from cube.cube_tools.ontology.supplement.father_concept import COSupplementConcept
 from cube.cube_tools.ontology.supplement.linear_feedback_co import LinearFeedbackSupplement
+from cube.cube_tools.ontology.supplement.new_words import NewWordsSupplementCO
+from cube.cube_tools.ontology.supplement.reports_co import ReportsSupplementCO
 from cube.cube_tools.ontology.supplement.self_attribute import COSupplementPartSpeech, COSupplementOther
-from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct
+from cube.cube_tools.ontology.supplement.self_inherit import CODeconstruct, ParameterPlusObject
+from cube.cube_tools.ontology.tools.extracting_reports_knowledge import ReportsKnowledge
 from cube.utils.base_func import InvalidUsage, ResponseJson
 
 
@@ -88,9 +91,29 @@ def supplement_co_other(which):
     return ResponseJson.to_json()
 
 
+@ontology_blue.route('/co_supplement/parameter_plus_object', methods=['POST'])
+def parameter_plus_object():
+    """参数类补充对象
+    :return:
+    """
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
+        plus_obj = ParameterPlusObject()
+        plus_obj.parameter_plus_object(co_uuid)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json()
+
+
 # =============用更全的本体补充==========
 @ontology_blue.route('/co_supplement/other_co', methods=['POST'])
 def other_co_supplement_co():
+    """其他本体补充
+    :return:
+    """
     try:
         request_json = request.get_data()
         request_dict = json.loads(request_json)
@@ -105,9 +128,36 @@ def other_co_supplement_co():
 
 
 # =============成果报告补充本体===========
+@ontology_blue.route('/co_supplement/reports_knowledge', methods=['POST'])
+def extracting_reports_knowledge():
+    """提取报告知识到csv
+    :return:
+    """
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        mark_docx = request_dict.get('file')
+        tools_obj = ReportsKnowledge()
+        remote_file_id = tools_obj.reports_handle(mark_docx)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({"file": remote_file_id})
+
+
 @ontology_blue.route('/co_supplement/reports', methods=['POST'])
 def reports_supplement_co():
-    return 'ok'
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get('co_uuid')
+        identify = request_dict.get('identify')
+        report_obj = ReportsSupplementCO(co_uuid, identify)
+        collection_name = report_obj.report_supplement_co()
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({"collection_name": collection_name})
 
 
 # ============投影反馈补充===============
@@ -124,3 +174,17 @@ def linear_feedback_supplement_co():
         raise InvalidUsage()
     return ResponseJson.to_json()
 
+
+# ===========补充新生成的词==============
+@ontology_blue.route('/co_supplement/from_new_words', methods=['POST'])
+def new_words_supplement_co():
+    try:
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get("co_uuid")
+        new_word_obj = NewWordsSupplementCO()
+        new_word_obj.new_words_supplement(co_uuid)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json()

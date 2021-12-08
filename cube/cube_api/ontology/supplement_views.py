@@ -147,16 +147,16 @@ def extracting_reports_knowledge():
 
 @ontology_blue.route('/co_supplement/reports', methods=['POST'])
 def reports_supplement_co():
-    try:
-        request_json = request.get_data()
-        request_dict = json.loads(request_json)
-        co_uuid = request_dict.get('co_uuid')
-        identify = request_dict.get('identify')
-        report_obj = ReportsSupplementCO(co_uuid, identify)
-        collection_name = report_obj.report_supplement_co()
-    except Exception as e:
-        logging.error(e, exc_info=True)
-        raise InvalidUsage()
+    # try:
+    request_json = request.get_data()
+    request_dict = json.loads(request_json)
+    co_uuid = request_dict.get('co_uuid')
+    identify = request_dict.get('identify')
+    report_obj = ReportsSupplementCO(co_uuid, identify)
+    collection_name = report_obj.report_supplement_co()
+    # except Exception as e:
+    #     logging.error(e, exc_info=True)
+    #     raise InvalidUsage()
     return ResponseJson.to_json({"collection_name": collection_name})
 
 

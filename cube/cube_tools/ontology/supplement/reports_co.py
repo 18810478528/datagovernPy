@@ -91,23 +91,25 @@ class ReportsSupplementCO(object):
                         word_score = type_code_score.get(type_code, None)
                         if word_score is None:
                             continue
-                        if word in self.pre_sentence:
-                            if word_score >= pm_score:
-                                condition_val = co_data.loc[row_id, 'condition'] if pd.isna(co_data.loc[row_id, 'condition']) == 0 else ''
-                                co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, word)
-                            else:
-                                range_val = co_data.loc[row_id, 'range'] if pd.isna(co_data.loc[row_id, 'range']) == 0 else ''
-                                co_data.loc[row_id, 'range'] = self.update_cell_val(range_val, word)
-                        elif word in self.aft_sentence:
-                            if word_score >= pm_score:
-                                constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(co_data.loc[row_id, 'constraint']) == 0 else ''
-                                co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, word)
-                            else:
-                                feature_val = co_data.loc[row_id, 'feature'] if pd.isna(co_data.loc[row_id, 'feature']) == 0 else ''
-                                co_data.loc[row_id, 'feature'] = self.update_cell_val(feature_val, word)
+                        try:
+                            if word in self.pre_sentence:
+                                if word_score >= pm_score:
+                                    condition_val = co_data.loc[row_id, 'condition'] if pd.isna(co_data.loc[row_id, 'condition']) == 0 else ''
+                                    co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, word)
+                                else:
+                                    range_val = co_data.loc[row_id, 'range'] if pd.isna(co_data.loc[row_id, 'range']) == 0 else ''
+                                    co_data.loc[row_id, 'range'] = self.update_cell_val(range_val, word)
+                            elif word in self.aft_sentence:
+                                if word_score >= pm_score:
+                                    constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(co_data.loc[row_id, 'constraint']) == 0 else ''
+                                    co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, word)
+                                else:
+                                    feature_val = co_data.loc[row_id, 'feature'] if pd.isna(co_data.loc[row_id, 'feature']) == 0 else ''
+                                    co_data.loc[row_id, 'feature'] = self.update_cell_val(feature_val, word)
+                        except:
+                            pass
                 row_id_list.append(str(row_id))
-        row_id_list = list(set(row_id_list))
-        # report_supplement = co_data.loc[co_data.rowID.isin(row_id_list)]
+        co_data.reset_index(level=0, inplace=True)
         collection_name = self.co_label_name+'_report'
         mongo_obj.insert_dataframe(collection_name, co_data)
         return collection_name

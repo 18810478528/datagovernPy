@@ -27,7 +27,7 @@ class DataElementTools(object):
         self.tree1 = Tree()
 
     def deal_excel(self):
-        data = pd.read_excel(self.data_path, sheet_name='元数据模型',usecols=['业务标识','要素关系','要素名称','重度'])
+        data = pd.read_excel(self.data_path, sheet_name='元数据模型',usecols=['业务标识','要素关系','要素名称','重度'], engine='openpyxl')
         # data.loc[index, 'NEW重度'] = row['后字重度']
         onepoint=[]
         pointlist=[]

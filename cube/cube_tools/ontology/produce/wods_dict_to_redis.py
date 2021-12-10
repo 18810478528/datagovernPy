@@ -19,7 +19,7 @@ class WordsToRedis(object):
         data.dropna(subset=['concept'], inplace=True)
         data.fillna('', inplace=True)
         self.data = data
-        self.hash_name = 'words_dict_test'
+        self.hash_name = 'words_dict'
         
     def merge_dict(self, dict_name, words_dict):
         """更新字典

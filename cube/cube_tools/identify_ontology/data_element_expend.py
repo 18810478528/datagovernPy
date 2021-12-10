@@ -287,8 +287,8 @@ class DataElementTools(object):
             # items=''
             # items=','.join(item)
             # res.write(items)
-        res = pd.DataFrame(res)
-        res.to_excel(self.data_to_path, index=False, columns=['data'])
+        res = pd.DataFrame(res, columns=['data'])
+        res.to_excel(self.data_to_path, index=False)
 
 
 if __name__ == '__main__':

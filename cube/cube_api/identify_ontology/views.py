@@ -96,7 +96,7 @@ def get_data_element():
         data_element_file = fast_obj.upload_filename(upload_file_path)
         # 移除文件
         os.remove(download_file_path)
-        os.remove(upload_file_path)
+        # os.remove(upload_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

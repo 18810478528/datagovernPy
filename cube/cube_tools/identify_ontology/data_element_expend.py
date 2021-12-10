@@ -27,7 +27,7 @@ class DataElementTools(object):
         self.tree1 = Tree()
 
     def deal_excel(self):
-        data = pd.read_excel(self.data_path, sheet_name='元数据模型',usecols=['业务标识','要素关系','要素名称','重度'])
+        data = pd.read_excel(self.data_path, sheet_name='元数据模型',usecols=['业务标识','要素关系','要素名称','重度'], engine='openpyxl')
         # data.loc[index, 'NEW重度'] = row['后字重度']
         onepoint=[]
         pointlist=[]
@@ -40,7 +40,7 @@ class DataElementTools(object):
             if index==0:
                 print('根节点')
                 tag = onepoint[index] + '==' + str(row['重度'])
-                self.tree1.create_node(tag, onepoint[0], data = onepoint[0]);
+                self.tree1.create_node(tag, onepoint[0], data = onepoint[0])
             else:
                 l=len(onepoint)
                 for i in range(l):
@@ -242,42 +242,7 @@ class DataElementTools(object):
         Data_element=self.tree1.paths_to_leaves()
         print(self.tree1.paths_to_leaves())
         # res = open('Data_element.xls', 'w', encoding='utf-8')
-        res = open(self.data_to_path, 'w', encoding='utf-8')
-        # for item in Data_element:
-        #     item.reverse()
-        #     lead_node =[]
-        #     for index in range(len(item)):
-        #         if index==0:
-        #             lead_node = item[index].split('_')
-        #             for item2 in lead_node:
-        #                 res.write(item2)
-        #                 res.write('\t')
-        #         else:
-        #             res.write(item[index])
-        #             res.write('\t')
-        #     # items=''
-        #     # items=','.join(item)
-        #     # res.write(items)
-        #     res.write('\n')
-        major_list=[]
-        # for item in Data_element:
-        #     # item.reverse()#正向--逆向
-        #     newstr=''
-        #     for item1 in item:
-        #         # res.write(item1)
-        #         # res.write('\t')
-        #         newstr=newstr+item1+'.'
-        #         # major_list=(self.tree1.nodes[item1].tag).split('==')
-        #         # print(major_list)
-        #         # res.write(major_list[1])
-        #         # res.write('\t')
-        #     res.write(newstr)
-        #     # items=''
-        #     # items=','.join(item)
-        #     # res.write(items)
-        #     res.write('\n')
-
-
+        res = []
         for item in Data_element:
             # item.reverse()#正向--逆向
             short_words=[]
@@ -318,11 +283,12 @@ class DataElementTools(object):
                 # res.write(item1)
                 # res.write('\t')
                 new_str_new=new_str_new+item1+'.'
-            res.write(new_str_new)
+            res.append(new_str_new)
             # items=''
             # items=','.join(item)
             # res.write(items)
-            res.write('\n')
+        res = pd.DataFrame(res)
+        res.to_excel(self.data_to_path)
 
 
 if __name__ == '__main__':

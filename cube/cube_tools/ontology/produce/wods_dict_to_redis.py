@@ -10,14 +10,32 @@ class WordsToRedis(object):
     """
     def __init__(self, co_label_name):
         self.redis_obj = RedisBaseOP()
+        self.co_label_name = co_label_name
         mongo_obj = MongoDBOP()
-        data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special'])
+        data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special',
+                                                          'importance', 'synonym', 'frequency', 'part_speech'])
         data.replace(r'[(（《].*?[》）)]', np.nan, regex=True, inplace=True)
         data.replace(r'\.|。|\s|[\r\n]', '', regex=True, inplace=True)
         data.dropna(subset=['concept'], inplace=True)
         data.fillna('', inplace=True)
         self.data = data
         self.hash_name = 'words_dict_test'
+        
+    def merge_dict(self, dict_name, words_dict):
+        """更新字典
+        :param words_dict: 
+        :param dict_name: 
+        :return: 
+        """
+        if self.co_label_name.startwith('CO_'):
+            old_words_dict = {}
+        else:
+            try:
+                old_words_dict = self.redis_obj.get_hash(self.hash_name, dict_name)
+            except:
+                old_words_dict = {}
+        old_words_dict.update(words_dict)
+        self.redis_obj.store_hash(self.hash_name, dict_name, old_words_dict)
 
     def type_code_special(self):
         """类型代码，专用
@@ -29,19 +47,21 @@ class WordsToRedis(object):
         words_dict['。'] = 'jh'
         words_dict['，'] = 'fh'
         words_dict['、'] = 'a_'
-        self.redis_obj.store_hash(self.hash_name, 'base_words', words_dict)
+        words_dict['；'] = 'fh'
+        words_dict['：'] = 'fh'
+        self.merge_dict('base_words', words_dict)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']
         words_dict = base_data.set_index(['concept'])['special'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'base_special_words', words_dict)
+        self.merge_dict('base_special_words', words_dict)
         # 组合词
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) > 3]
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'combine_words', words_dict)
+        self.merge_dict('combine_words', words_dict)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']
         words_dict = base_data.set_index(['concept'])['special'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'combine_special_words', words_dict)
+        self.merge_dict('combine_special_words', words_dict)
 
     def synonym(self):
         """同义词
@@ -72,31 +92,25 @@ class WordsToRedis(object):
             if concept in concept_synonym_list:
                 concept_synonym_list.remove(concept)
             words_dict[concept] = co_branch_split.join(concept_synonym_list)
-        self.redis_obj.store_hash(self.hash_name, 'synonym_words', words_dict)
+        self.merge_dict('synonym_words', words_dict)
 
-    def importance(self):
-        base_data = self.data[self.data['importance'] != '']
-        words_dict = base_data.set_index(['concept'])['importance'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'importance_words', words_dict)
-
-    def frequency(self):
-        base_data = self.data[self.data['frequency'] != '']
-        words_dict = base_data.set_index(['concept'])['frequency'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'frequency_words', words_dict)
+    def attribute_words_dict(self, attribute):
+        base_data = self.data[self.data[attribute] != '']
+        words_dict = base_data.set_index(['concept'])[attribute].to_dict()
+        self.merge_dict('%s_words' % attribute, words_dict)
 
     def words_to_redis(self, dict_type):
         """字典入redis主函数
         :param dict_type:
         :return:
         """
-        if 'type_code' in dict_type or 'special' in dict_type:
-            self.type_code_special()
-        elif 'synonym' in dict_type:
-            self.synonym()
-        elif 'importance' in dict_type:
-            self.importance()
-        elif 'frequency' in dict_type:
-            self.frequency()
+        for attribute in dict_type:
+            if attribute == 'type_code' or attribute == 'special':
+                self.type_code_special()
+            elif attribute == 'synonym':
+                self.synonym()
+            else:
+                self.attribute_words_dict(attribute)
 
 
 if __name__ == '__main__':

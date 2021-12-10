@@ -45,7 +45,9 @@ class ReportsSupplementCO(object):
             if len(s_context_list) < 2:
                 continue
             self.pre_sentence, self.aft_sentence = s_context_list[0], s_context_list[-1]
-            break
+            return 1
+        # # 本体概念不在句子中
+        self.aft_sentence = sentence
 
     @staticmethod
     def is_insert_context_word(insert_context, word):
@@ -73,21 +75,20 @@ class ReportsSupplementCO(object):
         mongo_obj = MongoDBOP()
         co_data = mongo_obj.get_to_dataframe(self.co_label_name, co_head)
         identify_data = mongo_obj.get_to_dataframe(self.identify_collection, ['rowID', 's_context', 'insert_context'])
-        identify_id_list = [str(i) for i in identify_data['rowID'].to_list()]
+        identify_id_list = [str(i[0]) for i in identify_data['rowID'].to_list()]
         co_data = co_data.loc[co_data.rowID.isin(identify_id_list)]
         co_data = co_data.set_index('rowID')
         row_id_list = []
         for index, row in identify_data.iterrows():
-            row_id, s_context, insert_context = str(row['rowID']), row['s_context'], row['insert_context']
+            row_id, s_context, insert_context = str(row['rowID'][0]), row['s_context'], row['insert_context']
             # 解析s_context获取词性和位置
             co_concept = co_data.loc[row_id, 'concept']
             self.s_context_analysis(s_context, co_concept)
             # 补充本体
-            if self.pre_sentence:
+            if self.pre_sentence or self.aft_sentence:
                 for word, type_code in self.words_dict.items():
                     # 如果是要插入的词
                     if self.is_insert_context_word(insert_context, word):
-                        # 本体前面
                         word_score = type_code_score.get(type_code, None)
                         if word_score is None:
                             continue

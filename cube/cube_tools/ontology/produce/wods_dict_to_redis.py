@@ -27,7 +27,7 @@ class WordsToRedis(object):
         :param dict_name: 
         :return: 
         """
-        if self.co_label_name.startwith('CO_'):
+        if self.co_label_name.startswith('CO_'):
             old_words_dict = {}
         else:
             try:

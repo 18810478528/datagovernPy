@@ -19,7 +19,7 @@ class WordsToRedis(object):
         data.dropna(subset=['concept'], inplace=True)
         data.fillna('', inplace=True)
         self.data = data
-        self.hash_name = 'words_dict_test'
+        self.hash_name = 'words_dict'
         
     def merge_dict(self, dict_name, words_dict):
         """更新字典
@@ -27,7 +27,7 @@ class WordsToRedis(object):
         :param dict_name: 
         :return: 
         """
-        if self.co_label_name.startwith('CO_'):
+        if self.co_label_name.startswith('CO_'):
             old_words_dict = {}
         else:
             try:

@@ -283,9 +283,10 @@ class DataElementTools(object):
                 # res.write(item1)
                 # res.write('\t')
                 new_str_new=new_str_new+item1+'.'
-            res_data.append([new_str_new, item[0], '.'.join(item[1:])])
-        res_data = pd.DataFrame(res_data)
-        res_data.to_excel(self.data_to_path, index=False, columns=['data', 'para', 'sign'])
+            item.reverse()
+            res_data.append([new_str_new, item[0], '--'.join(item[1:])])
+        res_data = pd.DataFrame(res_data, columns=['data', 'para', 'sign'])
+        res_data.to_excel(self.data_to_path, index=False)
 
 
 if __name__ == '__main__':

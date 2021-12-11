@@ -12,7 +12,8 @@ from cube.database.mongo.base_func import MongoDBOP
 class Screening(object):
     def __init__(self, first_file_path, second_file_path, general_file_path, industry_name):
         # 基础类型
-        self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
+        #self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
+        self.sample_type = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/sample_type.xlsx'
         # self.participles_res = 'participles_res.xlsx'
         self.mongo_obj = MongoDBOP()
         self.collection_two = self.mongo_obj.db['new_two_words']
@@ -31,7 +32,8 @@ class Screening(object):
         # 通用文章
         self.general_file_path = general_file_path
         # 原有词库文件地址
-        self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
+        #self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
+        self.originally_path = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/dictionary1.xlsx'
         # 专用库
         mongo_obj_special = MongoDBOP()
         self.special_collection = mongo_obj_special.db['test_special']
@@ -3699,6 +3701,9 @@ class Screening(object):
         # print(two_res)
 
         # 分词结果
+        otherwise_special_list = self.get_special_word_list(self.general_file_path)
+        # 通用--作文完整字符串
+        otherwise_special_str = self.get_str(otherwise_special_list)
         for words in two_res:
             # print(words)
             new_dict = {}
@@ -3720,39 +3725,66 @@ class Screening(object):
             if first_type_res[0][0] in features_low and last_type_res[0][0] in features_high:
                 new_dict['类型'] = first_type_res[0][0]
                 new_dict['代码'] = first_code_res[0][0]
-                new_dict['专用'] = 'y'
+                if words['n']/(1+int(otherwise_special_str.count(words['word']))) > 5:
+                    new_dict['专用'] = 'y'
+                else:
+                    new_dict['专用'] = 'n'
                 new_dict['频次'] = words['n']
 
             # 高位 + 地位     按照高的定
             elif first_type_res[0][0] in features_high and last_type_res[0][0] in features_low:
-                new_dict['类型'] = first_type_res[0][0]
-                new_dict['代码'] = first_code_res[0][0]
-                new_dict['专用'] = 'y'
+                new_dict['类型'] = last_type_res[0][0]
+                new_dict['代码'] = last_code_res[0][0]
+                if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                    new_dict['专用'] = 'y'
+                else:
+                    new_dict['专用'] = 'n'
                 new_dict['频次'] = words['n']
 
             # 高  + 高      按照较低的定
             elif first_type_res[0][0] in features_high and last_type_res[0][0] in features_high:
-                if first_severe_res[0][0] >= last_severe_res[0][0]:
+                # 临时增加判断
+                if first_type_res[0][0] == '方法类' and last_type_res[0][0] == '结构类':
                     new_dict['类型'] = last_type_res[0][0]
                     new_dict['代码'] = last_code_res[0][0]
-                    new_dict['专用'] = 'y'
+                    if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                        new_dict['专用'] = 'y'
+                    else:
+                        new_dict['专用'] = 'n'
+                    new_dict['频次'] = words['n']
+                elif first_severe_res[0][0] >= last_severe_res[0][0]:
+                    new_dict['类型'] = first_type_res[0][0]
+                    new_dict['代码'] = first_code_res[0][0]
+                    if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                        new_dict['专用'] = 'y'
+                    else:
+                        new_dict['专用'] = 'n'
                     new_dict['频次'] = words['n']
                 else:
                     new_dict['类型'] = first_type_res[0][0]
                     new_dict['代码'] = first_code_res[0][0]
-                    new_dict['专用'] = 'y'
+                    if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                        new_dict['专用'] = 'y'
+                    else:
+                        new_dict['专用'] = 'n'
                     new_dict['频次'] = words['n']
             # 低  +  低      取低的
             elif first_type_res[0][0] in features_low and last_type_res[0][0] in features_low:
                 if first_severe_res[0][0] >= last_severe_res[0][0]:
                     new_dict['类型'] = last_type_res[0][0]
                     new_dict['代码'] = last_code_res[0][0]
-                    new_dict['专用'] = 'y'
+                    if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                        new_dict['专用'] = 'y'
+                    else:
+                        new_dict['专用'] = 'n'
                     new_dict['频次'] = words['n']
                 else:
                     new_dict['类型'] = first_type_res[0][0]
                     new_dict['代码'] = first_code_res[0][0]
-                    new_dict['专用'] = 'y'
+                    if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                        new_dict['专用'] = 'y'
+                    else:
+                        new_dict['专用'] = 'n'
                     new_dict['频次'] = words['n']
 
             two_result.append(new_dict)
@@ -3776,7 +3808,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][2], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
 
             three_result.append(new_dict)
@@ -3797,7 +3832,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][3], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
 
             four_result.append(new_dict)
@@ -3818,7 +3856,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][4], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
 
             five_result.append(new_dict)
@@ -3839,7 +3880,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][5], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
             six_result.append(new_dict)
         # print(six_result)
@@ -3859,7 +3903,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][6], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
 
             seven_result.append(new_dict)
@@ -3880,7 +3927,10 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][7], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
-            new_dict['专用'] = 'y'
+            if words['n'] / (1 + int(otherwise_special_str.count(words['word']))) > 5:
+                new_dict['专用'] = 'y'
+            else:
+                new_dict['专用'] = 'n'
             new_dict['频次'] = words['n']
 
             eight_result.append(new_dict)
@@ -3893,36 +3943,46 @@ class Screening(object):
         my_list = []
         for x in self.special_collection.find({}, {"_id": 0, "概念": 1}):
             my_list.append(x['概念'])
+        for y in self.general_collection.find({}, {"_id": 0, "概念": 1}):
+            my_list.append(y['概念'])
         # print(my_list)
         # print(two_result)
-        for item in two_result:
-            if item['概念'] in my_list:
-                two_result.remove(item)
-        for item in three_result:
-            if item['概念'] in my_list:
-                three_result.remove(item)
-        for item in four_result:
-            if item['概念'] in my_list:
-                four_result.remove(item)
-        for item in five_result:
-            if item['概念'] in my_list:
-                five_result.remove(item)
-        for item in six_result:
-            if item['概念'] in my_list:
-                six_result.remove(item)
-        for item in seven_result:
-            if item['概念'] in my_list:
-                seven_result.remove(item)
-        for item in eight_result:
-            if item['概念'] in my_list:
-                eight_result.remove(item)
+
         self.mongo_obj.insert_json_list('new_two_words', two_result)
+        # for item in two_result:
+        #     if item['概念']  in my_list:
+        # two_result.remove(item)
+        # self.collection_two.delete_one({'概念':item['概念']})
         self.mongo_obj.insert_json_list('new_three_words', three_result)
+        # for item in three_result:
+        #     if item['概念']  in my_list:
+        #         #three_result.remove(item)
+        #         self.collection_three.delete_one({'概念':item['概念']})
         self.mongo_obj.insert_json_list('new_four_words', four_result)
+        # for item in four_result:
+        #     if item['概念']  in my_list:
+        #         #four_result.remove(item)
+        #         self.collection_four.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_five_words', five_result)
+        # for item in five_result:
+        #     if item['概念']  in my_list:
+        #         ##five_result.remove(item)
+        #         self.collection_five.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_six_words', six_result)
+        # for item in six_result:
+        #     if item['概念']  in my_list:
+        #         #six_result.remove(item)
+        #         self.collection_six.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_seven_words', seven_result)
+        # for item in seven_result:
+        #     if item['概念']  in my_list:
+        #         #seven_result.remove(item)
+        #         self.collection_seven.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_eight_words', eight_result)
+        # for item in eight_result:
+        #     if item['概念']  in my_list:
+        #         #eight_result.remove(item)
+        #         self.collection_eight.delete_one({'概念': item['概念']})
         # self.major()
         return ['new_two_words', 'new_three_words', 'new_four_words', 'new_five_words',
                 'new_six_words', 'new_seven_words', 'new_eight_words', ]

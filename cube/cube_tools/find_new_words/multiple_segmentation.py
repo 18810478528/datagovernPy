@@ -4,6 +4,8 @@ import pandas as pd
 import numpy as np
 import docx
 import re
+
+
 class Part(object):
     def __init__(self):
         # 词库文件

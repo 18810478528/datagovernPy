@@ -12,8 +12,8 @@ from cube.database.mongo.base_func import MongoDBOP
 class Screening(object):
     def __init__(self, first_file_path, second_file_path, general_file_path, industry_name):
         # 基础类型
-        #self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
-        self.sample_type = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/sample_type.xlsx'
+        self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
+        #self.sample_type = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/sample_type.xlsx'
         # self.participles_res = 'participles_res.xlsx'
         self.mongo_obj = MongoDBOP()
         self.collection_two = self.mongo_obj.db['new_two_words']
@@ -32,8 +32,8 @@ class Screening(object):
         # 通用文章
         self.general_file_path = general_file_path
         # 原有词库文件地址
-        #self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
-        self.originally_path = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/dictionary1.xlsx'
+        self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
+        #self.originally_path = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/dictionary1.xlsx'
         # 专用库
         mongo_obj_special = MongoDBOP()
         self.special_collection = mongo_obj_special.db['test_special']

@@ -242,7 +242,7 @@ class DataElementTools(object):
         Data_element=self.tree1.paths_to_leaves()
         print(self.tree1.paths_to_leaves())
         # res = open('Data_element.xls', 'w', encoding='utf-8')
-        res = []
+        res_data = []
         for item in Data_element:
             # item.reverse()#正向--逆向
             short_words=[]
@@ -283,12 +283,9 @@ class DataElementTools(object):
                 # res.write(item1)
                 # res.write('\t')
                 new_str_new=new_str_new+item1+'.'
-            res.append(new_str_new)
-            # items=''
-            # items=','.join(item)
-            # res.write(items)
-        res = pd.DataFrame(res, columns=['data'])
-        res.to_excel(self.data_to_path, index=False)
+            res_data.append([new_str_new, item[0], '.'.join(item[1:])])
+        res_data = pd.DataFrame(res_data)
+        res_data.to_excel(self.data_to_path, index=False, columns=['data', 'para', 'sign'])
 
 
 if __name__ == '__main__':

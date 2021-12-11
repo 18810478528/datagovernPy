@@ -68,7 +68,6 @@ class ReportsSupplementCO(object):
         word = '--'+word
         return raw_val + co_branch_split + word
 
-
     def report_supplement_co(self):
         """报告补充主函数
         :return:

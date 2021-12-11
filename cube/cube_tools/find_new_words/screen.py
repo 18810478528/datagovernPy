@@ -11,8 +11,7 @@ from cube.database.mongo.base_func import MongoDBOP
 class Screening(object):
     def __init__(self, first_file_path, second_file_path, general_file_path, industry_name):
         # 基础类型
-        #self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
-        self.sample_type = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/sample_type.xlsx'
+        self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
         # self.participles_res = 'participles_res.xlsx'
         self.mongo_obj = MongoDBOP()
         self.collection_two = self.mongo_obj.db['new_two_words']
@@ -31,8 +30,7 @@ class Screening(object):
         # 通用文章
         self.general_file_path = general_file_path
         #原有词库文件地址
-        #self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
-        self.originally_path = '/home/mashaojun/v1.0-smart-data-govern-py/v1.0-smart-data-govern-py/cube/cube_tools/find_new_words/dictionary1.xlsx'
+        self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
         # 专用库
         mongo_obj_special = MongoDBOP()
         self.special_collection = mongo_obj_special.db['test_special']
@@ -334,7 +332,6 @@ class Screening(object):
                             # print(special_str.count(item))
                             # 加入新集合
                             two_add_set.add(item)
-
                     # 走到这说明第二个字频次小
                     elif new_dict.get(item[1]) < new_dict.get(item[0]):
                         if 0.8< (new_dict.get(item[1])) /(special_str.count(item))<1.5:
@@ -342,7 +339,6 @@ class Screening(object):
                             # print(new_dict.get(item[1]))
                             # 加入新集合
                             two_add_set.add(item)
-
                 # 如果第一个字存在前40%
                 elif item[0] in new_dict.keys():
                     if 0.8 < (new_dict.get(item[0])) / (special_str.count(item)) < 1.5:
@@ -350,7 +346,6 @@ class Screening(object):
                         # print(new_dict.get(item[0]))
                         # 加入新集合
                         two_add_set.add(item)
-
                 # 如果第二个字存在前40%
                 elif item[1] in new_dict.keys():
                     if 0.8< (new_dict.get(item[1])) /(special_str.count(item))<1.5:
@@ -358,7 +353,6 @@ class Screening(object):
                         # print(new_result.get(item[1]))
                         # 加入新集合
                         two_add_set.add(item)
-
                 else:
                     two_add_set.add(item)
         # print('分组后的2个字的长度', len(res_two))
@@ -400,23 +394,21 @@ class Screening(object):
                     if special_str.count(item[:2]) <= special_str.count(item[1:]):
                         if 0.6<special_str.count(item[:2])/(special_str.count(item)) <1.5:
                             three_add_set.add(item)
-
                     # 第二个词频次小
                     elif special_str.count(item[:2]) > special_str.count(item[1:]):
                         if 0.6<special_str.count(item[1:])/(special_str.count(item)) <1.5:
                             # 加入新集合
                             three_add_set.add(item)
-
                 # 如果第一个词存在-----------前2字组的词和第 3个字 比较频次 取 频次小的------------------------------
                 elif item[:2] in two_add_set:
                     if special_str.count(item[:2]) <= special_str.count(item[2]):
                         if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                             three_add_set.add(item)
-
                     elif special_str.count(item[:2]) > special_str.count(item[2]):
                         if 0.6 < special_str.count(item[2]) / (special_str.count(item)) < 1.5:
                             three_add_set.add(item)
-
+                        
+>>>>>>> dev
                 # 如果第2个词存在-----------前2字组的词和第 3个字 比较频次 取 频次小的------------------------------
                 elif item[1:] in two_add_set:
                     # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -426,32 +418,44 @@ class Screening(object):
                     if special_str.count(item[1:]) <= special_str.count(item[0]):
                         if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
                             three_add_set.add(item)
-
                     elif special_str.count(item[1:]) > special_str.count(item[0]):
                         if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                             three_add_set.add(item)
-
+                        
+>>>>>>> dev
                 #2个字的词不存在 --分成--单个字处理--------------------------------------------------
                 elif item[0] in new_dict.keys() and item[1] in new_dict.keys() and item[2] in new_dict.keys():
                     # 取频次小的字频次 和 3个字在全文中的频次
                     if new_dict.get(item[0]) <= new_dict.get(item[1]) and  new_dict.get(item[0]) <= new_dict.get(item[2])   :
                         if 0.6 < (new_dict.get(item[0])) / (special_str.count(item)) < 1.5:
                             three_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                        
+>>>>>>> dev
                     if new_dict.get(item[1]) <= new_dict.get(item[2]) and new_dict.get(item[1]) <= new_dict.get(item[0]):
                         if 0.6 < (new_dict.get(item[1])) / (special_str.count(item)) < 1.5:
                             # print(new_dict.get(item[0]))
                             # print(special_str.count(item))
                             # 加入新集合
                             three_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                        
+>>>>>>> dev
                     if new_dict.get(item[2]) <= new_dict.get(item[1]) and new_dict.get(item[2]) <= new_dict.get(item[0]):
                         if 0.6 < (new_dict.get(item[2])) / (special_str.count(item)) < 1.5:
                             # print(new_dict.get(item[0]))
                             # print(special_str.count(item))
                             # 加入新集合
                             three_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                        
+>>>>>>> dev
                 else:
                     three_add_set.add(item)
         res = open('second_three_words.xls', 'w', encoding='utf-8')
@@ -492,7 +496,11 @@ class Screening(object):
                         four_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[:3])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 # 第二个词频次小
                 elif special_str.count(item[:3]) > special_str.count(item[1:]):
                     if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
@@ -500,7 +508,11 @@ class Screening(object):
                         four_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[2:])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第一个词存在-----------前3字组的词和第 4个字 比较频次 取 频次小的------0123------------------------
             elif item[:3] in three_add_set:
                 if special_str.count(item[:3]) <= special_str.count(item[3]):
@@ -508,13 +520,21 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[3]):
                     if 0.6 < special_str.count(item[3]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第2个词存在-----------后3字组的词和第 1个字 比较频次 取 频次小的------------------------------
             elif item[1:] in three_add_set:
                 # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -525,13 +545,21 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:]) > special_str.count(item[0]):
                     if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 三个字的词不存在   拆成两个字的词
             # 两个字的词同时存在    井筒 工程  筒工  01  12  23
             elif item[:2] in two_add_set and item[2:] in two_add_set and item[1:3] in two_add_set:
@@ -541,19 +569,31 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) <= special_str.count(item[1:3]) and  special_str.count(item[:2]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:3]) <= special_str.count(item[2:]) and special_str.count(item[1:3]) <= special_str.count(item[:2]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 第一个词  和第二个词 存在
             elif item[:2] in two_add_set and item[1:3] in two_add_set:
                 # 取频次小的做离散度分析
@@ -562,13 +602,21 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) > special_str.count(item[1:3]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 第一个词和第三个词存在
             elif item[:2] in two_add_set and item[2:] in two_add_set:
                 # 取频次小的做离散度分析
@@ -577,13 +625,21 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 第二个词和第三个词存在
             elif item[1:3] in two_add_set and item[2:] in two_add_set:
                 # 取频次小的做离散度分析
@@ -592,13 +648,21 @@ class Screening(object):
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:3]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         four_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 第一个词存在
             elif item[:2] in two_add_set:
                 if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
@@ -626,18 +690,30 @@ class Screening(object):
                         item[2]) and new_dict.get(item[0]) <= new_dict.get(item[3]):
                     if 0.9 < (new_dict.get(item[0])) / (special_str.count(item)) < 1.1:
                         four_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif new_dict.get(item[1]) <= new_dict.get(item[0]) and new_dict.get(item[1]) <= new_dict.get(
                         item[2]) and new_dict.get(item[1]) <= new_dict.get(item[3]):
                     if 0.9 < (new_dict.get(item[1])) / (special_str.count(item)) < 1.1:
                         four_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif new_dict.get(item[2]) <= new_dict.get(item[0]) and new_dict.get(item[2]) <= new_dict.get(
                         item[2]) and new_dict.get(item[1]) <= new_dict.get(item[3]):
                     if 0.9 < (new_dict.get(item[2])) / (special_str.count(item)) < 1.1:
                         # 加入新集合
                         four_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif new_dict.get(item[3]) <= new_dict.get(item[0]) and new_dict.get(item[3]) <= new_dict.get(
                         item[1]) and new_dict.get(item[3]) <= new_dict.get(item[2]):
                     if 0.9 < (new_dict.get(item[3])) / (special_str.count(item)) < 1.1:
@@ -646,6 +722,7 @@ class Screening(object):
                         # print(new_dict.get(item[0]))
                         # print(special_str.count(item))
                         # 加入新集合
+                    
 
 
             else:
@@ -685,7 +762,11 @@ class Screening(object):
                         five_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[:3])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 # 第二个词频次小
                 elif special_str.count(item[:4]) > special_str.count(item[1:]):
                     if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
@@ -693,7 +774,11 @@ class Screening(object):
                         five_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[2:])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第一个词存在-----------前4字组的词和第 5个字 比较频次 取 频次小的----------01234--------------------
             elif item[:4] in four_add_set:
                 if special_str.count(item[:4]) <= special_str.count(item[4]):
@@ -701,13 +786,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[4]):
                     if 0.6 < special_str.count(item[4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第2个词存在-----------后4字组的词和第 1个字 比较频次 取 频次小的------------------------------
             elif item[1:] in four_add_set:
                 # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -718,13 +811,17 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:]) > special_str.count(item[0]):
                     if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
-
+                    
             # 如果 四个字的词不存在  拆成 三个字   钻井液 :3  井液密 1:4  液密度  2:
             # 如果同时存在
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[2:] in three_add_set:
@@ -732,6 +829,7 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[1:4]) and special_str.count(item[:3])<= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4])<= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
@@ -741,39 +839,74 @@ class Screening(object):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4])<= special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
+                        five_add_set.add(item)
+                    
+                if special_str.count(item[:2]) <= special_str.count(item[:3]) and special_str.count(item[:2])<= special_str.count(item[1:4]):
+                    if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
+                        five_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果钻井液 :3  井液密 1:4 在
             elif item[:3] in three_add_set and item[1:4] in three_add_set:
                 # 取频次小的
                 if special_str.count(item[:3]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:3]) > special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:3]) > special_str.count(item[1:4]):
+                    if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
+                        five_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 井液密 1:4  液密度  2： 在
             elif item[1:4] in three_add_set and item[2:] in three_add_set:
                 # 取频次小的
                 if special_str.count(item[1:4]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[1:4]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[1:4]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        five_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 钻井液 :3  液密度  2： 在
             elif item[:3] in three_add_set and item[2:] in three_add_set:
                 # 取频次小的
                 if special_str.count(item[:3]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:3]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:3]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        five_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果钻井液 :3 在
             elif item[:3] in three_add_set :
                 if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
@@ -802,28 +935,44 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:3]) <= special_str.count(item[:2]) and  special_str.count(item[1:3]) <= special_str.count(item[2:4]) \
                         and special_str.count(item[1:3])<= special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:4]) <= special_str.count(item[:2]) and special_str.count(item[2:4]) <= special_str.count(item[1:3]) \
                         and special_str.count(item[2:4])<= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:]) <= special_str.count(item[:2]) and special_str.count(item[3:]) <= special_str.count(item[1:3]) \
                         and special_str.count(item[3:])<= special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #  五个字拆成四个词  如果存在三个   钻井 ：2 井液 1:3 液密 2:4 密度3：
             # 钻井 ：2 井液 1:3 液密 2:4
             elif  item[:2] in two_add_set and item[1:3] in two_add_set and item[2:4]in two_add_set:
@@ -832,17 +981,29 @@ class Screening(object):
                         item[:2]) <= special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:3]) <= special_str.count(item[:2]) and special_str.count(
                         item[1:3]) <= special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:4]) <= special_str.count(item[:2]) and special_str.count(
                         item[2:4]) <= special_str.count(item[1:3]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 井液 1:3 液密 2:4 密度3:
             elif  item[1:3] in two_add_set and item[2:4] in two_add_set and item[3:]in two_add_set:
                 # 取频次小的
@@ -850,17 +1011,29 @@ class Screening(object):
                         item[1:3]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:4]) <= special_str.count(item[1:3]) and special_str.count(
                         item[2:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[2:4]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:3]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 钻井 :2 井液 1:3  密度3:
             elif  item[:2] in two_add_set and item[1:3] in two_add_set and item[3:]in two_add_set:
                 # 取频次小的
@@ -868,17 +1041,29 @@ class Screening(object):
                         item[:2]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:3]) <= special_str.count(item[:2]) and special_str.count(
                         item[1:3]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:2]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:3]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 钻井 ：2  液密 2:4 密度3：
             elif  item[:2] in two_add_set and item[3:] in two_add_set and item[2:4]in two_add_set:
                 # 取频次小的
@@ -886,17 +1071,29 @@ class Screening(object):
                         item[:2]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:4]) <= special_str.count(item[:2]) and special_str.count(
                         item[2:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:2]) and special_str.count(
                         item[3:]) <= special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 五个字拆成四个词  如果存在2个   钻井 ：2 井液 1:3 液密 2:4 密度3：
             # 钻井 ：2 井液 1:3     1
             elif item[:2] in two_add_set and item[1:3] in two_add_set:
@@ -906,13 +1103,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) > special_str.count(item[1:3]):
                     if 0.6 < special_str.count(item[1:3]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 钻井 ：2  液密 2:4    2
             elif item[:2] in two_add_set and item[2:4] in two_add_set:
                 # 取频次小的做离散度分析
@@ -921,13 +1126,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) > special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 钻井 ：2  密度3：    3
             elif item[:2] in two_add_set and item[3:] in two_add_set:
                 # 取频次小的做离散度分析
@@ -936,13 +1149,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:2]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:2]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 井液 1:3 液密 2:4    4
             elif item[1:3] in two_add_set and item[2:4] in two_add_set:
                 # 取频次小的做离散度分析
@@ -951,13 +1172,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:3]) > special_str.count(item[2:4]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 井液 1:3  密度3：   5
             elif item[1:3] in two_add_set and item[3:] in two_add_set:
                 # 取频次小的做离散度分析
@@ -966,13 +1195,21 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:3]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 液密 2:4  密度3：   6
             elif item[2:4] in two_add_set and item[3:] in two_add_set:
                 # 取频次小的做离散度分析
@@ -981,12 +1218,17 @@ class Screening(object):
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:4]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         five_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+                    
 
 
             # 第一个词存在  钻井 ：2 井液 1:3 液密 2:4 密度3：
@@ -1055,7 +1297,11 @@ class Screening(object):
                         six_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[:3])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 # 第二个词频次小
                 elif special_str.count(item[:5]) > special_str.count(item[1:]):
                     if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
@@ -1063,7 +1309,11 @@ class Screening(object):
                         six_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         #remove_three_set.add(item[2:])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第一个词存在-----------前5字组的词和第 6个字 比较频次 取 频次小的----------012345--------------------
             elif item[:5] in five_add_set:
                 if special_str.count(item[:5]) <= special_str.count(item[5]):
@@ -1071,13 +1321,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:5]) > special_str.count(item[5]):
                     if 0.6 < special_str.count(item[5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第2个词存在-----------后5字组的词和第 1个字 比较频次 取 频次小的------------------------------
             elif item[1:] in five_add_set:
                 # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -1088,12 +1346,17 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:]) > special_str.count(item[0]):
                     if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+                    
 
 
             # 如果 5个字的词不存在  拆成 4个字  保证井眼通畅 :    保证井眼 :4  证井眼通  1:5  井眼通畅  2:
@@ -1104,50 +1367,86 @@ class Screening(object):
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(item[1:5])<= \
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:]) <= special_str.count(item[:4]) and special_str.count(item[2:])<= \
                         special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果   保证井眼 :4  证井眼通  1:5 在
             elif item[:4] in four_add_set and item[1:5] in four_add_set:
                 # 取频次小的
                 if special_str.count(item[:4]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:4]) > special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:4]) > special_str.count(item[1:5]):
+                    if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
+                        six_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 证井眼通  1:5  井眼通畅  2: 在
             elif item[1:5] in four_add_set and item[2:] in four_add_set:
                 # 取频次小的
                 if special_str.count(item[1:5]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[1:5]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[1:5]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        six_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 保证井眼 :4  井眼通畅  2:在
             elif item[:4] in four_add_set and item[2:] in four_add_set:
                 # 取频次小的
                 if special_str.count(item[:4]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:4]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:4]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        six_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果  保证井眼 :4 在
             elif item[:4] in four_add_set :
                 if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
@@ -1175,28 +1474,44 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and  special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4])<= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4])and special_str.count(item[2:5])<= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:]) <= special_str.count(item[:3]) and special_str.count(item[3:]) <= \
                         special_str.count(item[1:4])and special_str.count(item[3:])<= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个   保证井 :3  证井眼 1:4  井眼通 2:5
 
             elif  item[:3] in three_add_set and item[1:4]in three_add_set and item[2:5]in three_add_set:
@@ -1205,17 +1520,29 @@ class Screening(object):
                         item[:3]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(
                         item[1:4]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(
                         item[2:5]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个 证井眼 1:4  井眼通 2:5    眼通畅3:
             elif  item[1:4] in three_add_set and item[2:5] in three_add_set and item[3:]in three_add_set:
                 # 取频次小的
@@ -1223,17 +1550,29 @@ class Screening(object):
                         item[1:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(
                         item[2:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[2:5]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个  保证井 :3  证井眼 1:4 眼通畅3:
             elif  item[:3] in three_add_set and item[1:4] in three_add_set and item[3:]in three_add_set:
                 # 取频次小的
@@ -1241,17 +1580,29 @@ class Screening(object):
                         item[:3]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(
                         item[1:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:3]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在三个  保证井 :3   井眼通 2:5    眼通畅3:
             elif  item[:3] in three_add_set and item[3:] in three_add_set and item[2:5]in three_add_set:
                 # 取频次小的
@@ -1259,17 +1610,29 @@ class Screening(object):
                         item[:3]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(
                         item[2:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:3]) and special_str.count(
                         item[3:]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #  如果存在2个  保证井 :3     证井眼 1:4         1
             elif item[:3] in three_add_set and item[1:4] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1278,13 +1641,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个  保证井 :3  井眼通 2:5   2
             elif item[:3] in three_add_set and item[2:5] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1293,13 +1664,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:4]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个  保证井 :3  眼通畅3:    3
             elif item[:3] in three_add_set and item[3:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1308,13 +1687,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 证井眼 1:4 井眼通 2:5    4
             elif item[1:4] in three_add_set and item[2:5] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1323,13 +1710,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 证井眼 1:4 眼通畅3:  5
             elif item[1:4] in three_add_set and item[3:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1338,13 +1733,21 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个  井眼通 2:5 眼通畅3:   6
             elif item[2:5] in three_add_set and item[3:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1353,12 +1756,17 @@ class Screening(object):
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         six_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+                    
 
 
             # 如果存在1个 保证井 :3  证井眼 1:4  井眼通 2:5    眼通畅3:
@@ -1428,7 +1836,11 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         # remove_three_set.add(item[:3])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 # 第二个词频次小
                 elif special_str.count(item[:6]) > special_str.count(item[1:]):
                     if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
@@ -1436,7 +1848,11 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         # remove_three_set.add(item[2:])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第一个词存在-----------前6字组的词和第 7个字 比较频次 取 频次小的----------0123456--------------------
             elif item[:6] in six_add_set:
                 if special_str.count(item[:6]) <= special_str.count(item[6]):
@@ -1444,13 +1860,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:6]) > special_str.count(item[5]):
                     if 0.6 < special_str.count(item[6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第2个词存在-----------后6字组的词和第 1个字 比较频次 取 频次小的------------------------------
             elif item[1:] in six_add_set:
                 # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -1461,13 +1885,17 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:]) > special_str.count(item[0]):
                     if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
-
+                    
             # 如果 6个字的词不存在  拆成 5个字  硫化氢浓度超标 :    硫化氢浓度 :5  化氢浓度超  1:6  氢浓度超标  2:
             # 如果同时存在
             elif item[:5] in five_add_set and item[1:6] in five_add_set and item[2:] in five_add_set:
@@ -1476,50 +1904,86 @@ class Screening(object):
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:6]) <= special_str.count(item[:5]) and special_str.count(item[1:6]) <= \
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:]) <= special_str.count(item[:5]) and special_str.count(item[2:]) <= \
                         special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果    硫化氢浓度 :5  化氢浓度超  1:6 在
             elif item[:5] in five_add_set and item[1:6] in five_add_set:
                 # 取频次小的
                 if special_str.count(item[:5]) <= special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:5]) > special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:5]) > special_str.count(item[1:6]):
+                    if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
+                        seven_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 化氢浓度超  1:6  氢浓度超标  2: 在
             elif item[1:6] in five_add_set and item[2:] in five_add_set:
                 # 取频次小的
                 if special_str.count(item[1:6]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[1:6]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[1:6]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        seven_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果  硫化氢浓度 :5  氢浓度超标  2:在
             elif item[:5] in five_add_set and item[2:] in five_add_set:
                 # 取频次小的
                 if special_str.count(item[:5]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:5]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:5]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        seven_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果  硫化氢浓度 :5  在
             elif item[:5] in five_add_set:
                 if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
@@ -1549,28 +2013,44 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[1:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:6]) <= special_str.count(item[:3]) and special_str.count(item[2:6]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[2:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:]) <= special_str.count(item[:4]) and special_str.count(item[3:]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[3:]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个    硫化氢浓 :4   化氢浓度 1:5  氢浓度超 2:6
 
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[2:6] in four_add_set:
@@ -1579,17 +2059,29 @@ class Screening(object):
                         item[:4]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(
                         item[1:5]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:6]) <= special_str.count(item[:4]) and special_str.count(
                         item[2:6]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个    化氢浓度 1:5  氢浓度超 2:6  浓度超标3:
             elif item[1:5] in four_add_set and item[2:6] in four_add_set and item[3:] in four_add_set:
                 # 取频次小的
@@ -1597,17 +2089,29 @@ class Screening(object):
                         item[1:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:6]) <= special_str.count(item[1:5]) and special_str.count(
                         item[2:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[2:6]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个   硫化氢浓 :4   化氢浓度 1:5    浓度超标3:
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[3:] in four_add_set:
                 # 取频次小的
@@ -1615,17 +2119,29 @@ class Screening(object):
                         item[:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(
                         item[1:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:4]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在三个  硫化氢浓 :4   氢浓度超 2:6  浓度超标3:
             elif item[:4] in four_add_set and item[3:] in four_add_set and item[2:6] in four_add_set:
                 # 取频次小的
@@ -1633,17 +2149,29 @@ class Screening(object):
                         item[:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:6]) <= special_str.count(item[:4]) and special_str.count(
                         item[2:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:4]) and special_str.count(
                         item[3:]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #                                                    硫化氢浓 :4   化氢浓度 1:5  氢浓度超 2:6  浓度超标3:
             #  如果存在2个  硫化氢浓 :4   化氢浓度 1:5      1  --------------------------------------
             elif item[:4] in four_add_set and item[1:5] in four_add_set:
@@ -1653,13 +2181,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个  硫化氢浓 :4   氢浓度超 2:6  2    ------------------------------
             elif item[:4] in four_add_set and item[2:6] in four_add_set:
                 # 取频次小的做离散度分析
@@ -1668,13 +2204,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 硫化氢浓 :4  浓度超标3:   3   --------------------------
             elif item[:4] in four_add_set and item[3:] in four_add_set:
                 # 取频次小的做离散度分析
@@ -1683,13 +2227,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 化氢浓度 1:5  氢浓度超 2:6     4  ---------------------
             elif item[1:5] in four_add_set and item[2:6] in four_add_set:
                 # 取频次小的做离散度分析
@@ -1698,13 +2250,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) > special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 化氢浓度 1:5 浓度超标3:   5   --------------------
             elif item[1:5] in four_add_set and item[3:] in four_add_set:
                 # 取频次小的做离散度分析
@@ -1713,13 +2273,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个   氢浓度超 2:6  浓度超标3:   6-----------------------
             elif item[2:6] in four_add_set and item[3:] in four_add_set:
                 # 取频次小的做离散度分析
@@ -1728,13 +2296,21 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:6]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在1个 硫化氢浓 :4   化氢浓度 1:5  氢浓度超 2:6  浓度超标3:
             elif item[:4] in four_add_set:
                 if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
@@ -1775,7 +2351,11 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(
                     item[3:6]) and special_str.count(item[1:4]) <= special_str.count(item[4:]):
@@ -1783,7 +2363,11 @@ class Screening(object):
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[2:5]) <= special_str.count(
                     item[3:6]) and special_str.count(item[2:5]) <= special_str.count(item[4:]):
@@ -1791,7 +2375,11 @@ class Screening(object):
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[:3]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(
                     item[1:4]) and special_str.count(item[3:6]) <= special_str.count(item[4:]):
@@ -1799,7 +2387,11 @@ class Screening(object):
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[:3]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:]) <= special_str.count(
                     item[3:6]) and special_str.count(item[4:]) <= special_str.count(item[1:4]):
@@ -1807,7 +2399,11 @@ class Screening(object):
                         six_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 拆成三个字的  五个词  如果存在四个   四种情况       # 硫化氢 :3  化氢浓 1:4  氢浓度 2:5    浓度超3:6   度超标4:
 
 
@@ -1821,21 +2417,33 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[2:5]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item).
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[:3]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(
                     item[1:4]) and special_str.count(item[3:6]) <= special_str.count(item[4:]):
@@ -1843,7 +2451,11 @@ class Screening(object):
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 硫化氢 :3  化氢浓 1:4  氢浓度 2:5    度超标4:
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and \
                     item[4:] in three_add_set :
@@ -1854,21 +2466,33 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[2:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[:3]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:]) <= special_str.count(
                     item[1:4]) and special_str.count(item[4:]) <= special_str.count(item[3:6]):
@@ -1876,7 +2500,11 @@ class Screening(object):
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 化氢浓 1:4  氢浓度 2:5  浓度超3:6   度超标4:
             elif item[4:] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and \
                     item[3:6] in three_add_set :
@@ -1887,21 +2515,33 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[3:6]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[2:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[3:6]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:]) <= special_str.count(
                     item[1:4]) and special_str.count(item[4:]) <= special_str.count(item[3:6]):
@@ -1910,7 +2550,11 @@ class Screening(object):
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
             # 硫化氢 :3  化氢浓 1:4  浓度超3:6   度超标4:
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[4:] in three_add_set and \
                     item[3:6] in three_add_set :
                 # 取频次小的做离散度分析
@@ -1920,22 +2564,38 @@ class Screening(object):
                         seven_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[:3]) and special_str.count(item[1:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) <= special_str.count(item[3:6]) and special_str.count(item[:3]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[:3]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[3:6]) and special_str.count(item[4:]) <= \
                         special_str.count(item[1:4]) and special_str.count(item[4:]) <= special_str.count(item[:3]) :
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成三个字的   5个词    如果存在三个   六种情况
             # 硫化氢 :3  化氢浓 1:4  氢浓度 2:5
@@ -1945,17 +2605,29 @@ class Screening(object):
                         special_str.count(item[:3]) :
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[2:5]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[:3]) :
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) <= special_str.count(item[2:5]) and special_str.count(item[:3]) <= \
                         special_str.count(item[1:4]) :
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 硫化氢 :3  化氢浓 1:4   浓度超3:6
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[3:6] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1963,17 +2635,29 @@ class Screening(object):
                         special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) <= special_str.count(item[3:6]) and special_str.count(item[:3]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 硫化氢 :3  化氢浓 1:4   度超标4:
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[4:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1981,17 +2665,29 @@ class Screening(object):
                         special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[4:]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) <= special_str.count(item[4:]) and special_str.count(item[:3]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 化氢浓 1:4  氢浓度 2:5   浓度超3:6
             elif item[2:5] in three_add_set and item[1:4] in three_add_set and item[3:6] in three_add_set:
                 # 取频次小的做离散度分析
@@ -1999,17 +2695,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[2:5]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[2:5]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 化氢浓 1:4  氢浓度 2:5   度超标4:
             elif item[2:5] in three_add_set and item[1:4] in three_add_set and item[4:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -2017,17 +2725,29 @@ class Screening(object):
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[2:5]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[2:5]) and special_str.count(item[4:]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 氢浓度 2:5    浓度超3:6   度超标4:
             elif item[2:5] in three_add_set and item[4:] in three_add_set and item[3:6] in three_add_set:
                 # 取频次小的做离散度分析
@@ -2035,17 +2755,29 @@ class Screening(object):
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[2:5]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[2:5]) and special_str.count(item[4:]) <= \
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成三个字的   5个词    如果存在二个   十种情况
             # 硫化氢 :3  化氢浓 1:4
@@ -2054,7 +2786,11 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2064,7 +2800,11 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2074,7 +2814,11 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2084,7 +2828,11 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:3]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2094,7 +2842,11 @@ class Screening(object):
                 if special_str.count(item[1:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2104,7 +2856,11 @@ class Screening(object):
                 if special_str.count(item[1:4]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2114,7 +2870,11 @@ class Screening(object):
                 if special_str.count(item[1:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2124,7 +2884,11 @@ class Screening(object):
                 if special_str.count(item[2:5]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
@@ -2134,21 +2898,34 @@ class Screening(object):
                 if special_str.count(item[2:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[2:5]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[2:5]) > special_str.count(item[4:]):
+                    if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
+                        seven_add_set.add(item)
+                    
+>>>>>>> dev
             # 浓度超3:6   度超标4:
             elif item[3:6] in three_add_set and item[4:] in three_add_set :
                 # 取频次小的做离散度分析
                 if special_str.count(item[3:6]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         seven_add_set.add(item)
+                    
 
 
 
@@ -2223,7 +3000,11 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         # remove_three_set.add(item[:3])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 # 第二个词频次小
                 elif special_str.count(item[:7]) > special_str.count(item[1:]):
                     if 0.6 < special_str.count(item[1:]) / (special_str.count(item)) < 1.5:
@@ -2231,7 +3012,11 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 移除三个字的  长词优先原则
                         # remove_three_set.add(item[2:])
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第一个词存在-----------前7字组的词和第 8 比较频次 取 频次小的----------0123456--------------------
             elif item[:7] in seven_add_set:
                 if special_str.count(item[:7]) <= special_str.count(item[7]):
@@ -2239,13 +3024,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:7]) > special_str.count(item[7]):
                     if 0.6 < special_str.count(item[7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果第2个词存在-----------后7字组的词和第 1个字 比较频次 取 频次小的------------------------------
             elif item[1:] in seven_add_set:
                 # if  0.8<special_str.count(item[1:])/(special_str.count(item)) <1.5:
@@ -2256,13 +3049,17 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:]) > special_str.count(item[0]):
                     if 0.6 < special_str.count(item[0]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除三个字集合中的存在的词
                         # three_add_set.discard(item)
-
+                    
             # 如果 7个字的词不存在  拆成 6个字  控制电缆起下速度 :    控制电缆起下 :6  制电缆起下速  1:7  电缆起下速度  2:
             # 如果同时存在
             elif item[:6] in six_add_set and item[1:7] in six_add_set and item[2:] in six_add_set:
@@ -2271,50 +3068,86 @@ class Screening(object):
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:7]) <= special_str.count(item[:6]) and special_str.count(item[1:7]) <= \
                         special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:]) <= special_str.count(item[:6]) and special_str.count(item[2:]) <= \
                         special_str.count(item[1:7]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果    控制电缆起下 :6  制电缆起下速  1:7 在
             elif item[:6] in six_add_set and item[1:7] in six_add_set:
                 # 取频次小的
                 if special_str.count(item[:7]) <= special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:6]) > special_str.count(item[1:7]):
                     if 0.6 < special_str.count(item[1:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:6]) > special_str.count(item[1:7]):
+                    if 0.6 < special_str.count(item[1:7]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 制电缆起下速  1:7  电缆起下速度  2: 在
             elif item[1:6] in six_add_set and item[2:] in six_add_set:
                 # 取频次小的
                 if special_str.count(item[1:7]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[1:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[1:7]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[1:7]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果 控制电缆起下 :6    电缆起下速度  2:
             elif item[:6] in six_add_set and item[2:] in six_add_set:
                 # 取频次小的
                 if special_str.count(item[:6]) <= special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 if special_str.count(item[:6]) > special_str.count(item[2:]):
                     if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                if special_str.count(item[:6]) > special_str.count(item[2:]):
+                    if 0.6 < special_str.count(item[2:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 如果  控制电缆起下 :6   在
             elif item[:6] in six_add_set:
                 if 0.6 < special_str.count(item[:6]) / (special_str.count(item)) < 1.5:
@@ -2344,28 +3177,44 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:6]) <= special_str.count(item[:5]) and special_str.count(item[1:6]) <= \
                         special_str.count(item[2:7]) and special_str.count(item[1:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:7]) <= special_str.count(item[:3]) and special_str.count(item[2:7]) <= \
                         special_str.count(item[1:6]) and special_str.count(item[2:7]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:]) <= special_str.count(item[:5]) and special_str.count(item[3:]) <= \
                         special_str.count(item[1:6]) and special_str.count(item[3:]) <= special_str.count(item[2:7]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个    控制电缆起 :5  制电缆起下 1:6  电缆起下速 2:7
             elif item[:5] in five_add_set and item[1:6] in five_add_set and item[2:7] in five_add_set:
                 # 取频次小的
@@ -2373,17 +3222,29 @@ class Screening(object):
                         item[:5]) <= special_str.count(item[2:7]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:6]) <= special_str.count(item[:5]) and special_str.count(
                         item[1:6]) <= special_str.count(item[2:7]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:7]) <= special_str.count(item[:5]) and special_str.count(
                         item[2:7]) <= special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[2:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个    制电缆起下 1:6  电缆起下速 2:7  缆起下速度3:
             elif item[1:6] in five_add_set and item[2:7] in five_add_set and item[3:] in five_add_set:
                 # 取频次小的
@@ -2391,17 +3252,29 @@ class Screening(object):
                         item[1:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:7]) <= special_str.count(item[1:5]) and special_str.count(
                         item[2:7]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[2:7]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #   如果存在三个    控制电缆起 :5   制电缆起下 1:6   缆起下速度3:
             elif item[:5] in five_add_set and item[1:6] in five_add_set and item[3:] in five_add_set:
                 # 取频次小的
@@ -2409,17 +3282,29 @@ class Screening(object):
                         item[:4]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[1:6]) <= special_str.count(item[:5]) and special_str.count(
                         item[1:6]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:5]) and special_str.count(
                         item[3:]) <= special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在三个  控制电缆起 :5   电缆起下速 2:7  缆起下速度3:
             elif item[:5] in five_add_set and item[3:] in five_add_set and item[2:7] in five_add_set:
                 # 取频次小的
@@ -2427,17 +3312,29 @@ class Screening(object):
                         item[:5]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[2:7]) <= special_str.count(item[:5]) and special_str.count(
                         item[2:7]) <= special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 if special_str.count(item[3:]) <= special_str.count(item[:4]) and special_str.count(
                         item[3:]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电缆起 :5  制电缆起下 1:6  电缆起下速 2:7  缆起下速度3:
             #  如果存在2个  控制电缆起 :5  制电缆起下 1:6      1  --------------------------------------
             elif item[:5] in five_add_set and item[1:6] in five_add_set:
@@ -2447,13 +3344,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:5]) > special_str.count(item[1:6]):
                     if 0.6 < special_str.count(item[1:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个  控制电缆起 :5   电缆起下速 2:7      2    ------------------------------
             elif item[:5] in five_add_set and item[2:7] in five_add_set:
                 # 取频次小的做离散度分析
@@ -2462,13 +3367,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:5]) > special_str.count(item[2:7]):
                     if 0.6 < special_str.count(item[2:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 控制电缆起 :5   缆起下速度3:   3   --------------------------
             elif item[:4] in five_add_set and item[3:] in five_add_set:
                 # 取频次小的做离散度分析
@@ -2477,13 +3390,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:5]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 制电缆起下 1:6  电缆起下速 2:7     4  ---------------------
             elif item[1:6] in five_add_set and item[2:7] in five_add_set:
                 # 取频次小的做离散度分析
@@ -2492,13 +3413,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:6]) > special_str.count(item[2:7]):
                     if 0.6 < special_str.count(item[2:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个 制电缆起下 1:6  缆起下速度3:   5   --------------------
             elif item[1:6] in five_add_set and item[3:] in five_add_set:
                 # 取频次小的做离散度分析
@@ -2507,13 +3436,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:6]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在2个   电缆起下速 2:7  缆起下速度3:  6-----------------------
             elif item[2:6] in five_add_set and item[3:] in five_add_set:
                 # 取频次小的做离散度分析
@@ -2522,13 +3459,21 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:7]) > special_str.count(item[3:]):
                     if 0.6 < special_str.count(item[3:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 如果存在1个  控制电缆起 :5  制电缆起下 1:6  电缆起下速 2:7  缆起下速度3:
             elif item[:5] in five_add_set:
                 if 0.6 < special_str.count(item[:5]) / (special_str.count(item)) < 1.5:
@@ -2576,7 +3521,11 @@ class Screening(object):
                     item[3:7]) and special_str.count(item[1:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
                 elif special_str.count(item[2:6]) <= special_str.count(item[:4]) and special_str.count(item[2:6]) <= \
@@ -2584,19 +3533,31 @@ class Screening(object):
                     item[3:7]) and special_str.count(item[2:6]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:7]) <= special_str.count(item[:4]) and special_str.count(item[3:7]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[3:7]) <= special_str.count(
                     item[1:5]) and special_str.count(item[3:7]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[:4]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[4:]) <= special_str.count(
                     item[3:7]) and special_str.count(item[4:]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
 
             # 拆成4个字的  五个词  如果存在四个   四种情况
@@ -2610,24 +3571,40 @@ class Screening(object):
                         special_str.count(item[2:6]) and special_str.count(item[:4]) <= special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[1:5]) <= special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:6]) <= special_str.count(item[:4]) and special_str.count(item[2:6]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[2:6]) <= special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:7]) <= special_str.count(item[:4]) and special_str.count(item[3:7]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[3:7]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电缆 :4 制电缆起 1:5  电缆起下 2:6   起下速度  4:
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[2:6] in four_add_set and \
                     item[4:] in four_add_set :
@@ -2636,22 +3613,38 @@ class Screening(object):
                         special_str.count(item[2:6]) and special_str.count(item[:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[:4]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[1:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:6]) <= special_str.count(item[:4]) and special_str.count(item[2:6]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[2:6]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[:4]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[4:]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆起 1:5  电缆起下 2:6    缆起下速 3:7  起下速度  4:
             elif item[4:] in four_add_set and item[1:5] in four_add_set and item[2:6] in four_add_set and \
                     item[3:7] in four_add_set :
@@ -2660,22 +3653,38 @@ class Screening(object):
                         special_str.count(item[2:6]) and special_str.count(item[3:7]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[3:7]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[1:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:6]) <= special_str.count(item[3:7]) and special_str.count(item[2:6]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[2:6]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[3:7]) and special_str.count(item[4:]) <= \
                         special_str.count(item[2:6]) and special_str.count(item[4:]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电缆 :4 制电缆起 1:5      缆起下速 3:7  起下速度  4:
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[4:] in four_add_set and \
                     item[3:7] in four_add_set :
@@ -2684,22 +3693,38 @@ class Screening(object):
                         special_str.count(item[:4]) and special_str.count(item[3:7]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[3:7]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[:4]) and special_str.count(item[1:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) <= special_str.count(item[3:7]) and special_str.count(item[:4]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[3:7]) and special_str.count(item[4:]) <= \
                         special_str.count(item[1:5]) and special_str.count(item[4:]) <= special_str.count(item[:3]) :
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成4个字的   5个词    如果存在三个   六种情况
             # 控制电缆 :4 制电缆起 1:5  电缆起下 2:6
@@ -2709,17 +3734,29 @@ class Screening(object):
                         special_str.count(item[:4]) :
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[2:6]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[:4]) :
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) <= special_str.count(item[2:6]) and special_str.count(item[:4]) <= \
                         special_str.count(item[1:5]) :
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电缆 :4 制电缆起 1:5  缆起下速 3:7
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[3:7] in four_add_set:
                 # 取频次小的做离散度分析
@@ -2727,17 +3764,29 @@ class Screening(object):
                         special_str.count(item[:4]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[3:7]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[:4]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) <= special_str.count(item[3:7]) and special_str.count(item[:4]) <= \
                         special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电缆 :4 制电缆起 1:5    起下速度  4:
             elif item[:4] in four_add_set and item[1:5] in four_add_set and item[4:] in four_add_set:
                 # 取频次小的做离散度分析
@@ -2745,19 +3794,31 @@ class Screening(object):
                         special_str.count(item[:4]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[4:]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[:4]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) <= special_str.count(item[4:]) and special_str.count(item[:4]) <= \
                         special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆起 1:5  电缆起下 2:6    缆起下速 3:7
             elif item[2:6] in four_add_set and item[1:5] in four_add_set and item[3:7] in four_add_set:
                 # 取频次小的做离散度分析
@@ -2765,17 +3826,29 @@ class Screening(object):
                         special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[2:6]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:7]) <= special_str.count(item[2:6]) and special_str.count(item[3:7]) <= \
                         special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆起 1:5  电缆起下 2:6   起下速度  4:
             elif item[2:6] in four_add_set and item[1:5] in four_add_set and item[4:] in four_add_set:
                 # 取频次小的做离散度分析
@@ -2783,17 +3856,29 @@ class Screening(object):
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:5]) <= special_str.count(item[2:6]) and special_str.count(item[1:5]) <= \
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[2:6]) and special_str.count(item[4:]) <= \
                         special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 电缆起下 2:6    缆起下速 3:7  起下速度  4:
             elif item[2:6] in four_add_set and item[4:] in four_add_set and item[3:7] in four_add_set:
                 # 取频次小的做离散度分析
@@ -2801,17 +3886,29 @@ class Screening(object):
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:7]) <= special_str.count(item[2:6]) and special_str.count(item[3:7]) <= \
                         special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:]) <= special_str.count(item[2:6]) and special_str.count(item[4:]) <= \
                         special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成4个字的   5个词    如果存在二个   十种情况
             # 控制电缆 :4 制电缆起 1:5  电缆起下 2:6    缆起下速 3:7  起下速度  4:
@@ -2821,7 +3918,11 @@ class Screening(object):
                 if special_str.count(item[:4]) <= special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[1:5]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
@@ -2831,7 +3932,11 @@ class Screening(object):
                 if special_str.count(item[:4]) <= special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
@@ -2841,7 +3946,11 @@ class Screening(object):
                 if special_str.count(item[:4]) <= special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
@@ -2851,7 +3960,11 @@ class Screening(object):
                 if special_str.count(item[:4]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[:4]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
@@ -2861,11 +3974,19 @@ class Screening(object):
                 if special_str.count(item[1:5]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[1:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:5]) > special_str.count(item[2:6]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:5]) > special_str.count(item[2:6]):
+                    if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 制电缆起 1:5  缆起下速 3:7
             elif item[3:7] in four_add_set and item[1:5] in four_add_set :
                 # 取频次小的做离散度分析
@@ -2874,7 +3995,11 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) > special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
@@ -2886,22 +4011,38 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:5]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:5]) > special_str.count(item[4:]):
+                    if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 电缆起下 2:6    缆起下速 3:7
             elif item[2:6] in four_add_set and item[3:7] in four_add_set :
                 # 取频次小的做离散度分析
                 if special_str.count(item[2:6]) <= special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[2:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[2:6]) > special_str.count(item[3:7]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[2:6]) > special_str.count(item[3:7]):
+                    if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 电缆起下 2:6    起下速度  4:
             elif item[2:6] in four_add_set and item[4:] in four_add_set :
                 # 取频次小的做离散度分析
@@ -2910,21 +4051,34 @@ class Screening(object):
                         eight_add_set.add(item)
                         # 删除2个字集合中的存在的词
                         # two_add_set.discard(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[2:6]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[2:6]) > special_str.count(item[4:]):
+                    if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 缆起下速 3:7  起下速度  4:
             elif item[3:7] in four_add_set and item[4:] in four_add_set :
                 # 取频次小的做离散度分析
                 if special_str.count(item[3:7]) <= special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[3:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:7]) > special_str.count(item[4:]):
                     if 0.6 < special_str.count(item[4:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+                    
 
 
             # 拆成4个字的   5个词    如果存在1个   五种情况
@@ -2975,14 +4129,22 @@ class Screening(object):
                         <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(item[3:6]) \
                         and special_str.count(item[1:4]) <= special_str.count(item[4:7])and special_str.count(item[1:4]) \
                         <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                     # 删除2个字集合中的存在的词
                     # two_add_set.discard(item)
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
@@ -2991,28 +4153,44 @@ class Screening(object):
                         <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[1:4]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(item[:3]) \
                         and special_str.count(item[3:6]) <= special_str.count(item[4:7])and special_str.count(item[3:6]) \
                         <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[5:]) <= special_str.count(item[3:6]) \
                         and special_str.count(item[5:]) <= special_str.count(item[4:7])and special_str.count(item[5:]) \
                         <= special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:7]) <= special_str.count(item[3:6]) \
                         and special_str.count(item[4:7]) <= special_str.count(item[:3])and special_str.count(item[4:7]) \
                         <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             #  控制电 :3 制电缆 1:4  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
             # 拆成3个字的  6个词  如果存在5个   3种情况
@@ -3025,31 +4203,51 @@ class Screening(object):
                     item[3:6]) and special_str.count(item[:3]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(
                     item[3:6]) and special_str.count(item[1:4]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[2:5]) <= special_str.count(
                     item[:3]) and special_str.count(item[2:5]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[1:4]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(
                     item[:3]) and special_str.count(item[3:6]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:7]) <= special_str.count(
                     item[:3]) and special_str.count(item[4:7]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4  电缆起 2:5    缆起下 3:6   下速度5:
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and \
                     item[3:6] in three_add_set and item[5:] in three_add_set:
@@ -3059,31 +4257,51 @@ class Screening(object):
                     item[3:6]) and special_str.count(item[:3]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[1:4]) <= special_str.count(
                     item[3:6]) and special_str.count(item[1:4]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[2:5]) <= special_str.count(
                     item[:3]) and special_str.count(item[2:5]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(
                     item[:3]) and special_str.count(item[5:]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:7]) <= special_str.count(
                     item[:3]) and special_str.count(item[4:7]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
             elif item[1:4] in three_add_set and item[2:5] in three_add_set and item[3:6] in three_add_set and \
                     item[5:] in three_add_set and item[4:7] in three_add_set:
@@ -3093,7 +4311,11 @@ class Screening(object):
                     item[3:6]) and special_str.count(item[1:4]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[4:7]) <= special_str.count(
                     item[3:6]) and special_str.count(item[4:7]) <= special_str.count(item[5:]):
@@ -3106,19 +4328,31 @@ class Screening(object):
                     item[4:7]) and special_str.count(item[2:5]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[1:4]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]) and special_str.count(item[3:6]) <= special_str.count(
                     item[4:7]) and special_str.count(item[3:6]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[5:]) and special_str.count(item[5:]) <= special_str.count(
                     item[4:7]) and special_str.count(item[5:]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
 
             # 拆成3个字的   6个词    如果存在4个   六种情况
@@ -3129,22 +4363,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[:3]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[1:4]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5])and special_str.count(item[3:6]) <= special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[:3])and special_str.count(item[2:5]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4  电缆起 2:5    起下速 4:7
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and item[4:7] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3152,22 +4402,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[:3]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5])and special_str.count(item[4:7]) <= special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[:3])and special_str.count(item[2:5]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4  电缆起 2:5    下速度5:
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3175,22 +4441,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[:3]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5])and special_str.count(item[5:]) <= special_str.count(item[:3]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[:3])and special_str.count(item[2:5]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5   缆起下 3:6  起下速 4:7
             elif item[3:6] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and item[4:7] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3198,22 +4480,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[3:6]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5])and special_str.count(item[4:7]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[3:6])and special_str.count(item[2:5]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5   缆起下 3:6   下速度5:
             elif item[3:6] in three_add_set and item[1:4] in three_add_set and item[2:5] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3221,22 +4519,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[3:6]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5])and special_str.count(item[1:4]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5])and special_str.count(item[5:]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[1:4]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[3:6])and special_str.count(item[2:5]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             #  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
             elif item[3:6] in three_add_set and item[2:5] in three_add_set and item[4:7] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3244,22 +4558,38 @@ class Screening(object):
                         special_str.count(item[2:5])and special_str.count(item[3:6]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[3:6]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[4:7])and special_str.count(item[4:7]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[4:7]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5])and special_str.count(item[5:]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[3:6])and special_str.count(item[4:7]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成3个字的   6个词    如果存在3个   十种情况
             # 控制电 :3 制电缆 1:4  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
@@ -3270,17 +4600,29 @@ class Screening(object):
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[2:5]) <= special_str.count(item[:3]) and special_str.count(item[2:5]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4    缆起下 3:6
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[3:6] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3288,17 +4630,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[:3]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4    起下速 4:7
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[4:7] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3306,17 +4660,29 @@ class Screening(object):
                         special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[:3]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 控制电 :3 制电缆 1:4    下速度5:
             elif item[:3] in three_add_set and item[1:4] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3324,17 +4690,29 @@ class Screening(object):
                         special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[:3]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[:3]) and special_str.count(item[5:]) <= \
                         special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5    缆起下 3:6
             elif item[2:5] in three_add_set and item[1:4] in three_add_set and item[3:6] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3342,17 +4720,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[3:6]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[1:4]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5  起下速 4:7
             elif item[2:5] in three_add_set and item[1:4] in three_add_set and item[4:7] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3360,17 +4750,29 @@ class Screening(object):
                         special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[4:7]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[1:4]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 制电缆 1:4  电缆起 2:5   下速度5:
             elif item[2:5] in three_add_set and item[1:4] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3378,17 +4780,29 @@ class Screening(object):
                         special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[1:4]) <= special_str.count(item[5:]) and special_str.count(item[1:4]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[1:4]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 电缆起 2:5    缆起下 3:6  起下速 4:7
             elif item[2:5] in three_add_set and item[3:6 ] in three_add_set and item[4:7] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3396,17 +4810,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[4:7]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[4:7]) <= special_str.count(item[3:6]) and special_str.count(item[4:7]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 电缆起 2:5    缆起下 3:6   下速度5:
             elif item[2:5] in three_add_set and item[3:6 ] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3414,17 +4840,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[5:]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[3:6]) and special_str.count(item[5:]) <= \
                         special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
             # 缆起下 3:6  起下速 4:7  下速度5:
             elif item[4:7] in three_add_set and item[3:6 ] in three_add_set and item[5:] in three_add_set:
                 # 取频次小的做离散度分析
@@ -3432,17 +4870,29 @@ class Screening(object):
                         special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[3:6]) <= special_str.count(item[5:]) and special_str.count(item[3:6]) <= \
                         special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
                 elif special_str.count(item[5:]) <= special_str.count(item[3:6]) and special_str.count(item[5:]) <= \
                         special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> dev
 
             # 拆成3个字的   6个词    如果存在2个   15种情况
             # 控制电 :3 制电缆 1:4  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
@@ -3451,151 +4901,271 @@ class Screening(object):
                 if special_str.count(item[:3]) <= special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[:3]) > special_str.count(item[1:4]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[:3]) > special_str.count(item[1:4]):
+                    if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 控制电 :3  电缆起 2:5
             elif item[:3] in three_add_set and item[2:5] in three_add_set:
                 if special_str.count(item[:3]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[:3]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[:3]) > special_str.count(item[2:5]):
+                    if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 控制电 :3  缆起下 3:6
             elif item[:3] in three_add_set and item[3:6] in three_add_set:
                 if special_str.count(item[:3]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[:3]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[:3]) > special_str.count(item[3:6]):
+                    if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 控制电 :3  起下速 4:7
             elif item[:3] in three_add_set and item[4:7] in three_add_set:
                 if special_str.count(item[:3]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[:3]) > special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[:3]) > special_str.count(item[4:7]):
+                    if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 控制电 :3  下速度 5:
             elif item[:3] in three_add_set and item[5:] in three_add_set:
                 if special_str.count(item[:3]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[:3]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[:3]) > special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[:3]) > special_str.count(item[5:]):
+                    if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             #制电缆 1:4  电缆起 2:5
             elif item[1:4] in three_add_set and item[2:5] in three_add_set:
                 if special_str.count(item[1:4]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:4]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:4]) > special_str.count(item[2:5]):
+                    if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 制电缆 1:4  缆起下 3:6
             elif item[1:4] in three_add_set and item[3:6] in three_add_set:
                 if special_str.count(item[1:4]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:4]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:4]) > special_str.count(item[3:6]):
+                    if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 制电缆 1:4  起下速 4:7
             elif item[1:4] in three_add_set and item[4:7] in three_add_set:
                 if special_str.count(item[1:4]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:4]) > special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:4]) > special_str.count(item[4:7]):
+                    if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 制电缆 1:4   下速度5:
             elif item[1:4] in three_add_set and item[5:] in three_add_set:
                 if special_str.count(item[1:4]) <= special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[1:4]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[1:4]) > special_str.count(item[5:]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[1:4]) > special_str.count(item[5:]):
+                    if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 电缆起 2:5  缆起下 3:6
             elif item[3:6] in three_add_set and item[2:5] in three_add_set:
                 if special_str.count(item[3:6]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[3:6]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[3:6]) > special_str.count(item[2:5]):
+                    if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 电缆起 2:5   起下速 4:7
             elif item[4:7] in three_add_set and item[2:5] in three_add_set:
                 if special_str.count(item[4:7]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[4:7]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[4:7]) > special_str.count(item[2:5]):
+                    if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 电缆起 2:5   下速度5:
             elif item[5:] in three_add_set and item[2:5] in three_add_set:
                 if special_str.count(item[5:]) <= special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[5:]) > special_str.count(item[2:5]):
                     if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[5:]) > special_str.count(item[2:5]):
+                    if 0.6 < special_str.count(item[2:5]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 缆起下 3:6   起下速 4:7
             elif item[4:7] in three_add_set and item[3:6] in three_add_set:
                 if special_str.count(item[4:7]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[4:7]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[4:7]) > special_str.count(item[3:6]):
+                    if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 缆起下 3:6   下速度5:
             elif item[5:] in three_add_set and item[3:6] in three_add_set:
                 if special_str.count(item[5:]) <= special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[5:]) > special_str.count(item[3:6]):
                     if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[5:]) > special_str.count(item[3:6]):
+                    if 0.6 < special_str.count(item[3:6]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
             # 起下速 4:7  下速度5:
             elif item[5:] in three_add_set and item[4:7] in three_add_set:
                 if special_str.count(item[5:]) <= special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[5:]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
+<<<<<<< HEAD
 
                 elif special_str.count(item[5:]) > special_str.count(item[4:7]):
                     if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
                         eight_add_set.add(item)
 
+=======
+                    
+                elif special_str.count(item[5:]) > special_str.count(item[4:7]):
+                    if 0.6 < special_str.count(item[4:7]) / (special_str.count(item)) < 1.5:
+                        eight_add_set.add(item)
+                    
+>>>>>>> dev
 
             # 拆成3个字的   6个词    如果存在1个   6种情况
             #  控制电 :3 制电缆 1:4  电缆起 2:5    缆起下 3:6  起下速 4:7  下速度5:
@@ -3695,8 +5265,11 @@ class Screening(object):
         # print(two_res)
 
         # 分词结果
+<<<<<<< HEAD
         otherwise_special_list = self.get_special_word_list(self.general_file_path)
         material_str = self.get_str(otherwise_special_list)
+=======
+>>>>>>> dev
         for words in two_res:
             #print(words)
             new_dict = {}
@@ -3718,15 +5291,20 @@ class Screening(object):
             if first_type_res[0][0] in features_low and last_type_res[0][0] in features_high:
                 new_dict['类型'] = first_type_res[0][0]
                 new_dict['代码'] = first_code_res[0][0]
+<<<<<<< HEAD
                 # 专业性判断
                 if words['n'] / (1+int(material_str.count(words['word']))) >5:
                     new_dict['专用'] = 'y'
                 else:
                     new_dict['专用'] = 'n'
+=======
+                new_dict['专用'] = 'y'
+>>>>>>> dev
                 new_dict['频次'] = words['n']
 
             # 高位 + 地位     按照高的定
             elif first_type_res[0][0] in features_high and last_type_res[0][0] in features_low:
+<<<<<<< HEAD
                 new_dict['类型'] = last_type_res[0][0]
                 new_dict['代码'] = last_code_res[0][0]
                 # 专业性判断
@@ -3734,10 +5312,16 @@ class Screening(object):
                     new_dict['专用'] = 'y'
                 else:
                     new_dict['专用'] = 'n'
+=======
+                new_dict['类型'] = first_type_res[0][0]
+                new_dict['代码'] = first_code_res[0][0]
+                new_dict['专用'] = 'y'
+>>>>>>> dev
                 new_dict['频次'] = words['n']
 
             # 高  + 高      按照较低的定
             elif first_type_res[0][0] in features_high and last_type_res[0][0] in features_high:
+<<<<<<< HEAD
                 # 临时增加判断
                 if first_type_res[0][0] == '方法类' and last_type_res[0][0] == '结构类':
                     new_dict['类型'] = last_type_res[0][0]
@@ -3776,26 +5360,45 @@ class Screening(object):
                         new_dict['专用'] = 'y'
                     else:
                         new_dict['专用'] = 'n'
+=======
+                if first_severe_res[0][0] >= last_severe_res[0][0]:
+                    new_dict['类型'] = last_type_res[0][0]
+                    new_dict['代码'] = last_code_res[0][0]
+                    new_dict['专用'] = 'y'
+                    new_dict['频次'] = words['n']
+                else:
+                    new_dict['类型'] = first_type_res[0][0]
+                    new_dict['代码'] = first_code_res[0][0]
+                    new_dict['专用'] = 'y'
+>>>>>>> dev
                     new_dict['频次'] = words['n']
             # 低  +  低      取低的
             elif first_type_res[0][0] in features_low and last_type_res[0][0] in features_low:
                 if first_severe_res[0][0] >= last_severe_res[0][0]:
                     new_dict['类型'] = last_type_res[0][0]
                     new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
                     # 专业性判断
                     if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                         new_dict['专用'] = 'y'
                     else:
                         new_dict['专用'] = 'n'
+=======
+                    new_dict['专用'] = 'y'
+>>>>>>> dev
                     new_dict['频次'] = words['n']
                 else:
                     new_dict['类型'] = first_type_res[0][0]
                     new_dict['代码'] = first_code_res[0][0]
+<<<<<<< HEAD
                     # 专业性判断
                     if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                         new_dict['专用'] = 'y'
                     else:
                         new_dict['专用'] = 'n'
+=======
+                    new_dict['专用'] = 'y'
+>>>>>>> dev
                     new_dict['频次'] = words['n']
 
 
@@ -3820,11 +5423,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][2], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
 
 
@@ -3847,11 +5454,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][3], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
 
             four_result.append(new_dict)
@@ -3872,11 +5483,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][4], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
 
             five_result.append(new_dict)
@@ -3897,11 +5512,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][5], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
             six_result.append(new_dict)
         # print(six_result)
@@ -3921,11 +5540,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][6], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
 
             seven_result.append(new_dict)
@@ -3946,11 +5569,15 @@ class Screening(object):
             last_code = data.loc[data['概念'] == words['word'][7], ['代码']]
             last_code_res = np.array(last_code).tolist()
             new_dict['代码'] = last_code_res[0][0]
+<<<<<<< HEAD
             # 专业性判断
             if words['n'] / (1 + int(material_str.count(words['word']))) > 5:
                 new_dict['专用'] = 'y'
             else:
                 new_dict['专用'] = 'n'
+=======
+            new_dict['专用'] = 'y'
+>>>>>>> dev
             new_dict['频次'] = words['n']
 
             eight_result.append(new_dict)
@@ -3963,6 +5590,7 @@ class Screening(object):
         my_list = []
         for x in self.special_collection.find({}, {"_id": 0, "概念": 1}):
             my_list.append(x['概念'])
+<<<<<<< HEAD
         for y in self.general_collection.find({}, {"_id": 0, "概念": 1}):
             my_list.append(y['概念'])
         #print(my_list)
@@ -4004,6 +5632,37 @@ class Screening(object):
         #         #eight_result.remove(item)
         #         self.collection_eight.delete_one({'概念': item['概念']})
 
+=======
+        # print(my_list)
+        # print(two_result)
+        for item in two_result:
+            if item['概念']  in my_list:
+                two_result.remove(item)
+        for item in three_result:
+            if item['概念'] in my_list:
+                three_result.remove(item)
+        for item in four_result:
+            if item['概念']  in my_list:
+                four_result.remove(item)
+        for item in five_result:
+            if item['概念']  in my_list:
+                five_result.remove(item)
+        for item in six_result:
+            if item['概念']  in my_list:
+                six_result.remove(item)
+        for item in seven_result:
+            if item['概念']  in my_list:
+                seven_result.remove(item)
+        for item in eight_result:
+            if item['概念']  in my_list:
+                eight_result.remove(item)
+        self.mongo_obj.insert_json_list('new_two_words', two_result)
+        self.mongo_obj.insert_json_list('new_three_words', three_result)
+        self.mongo_obj.insert_json_list('new_four_words', four_result)
+        self.mongo_obj.insert_json_list('new_five_words', five_result)
+        self.mongo_obj.insert_json_list('new_six_words', six_result)
+        self.mongo_obj.insert_json_list('new_seven_words', seven_result)
+        self.mongo_obj.insert_json_list('new_eight_words', eight_result)
         #self.major()
         return ['new_two_words', 'new_three_words', 'new_four_words', 'new_five_words',
                 'new_six_words', 'new_seven_words', 'new_eight_words', ]

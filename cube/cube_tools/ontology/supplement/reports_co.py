@@ -69,6 +69,64 @@ class ReportsSupplementCO(object):
         word = '--'+word
         return raw_val + co_branch_split + word
 
+        self.co_label_name = co_label_name   # 要补充的本体
+        self.identify_collection = identify_collection  # 识别结果
+        self.words_dict = {}   # 词性字典
+        self.pre_sentence = ''
+        self.aft_sentence = ''
+
+    def identify_analysis(self):
+        """识别结果补充
+        :return:
+        """
+        pass
+
+    def s_context_analysis(self, sentence, co_concept):
+        """原句解析
+        :return:
+        """
+        words = sentence.split(word_split)
+        for word in words:
+            if type_code_split not in word:
+                continue
+            word = word.replace(special_split, '')
+            type_code = word.split(type_code_split)[-1]
+            if type_code in ['pd', 'a_', 't_', 'l_']:
+                continue
+            word = word.replace(combine_split, '.')
+            self.words_dict[word.split(type_code_split)[0]] = type_code_split+type_code
+        # 确定前后句
+        self.pre_sentence, self.aft_sentence = '', ''
+        co_concept_list = co_concept.split('.')
+        for num in range(len(co_concept_list), 0, -1):
+            re_str = '.*?'.join(co_concept_list[:num])
+            s_context_list = re.split(re_str, sentence)
+            if len(s_context_list) < 2:
+                continue
+            self.pre_sentence, self.aft_sentence = s_context_list[0], s_context_list[-1]
+            return 1
+        # # 本体概念不在句子中
+        self.aft_sentence = sentence
+
+    @staticmethod
+    def is_insert_context_word(insert_context, word):
+        """判断是否是需要补充的词
+        :param insert_context:
+        :param word:
+        :return:
+        """
+        for insert_word in insert_context:
+            if insert_word in word:
+                return True
+        return False
+
+    @staticmethod
+    def update_cell_val(raw_val, word):
+        if '--'+word in raw_val.split(co_branch_split):
+            return raw_val
+        word = '--'+word
+        return raw_val + co_branch_split + word
+
     def report_supplement_co(self):
         """报告补充主函数
         :return:
@@ -114,5 +172,4 @@ class ReportsSupplementCO(object):
         co_data.reset_index(level=0, inplace=True)
         collection_name = self.co_label_name+'_report'
         mongo_obj.insert_dataframe(collection_name, co_data)
-
         return collection_name

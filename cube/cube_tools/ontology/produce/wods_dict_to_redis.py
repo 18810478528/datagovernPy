@@ -47,7 +47,6 @@ class WordsToRedis(object):
         words_dict['。'] = 'jh'
         words_dict['，'] = 'fh'
         words_dict['、'] = 'a_'
-
         words_dict['；'] = 'fh'
         words_dict['：'] = 'fh'
         self.merge_dict('base_words', words_dict)
@@ -100,16 +99,6 @@ class WordsToRedis(object):
         words_dict = base_data.set_index(['concept'])[attribute].to_dict()
         self.merge_dict('%s_words' % attribute, words_dict)
 
-    def importance(self):
-        base_data = self.data[self.data['importance'] != '']
-        words_dict = base_data.set_index(['concept'])['importance'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'importance_words', words_dict)
-
-    def frequency(self):
-        base_data = self.data[self.data['frequency'] != '']
-        words_dict = base_data.set_index(['concept'])['frequency'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'frequency_words', words_dict)
-
     def words_to_redis(self, dict_type):
         """字典入redis主函数
         :param dict_type:
@@ -122,7 +111,6 @@ class WordsToRedis(object):
                 self.synonym()
             else:
                 self.attribute_words_dict(attribute)
-
 
 
 if __name__ == '__main__':

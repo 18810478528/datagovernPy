@@ -7,6 +7,7 @@ from cube.database.mongo.base_func import MongoDBOP
 class NewWordsSupplementCO(object):
     """新词补充本体
     """
+
     def __init__(self):
         self.mongo_obj = MongoDBOP()
         self.collection_two = self.mongo_obj.db['new_two_words']
@@ -46,3 +47,4 @@ class NewWordsSupplementCO(object):
                        'special': item['专用'], 'type_code': item['代码'], 'update_time': datetime.datetime.now()}
             my_ontology.append(my_dict)
         collection_new.insert_many(my_ontology)
+

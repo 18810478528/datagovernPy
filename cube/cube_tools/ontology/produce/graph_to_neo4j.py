@@ -170,14 +170,14 @@ class CreateCOGraPhAttribute(object):
             type_code = words_dict.get(new_word, '')
         return type_code
 
-    def get_all_name_category(self):
+    def get_all_name_attribute(self, attribute):
         """获取所有概念及其属性
         :return:
         """
         """获取概念对应属性
         :return:
         """
-        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', 'category'])
+        data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', attribute])
         data.columns = ['name', 'attribute']
         data.drop_duplicates(subset=['name'], inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
@@ -195,20 +195,20 @@ class CreateCOGraPhAttribute(object):
                         "MATCH (c:{0}{{name: row.name}}) " \
                         "SET c.typeCode=row.attribute".format(self.co_label_name)
         else:
-            data = self.get_all_name_category()
+            data = self.get_all_name_attribute(attribute)
             co_cypher = "UNWIND $data AS row " \
                         "WITH row WHERE row.name IS NOT NULL and row.name <> '' " \
                         "MATCH (c:{0}{{name: row.name}}) " \
-                        "SET c.category=row.attribute".format(self.co_label_name)
+                        "SET c.{1}=row.attribute".format(self.co_label_name, attribute)
         self.graph_obj.graph.run(co_cypher, data=data)
 
     def create_attribute_main(self):
         """图谱添加属性主函数
         :return:
         """
-        with ThreadPoolExecutor(max_workers=2) as t:
+        with ThreadPoolExecutor(max_workers=3) as t:
             obj_list = []
-            for attribute in ['type_code', 'category']:
+            for attribute in ['type_code', 'category', 'part_speech']:
                 obj = t.submit(self.create_node_attribute, attribute)
                 obj_list.append(obj)
             for future in as_completed(obj_list):

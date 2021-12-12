@@ -82,7 +82,8 @@ class OntologyIdentify(object):
                     words_class=word_class[0].split('.%')#['射孔']
                     words_symbol=word_class[1].split('.')#['v_', '+']
                     #判断是否是专业从 根据  .+  判断
-                    if len(words_symbol)>1 and words_symbol[1]=='+':
+                    # if len(words_symbol)>1 and words_symbol[1]=='+':
+                    if len(words_symbol) > 0 and words_symbol[0] in ['b_', 'o_', 'v_', 'po', 'pm', 'pd']:
                         if len(words_class)>=1 :
                             #判断词在语义网是否存在
                             num=0
@@ -133,7 +134,7 @@ class OntologyIdentify(object):
                     #     sentence_short = sentences[i].split('./fh')
                     #一句 ---按照--，分层---短句--list
 
-                    word_dict=self.get_phrase_from_sentence(sentences)
+                    word_dict=self.get_phrase_from_sentence(sentences[i])
                     if len(word_dict[0])<=2 and len(word_dict)<2:
                         continue
                     # short_new_words = []
@@ -247,7 +248,7 @@ class OntologyIdentify(object):
             if sentences[i] in ['', '.||']:
                 continue
             # sentence_dict.append(sentences[i])
-            word = sentences[i].split('.||')
+            word = sentences.split('.||')
             words_set=[]
             newords = []  # 存放一句话识别出的可用词且存在语义网中
             ontology = []  # 提取出的词
@@ -404,7 +405,7 @@ class OntologyIdentify(object):
                     nodeName = str['target.name']
                     codata = self.cographdata(nodeName)
                     if len(codata) > 0:
-                        str = codata[0]
+                        str = codata[-1]
                         rolId = str['p.rowID']
                         nodeName = str['p.name']
                         # node_list[nodeName] = rolId

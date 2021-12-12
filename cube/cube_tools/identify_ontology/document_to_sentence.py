@@ -81,9 +81,9 @@ class OntologyIdentify(object):
                     #     continue
                     words_class=word_class[0].split('.%')#['射孔']
                     words_symbol=word_class[1].split('.')#['v_', '+']
-                    #判断是否是专业从 根据  .+  判断
-                    # if len(words_symbol)>1 and words_symbol[1]=='+':
-                    if len(words_symbol) > 0 and words_symbol[0] in ['b_', 'o_', 'v_', 'po', 'pm', 'pd']:
+                    # 判断是否是专业从 根据  .+  判断
+                    # if len(words_symbol) > 1 and words_symbol[1] == '+':
+                    if len(words_symbol) > 0 and words_symbol[0] in ['b_', 'o_', 'v_', 'po', 'pm','pd']:
                         if len(words_class)>=1 :
                             #判断词在语义网是否存在
                             num=0
@@ -133,9 +133,11 @@ class OntologyIdentify(object):
                     # elif len(new_words)>3:
                     #     sentence_short = sentences[i].split('./fh')
                     #一句 ---按照--，分层---短句--list
-
+                    word_dict = {}
                     word_dict=self.get_phrase_from_sentence(sentences[i])
-                    if len(word_dict[0])<=2 and len(word_dict)<2:
+                    if len(word_dict[0])<2:
+                        continue
+                    if  len(word_dict[0][0])<=2:
                         continue
                     # short_new_words = []
                     data_modify_list=[]
@@ -152,41 +154,6 @@ class OntologyIdentify(object):
                             else:
                                 short_words.append(item)
                         if len(short_words)==2 and len(short_words[0])>=2:  #本句子有新词-------------------------------------------------------
-                            # for item in  short_words[0]:
-                            #     if  item in speech_newwords.keys() and speech_newwords[item] in  ['b_','b_.+','o_','o_.+','v_','v_.+','po','po.+']:
-                            #         short_new_words.append(item)
-                            #     else:
-                            #
-                            #         continue
-                            #去除重复-----------------------------
-                            # short_remova_words = []
-                            # for item in short_new_words:
-                            #     if short_remova_words.__contains__(item):
-                            #         continue
-                            #     else:
-                            #         short_remova_words.append(item)
-                            # # 按照权重重新排序-----------------------
-                            # speech_short_weight_newwords=[]
-                            # print(sorted(speech_weight_newwords.items(), key=lambda kv: (kv[1], kv[0])))
-                            # # speech_short_weight_newwords=sorted(speech_weight_newwords.items(), key=lambda kv: (kv[1], kv[0]))
-                            # weight_sort_newwords={}
-                            # # short_remova_words
-                            # #g根据权重排序
-                            # if len(speech_weight_newwords)>0  and len(short_remova_words)>0:
-                            #     weight_sort_newwords = self.get_whight_sort(speech_weight_newwords, short_remova_words)
-                            #     speech_short_weight_newwords = sorted(weight_sort_newwords.items(),
-                            #                                           key=lambda kv: (kv[1], kv[0]))
-                            #
-                            # else:
-                            #     continue
-                            #
-                            # print(speech_short_weight_newwords)
-                            # # 按照权重重新排序
-                            # new_weight_words=[]
-                            # for key in speech_short_weight_newwords:
-                            #     new_weight_words.append(key[0])
-                            #
-                            # # rowID_list=self.get_ontology(new_weight_words)
                             print("文本已存在语义网的词：=================================================================")
                             print(short_words[0])
                             print("===================================开始识别本体--------------============----------------")
@@ -243,12 +210,14 @@ class OntologyIdentify(object):
     #句子--提取语义网存在的词,和不存在的词------------------------------------------------------------------------------------
     def  get_phrase_from_sentence(self,sentences):
         words_dict={}
-        for i in range(len(sentences)):
+        senten=[]
+        senten.append(sentences)
+        for i in range(len(senten)):
 
-            if sentences[i] in ['', '.||']:
+            if senten[i] in ['', '.||']:
                 continue
             # sentence_dict.append(sentences[i])
-            word = sentences.split('.||')
+            word = senten[i].split('.||')
             words_set=[]
             newords = []  # 存放一句话识别出的可用词且存在语义网中
             ontology = []  # 提取出的词
@@ -374,7 +343,7 @@ class OntologyIdentify(object):
                         co=co+'.'+a[j][k]
                 codata = self.cographdata(co)
                 if len(codata) > 0:
-                    str = codata[0]
+                    str = codata[-1]
                     rolId = str['p.rowID']
                     nodeName=str['p.name']
                     node_list[nodeName]=rolId

@@ -24,8 +24,15 @@ class Part(object):
         for item in sample_set:
             if item in dic_list:
                 result.append(item)
-        print(result)
-        print(len(result))
+        # print(result)
+        # print(len(result))
+        #多重替换
+        repalce_dict = {}
+        words = []
+        for i in result:
+            repalce_dict[i] = [i for i in dic_list if i in result]
+        print(repalce_dict)
+
 
     def read_file_to_list(self, filename):
         res_str = ''
@@ -52,7 +59,21 @@ class Part(object):
         result = []
         for s_li in df_li:
             result.append(s_li[0])
-        return result
+
+        def check_and_change(document, replace_dict):
+            """遍历word中的所有 paragraphs，在每一段中发现含有key 的内容，就替换为 value 。
+            （key 和 value 都是replace_dict中的键值对。）"""
+            for para in document.paragraphs:
+                for i in range(len(para.runs)):
+                    for key, value in replace_dict.items():
+                        if key in para.runs[i].text:
+                            print(key + "-->" + value)
+
+                        para.runs[i].text = para.runs[i].text.replace(key, value)
+
+            return document
+
+
 if __name__ == '__main__':
     handler = Part()
     handler.part_word()

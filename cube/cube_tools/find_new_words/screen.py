@@ -320,6 +320,11 @@ class Screening(object):
         for item in two_words:  # 第一次去噪后两个字的结果集合
             # print(item)
             if len(item) == 2:
+                # 临时增加判断
+                if item[0] == item[1]:
+                    continue
+                if '无' in item or '至' in item or '为' in item or '加' in item or '大' in item:
+                    continue
                 # 如果两个字同时存在前40%
                 if item[0] in new_dict.keys() and item[1] in new_dict.keys():
                     # 取频次小的字频次 和 两个字在全文中的频次
@@ -3949,41 +3954,41 @@ class Screening(object):
         # print(two_result)
 
         self.mongo_obj.insert_json_list('new_two_words', two_result)
-        # for item in two_result:
-        #     if item['概念']  in my_list:
-        # two_result.remove(item)
-        # self.collection_two.delete_one({'概念':item['概念']})
+        for item in two_result:
+            if item['概念']  in my_list:
+                #two_result.remove(item)
+                self.collection_two.delete_one({'概念':item['概念']})
         self.mongo_obj.insert_json_list('new_three_words', three_result)
-        # for item in three_result:
-        #     if item['概念']  in my_list:
-        #         #three_result.remove(item)
-        #         self.collection_three.delete_one({'概念':item['概念']})
+        for item in three_result:
+            if item['概念']  in my_list:
+                #three_result.remove(item)
+                self.collection_three.delete_one({'概念':item['概念']})
         self.mongo_obj.insert_json_list('new_four_words', four_result)
-        # for item in four_result:
-        #     if item['概念']  in my_list:
-        #         #four_result.remove(item)
-        #         self.collection_four.delete_one({'概念': item['概念']})
+        for item in four_result:
+            if item['概念']  in my_list:
+                #four_result.remove(item)
+                self.collection_four.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_five_words', five_result)
-        # for item in five_result:
-        #     if item['概念']  in my_list:
-        #         ##five_result.remove(item)
-        #         self.collection_five.delete_one({'概念': item['概念']})
+        for item in five_result:
+            if item['概念']  in my_list:
+                ##five_result.remove(item)
+                self.collection_five.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_six_words', six_result)
-        # for item in six_result:
-        #     if item['概念']  in my_list:
-        #         #six_result.remove(item)
-        #         self.collection_six.delete_one({'概念': item['概念']})
+        for item in six_result:
+            if item['概念']  in my_list:
+                #six_result.remove(item)
+                self.collection_six.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_seven_words', seven_result)
-        # for item in seven_result:
-        #     if item['概念']  in my_list:
-        #         #seven_result.remove(item)
-        #         self.collection_seven.delete_one({'概念': item['概念']})
+        for item in seven_result:
+            if item['概念']  in my_list:
+                #seven_result.remove(item)
+                self.collection_seven.delete_one({'概念': item['概念']})
         self.mongo_obj.insert_json_list('new_eight_words', eight_result)
-        # for item in eight_result:
-        #     if item['概念']  in my_list:
-        #         #eight_result.remove(item)
-        #         self.collection_eight.delete_one({'概念': item['概念']})
-        # self.major()
+        for item in eight_result:
+            if item['概念']  in my_list:
+                #eight_result.remove(item)
+                self.collection_eight.delete_one({'概念': item['概念']})
+        self.major()
         return ['new_two_words', 'new_three_words', 'new_four_words', 'new_five_words',
                 'new_six_words', 'new_seven_words', 'new_eight_words', ]
 

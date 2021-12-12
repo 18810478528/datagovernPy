@@ -248,7 +248,7 @@ class OntologyIdentify(object):
             if sentences[i] in ['', '.||']:
                 continue
             # sentence_dict.append(sentences[i])
-            word = sentences[i].split('.||')
+            word = sentences.split('.||')
             words_set=[]
             newords = []  # 存放一句话识别出的可用词且存在语义网中
             ontology = []  # 提取出的词

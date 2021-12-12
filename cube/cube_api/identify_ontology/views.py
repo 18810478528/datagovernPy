@@ -8,6 +8,7 @@ from config import BasePathConfig, FastDfsConfig
 from ...cube_tools.identify_ontology.data_element_expend import DataElementTools
 from ...cube_tools.identify_ontology.document_to_data_sentence import DataGraph
 from ...cube_tools.identify_ontology.document_to_sentence import OntologyIdentify
+from ...cube_tools.identify_ontology.four_sign import FourSign
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.cube_api.identify_ontology import identify_ontology_blue
 from ...utils.base_func import InvalidUsage, ResponseJson
@@ -116,7 +117,16 @@ def identify_docx_four_sign():
         co_uuid = request_dict.get('co_uuid')
         semantic_label = request_dict.get('semantic')
         data_element_file = request_dict.get('data_element')
-        identification_file = ''
+        # 文件
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + data_element_file.split('/')[-1]
+        fast_obj.download_file(data_element_file, download_file_path)
+        # 四标
+        upload_identification_path = store_path + 'data' + '12345.docx'
+        four_sign_obj = FourSign(co_uuid, download_file_path)
+        four_sign_obj.word_to_list()
+        identification_file = fast_obj.upload_filename(upload_identification_path)
         indexing_file = ''
     except Exception as e:
         logging.error(e, exc_info=True)

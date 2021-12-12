@@ -134,7 +134,7 @@ class OntologyIdentify(object):
                     #     sentence_short = sentences[i].split('./fh')
                     #一句 ---按照--，分层---短句--list
 
-                    word_dict=self.get_phrase_from_sentence(sentences)
+                    word_dict=self.get_phrase_from_sentence(sentences[i])
                     if len(word_dict[0])<=2 and len(word_dict)<2:
                         continue
                     # short_new_words = []
@@ -405,7 +405,7 @@ class OntologyIdentify(object):
                     nodeName = str['target.name']
                     codata = self.cographdata(nodeName)
                     if len(codata) > 0:
-                        str = codata[0]
+                        str = codata[-1]
                         rolId = str['p.rowID']
                         nodeName = str['p.name']
                         # node_list[nodeName] = rolId

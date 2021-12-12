@@ -82,7 +82,8 @@ class OntologyIdentify(object):
                     words_class=word_class[0].split('.%')#['射孔']
                     words_symbol=word_class[1].split('.')#['v_', '+']
                     #判断是否是专业从 根据  .+  判断
-                    if len(words_symbol)>1 and words_symbol[1]=='+':
+                    # if len(words_symbol)>1 and words_symbol[1]=='+':
+                    if len(words_symbol) > 0 and words_symbol[0] in ['b_', 'o_', 'v_', 'po', 'pm', 'pd']:
                         if len(words_class)>=1 :
                             #判断词在语义网是否存在
                             num=0

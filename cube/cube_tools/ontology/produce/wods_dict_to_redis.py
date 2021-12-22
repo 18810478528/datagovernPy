@@ -93,19 +93,6 @@ class WordsToRedis(object):
                 concept_synonym_list.remove(concept)
             words_dict[concept] = co_branch_split.join(concept_synonym_list)
         self.merge_dict('synonym_words', words_dict)
-<<<<<<< HEAD
-=======
-
-    def attribute_words_dict(self, attribute):
-        base_data = self.data[self.data[attribute] != '']
-        words_dict = base_data.set_index(['concept'])[attribute].to_dict()
-        self.merge_dict('%s_words' % attribute, words_dict)
-
-    def importance(self):
-        base_data = self.data[self.data['importance'] != '']
-        words_dict = base_data.set_index(['concept'])['importance'].to_dict()
-        self.redis_obj.store_hash(self.hash_name, 'importance_words', words_dict)
->>>>>>> dev
 
     def attribute_words_dict(self, attribute):
         base_data = self.data[self.data[attribute] != '']

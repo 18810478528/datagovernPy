@@ -132,3 +132,4 @@ def identify_docx_four_sign():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json({'file': 'group1/M00/01/43/CgAugmHC24qAbtU6AAViXrV7e0Q84.xlsx'})
+

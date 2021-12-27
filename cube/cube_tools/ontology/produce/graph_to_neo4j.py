@@ -208,7 +208,7 @@ class CreateCOGraPhAttribute(object):
         """
         with ThreadPoolExecutor(max_workers=3) as t:
             obj_list = []
-            for attribute in ['type_code', 'category', 'part_speech']:
+            for attribute in ["sort_number", 'type_code', 'category', 'part_speech']:
                 obj = t.submit(self.create_node_attribute, attribute)
                 obj_list.append(obj)
             for future in as_completed(obj_list):

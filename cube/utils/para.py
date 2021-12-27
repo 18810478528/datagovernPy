@@ -1,7 +1,7 @@
 # -*- coding:utf8 -*-
 
 # 概念本体表头
-co_head = ["rowID", "concept", "coding", "co_type", "category", "part_speech", "importance",
+co_head = ["rowID", "sort_number", "concept", "coding", "co_type", "category", "part_speech", "importance",
            "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint",
            "feature", "expression", "explain", "source", "source_code", "verilog", "special",
            "type_code", "update_time"]

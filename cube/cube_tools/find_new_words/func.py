@@ -55,3 +55,18 @@ class NewWordsBaseFunc(object):
         for i in words_str:
             single_word_set.add(i)
         return single_word_set
+
+    @staticmethod
+    def get_occurrence_frequency(special_words_set, special_str):
+        """集合放入字典{k:word ,v:times}
+        :param special_words_set:
+        :param special_str:
+        :return:
+        """
+        my_dict = {}
+        for i in special_words_set:
+            if len(i) > 9:
+                continue
+            times = special_str.count(i)
+            my_dict[i] = times
+        return my_dict

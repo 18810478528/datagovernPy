@@ -34,12 +34,6 @@ class FindNewWords(object):
         self.general_collection = self.mongo_obj.db['test_general']
         # 行业库
         self.industry_collection = self.mongo_obj.db[industry_name]
-        # 专业样本库
-        self.special_sample = self.mongo_obj.db['special_sample']
-        # 行业样本库
-        self.industry_sample = self.mongo_obj.db['industry_sample']
-        # 通用样本库
-        self.general_sample = self.mongo_obj.db['general_sample']
 
     def find_new_words(self):
         """发现新词
@@ -53,25 +47,15 @@ class FindNewWords(object):
         special_str = ''.join(special_word_list)
         material_str = ''.join(material_word_list)
         general_str = ''.join(general_word_list)
-        # 获取所有字的组合
+        # 获取专业文章所有字的组合
         special_words_set = base_func_obj.chinese_list_to_words(special_word_list)
-        special_list = [{'word': item} for item in special_words_set]
-        self.special_sample.insert_many(special_list)
-        material_words_set = base_func_obj.chinese_list_to_words(material_word_list)
-        material_list = [{'word': item} for item in material_words_set]
-        self.general_sample.insert_many(material_list)
-
-        general_words_set = base_func_obj.chinese_list_to_words(general_word_list)
-        other_list = [{'word': item} for item in other_special_words_set]
-        self.industry_collection.insert_many(other_list)
         # 单个字集合
-        special_high_set = base_func_obj.get_single_word_set(special_str)
-        material_high_set = base_func_obj.get_single_word_set(material_str)
-        general_word_high_set = base_func_obj.get_single_word_set(general_str)
-
+        special_set = base_func_obj.get_single_word_set(special_str)
+        material_set = base_func_obj.get_single_word_set(material_str)
+        general_word_set = base_func_obj.get_single_word_set(general_str)
         # 均值去噪
         # 专用词频次字典
-        special_dict = self.mean_dict(special_words_set, special_str)
+        special_dict = base_func_obj.get_occurrence_frequency(special_words_set, special_str)
         # print('专用词频次字典长度',len(special_dict))
         # 分组
         # 均值去噪
@@ -3719,18 +3703,6 @@ class FindNewWords(object):
         for key in special_dict:
             if len(key) == long:
                 my_dict[key] = special_dict[key]
-        return my_dict
-
-    def mean_dict(self, special_words_set, special_str):
-        '''
-                集合放入字典{k:word ,v:times}
-                '''
-        my_dict = {}
-        for i in special_words_set:
-            if len(i) > 9:
-                continue
-            times = special_str.count(i)
-            my_dict[i] = times
         return my_dict
 
     def put_to_mongo(self):

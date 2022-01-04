@@ -178,7 +178,7 @@ class CreateCOGraPhAttribute(object):
         :return:
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', attribute])
-        data.columns = ['name', 'attribute']
+        data.rename(columns={"concept": 'name', attribute: 'attribute'}, inplace=True)
         data.drop_duplicates(subset=['name'], inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
         data.replace('\\', "\\\\", regex=False, inplace=True)
@@ -208,7 +208,7 @@ class CreateCOGraPhAttribute(object):
         """
         with ThreadPoolExecutor(max_workers=3) as t:
             obj_list = []
-            for attribute in ['type_code', 'category', 'part_speech']:
+            for attribute in ["sort_number", 'type_code', 'category', 'part_speech']:
                 obj = t.submit(self.create_node_attribute, attribute)
                 obj_list.append(obj)
             for future in as_completed(obj_list):

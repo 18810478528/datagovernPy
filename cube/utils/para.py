@@ -1,7 +1,7 @@
 # -*- coding:utf8 -*-
 
 # 概念本体表头
-co_head = ["rowID", "concept", "coding", "co_type", "category", "part_speech", "importance",
+co_head = ["rowID", "sort_number", "concept", "coding", "co_type", "category", "part_speech", "importance",
            "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint",
            "feature", "expression", "explain", "source", "source_code", "verilog", "special",
            "type_code", "update_time"]
@@ -19,8 +19,10 @@ jh_split = '/101.||'
 # 本体符号
 co_branch_split = ';'
 # 词性重要度排序
-type_code_sort = ['b_', 'o_', 'v_', 'm_', 'l_', 'po', 'pm', 'pc', 'ps', 'pp', 't_', 'pd', 'a_']
-type_code_sort = [type_code_split+i for i in type_code_sort]
+type_code_dict = {"业务类": "b_", "对象类": "o_", "活动类": "v_", "参与者": "m_", "空间类": "l_", "结构类": "po",
+                  "方法类": "pm", "特性类": "pc", "状态类": "ps", "参数类": "pp", "时间类": "t_", "数值类": "pd",
+                  "限定类": "a_"}
+type_code_sort = [type_code_split+i for i in type_code_dict.values()]
 type_code_score = {v: k+1 for k, v in enumerate(list(reversed(type_code_sort)))}
 type_code_score[type_code_split+'fh'] = 100
 type_code_score[type_code_split+'jh'] = 101

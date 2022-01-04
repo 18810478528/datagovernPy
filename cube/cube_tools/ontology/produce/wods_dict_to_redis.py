@@ -12,7 +12,7 @@ class WordsToRedis(object):
         self.redis_obj = RedisBaseOP()
         self.co_label_name = co_label_name
         mongo_obj = MongoDBOP()
-        data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special',
+        data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special', 'category',
                                                           'importance', 'synonym', 'frequency', 'part_speech'])
         data.replace(r'[(（《].*?[》）)]', np.nan, regex=True, inplace=True)
         data.replace(r'\.|。|\s|[\r\n]', '', regex=True, inplace=True)

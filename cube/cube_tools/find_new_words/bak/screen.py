@@ -319,12 +319,7 @@ class Screening(object):
 
         for item in two_words:  # 第一次去噪后两个字的结果集合
             # print(item)
-            if len(item) == 2:
-                # 临时增加判断
-                if item[0] == item[1]:
-                    continue
-                if '无' in item or '至' in item or '为' in item or '加' in item or '大' in item:
-                    continue
+
                 # 如果两个字同时存在前40%
                 if item[0] in new_dict.keys() and item[1] in new_dict.keys():
                     # 取频次小的字频次 和 两个字在全文中的频次

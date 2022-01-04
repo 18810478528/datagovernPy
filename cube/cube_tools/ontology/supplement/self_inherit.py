@@ -70,8 +70,8 @@ class CODeconstruct(COSegMarkDG):
                 concept_val = row['concept']
                 col_val = row[col_name]
                 # 不做处理的列
-                if col_name in ['rowID', 'sort_number', 'coding', 'co_type', 'category', 'part_speech', 'importance',	'frequency',
-                                'expression', 'source',	'source_code', 'verilog', 'special', 'type_code']:
+                if col_name in ['rowID', "sort_number", 'coding', 'co_type', 'category', 'part_speech', 'importance',
+                                'frequency', 'expression', 'source', 'source_code', 'verilog', 'special', 'type_code']:
                     continue
                 # 如果不是汉字不做处理
                 if pd.isna(col_val) or TypeJudgment.is_chinese(col_val) == 0:

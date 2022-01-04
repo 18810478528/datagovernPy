@@ -9,7 +9,7 @@ from config import BasePathConfig
 from cube.database.mongo.base_func import MongoDBOP
 
 
-class FindNewWords(object):
+class Screening(object):
     def __init__(self, first_file_path, second_file_path, general_file_path, industry_name):
         # 基础类型
         self.sample_type = '/root/data_govern/ontology_data/sample_type.xlsx'
@@ -33,17 +33,23 @@ class FindNewWords(object):
         #原有词库文件地址
         self.originally_path = '/root/data_govern/ontology_data/dictionary1.xlsx'
         # 专用库
-        self.special_collection = self.mongo_obj.db['test_special']
+        mongo_obj_special = MongoDBOP()
+        self.special_collection = mongo_obj_special.db['test_special']
         # 通用库
-        self.general_collection = self.mongo_obj.db['test_general']
+        mongo_obj_general = MongoDBOP()
+        self.general_collection = mongo_obj_general.db['test_general']
         # 行业库
-        self.industry_collection = self.mongo_obj.db[industry_name]
+        mongo_obj_industry = MongoDBOP()
+        self.industry_collection = mongo_obj_industry.db[industry_name]
         # 专业样本库
-        self.special_sample = self.mongo_obj.db['special_sample']
+        mongo_obj_special_sample = MongoDBOP()
+        self.special_sample = mongo_obj_special_sample.db['special_sample']
         # 行业样本库
-        self.industry_sample = self.mongo_obj.db['industry_sample']
+        mongo_obj_industry_sample = MongoDBOP()
+        self.industry_sample = mongo_obj_industry_sample.db['industry_sample']
         # 通用样本库
-        self.general_sample = self.mongo_obj.db['general_sample']
+        mongo_obj_general_sample = MongoDBOP()
+        self.general_sample = mongo_obj_general_sample.db['general_sample']
 
     def major(self):
 

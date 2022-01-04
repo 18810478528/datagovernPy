@@ -8,6 +8,7 @@ import re
 from config import BasePathConfig
 from cube.database.mongo.base_func import MongoDBOP
 
+
 class Screening(object):
     def __init__(self, first_file_path, second_file_path, general_file_path, industry_name):
         # 基础类型
@@ -49,6 +50,7 @@ class Screening(object):
         # 通用样本库
         mongo_obj_general_sample = MongoDBOP()
         self.general_sample = mongo_obj_general_sample.db['general_sample']
+
     def major(self):
 
         # 原有词库文件 按照是否专用入库  专用库    test_special    通用库   test_general    行业库  test_industry
@@ -321,7 +323,7 @@ class Screening(object):
 
         for item in two_words:  # 第一次去噪后两个字的结果集合
             # print(item)
-            if len(item) == 2:
+
                 # 如果两个字同时存在前40%
                 if item[0] in new_dict.keys() and item[1] in new_dict.keys():
                     # 取频次小的字频次 和 两个字在全文中的频次

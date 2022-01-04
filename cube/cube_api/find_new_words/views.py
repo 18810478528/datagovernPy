@@ -21,34 +21,18 @@ def participle_new_words():
         # 获取参数
         request_json = request.get_data()
         request_dict = json.loads(request_json)
-        special_files = request_dict.get("special")
-        other_special_file = request_dict.get('other_special')
-        general_files = request_dict.get("general")
-        # 新增行业标签
-        industry_name = request_dict.get("industry_lable")
+        special_file = request_dict.get("special")
         # 处理文件
         store_path = BasePathConfig.upload_path
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        first_special_file = special_files
-        second_special_file = other_special_file
-        general_file = general_files
         # 需要分词的文章
-        first_file_path = store_path + first_special_file.split('/')[-1]
-        fast_obj.download_file(first_special_file, first_file_path)
-        # 另一行业专业文章路径
-        second_file_path = store_path + second_special_file.split('/')[-1]
-        fast_obj.download_file(second_special_file, second_file_path)
-        # 通用文章名路径
-        general_file_path = store_path + general_file.split('/')[-1]
-        fast_obj.download_file(general_file, general_file_path)
+        special_file_path = store_path + special_file.split('/')[-1]
+        fast_obj.download_file(special_file, special_file_path)
         # 提取新词
         new_obj = ExtractNewWords()
-        result = new_obj.extract_new_words(first_file_path)
+        result = new_obj.extract_new_words(special_file_path)
         # 使用完移除文件
-        os.remove(first_file_path)
-        os.remove(second_file_path)
-        os.remove(general_file_path)
-
+        os.remove(special_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

@@ -178,7 +178,7 @@ class CreateCOGraPhAttribute(object):
         :return:
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', attribute])
-        data.columns = ['name', 'attribute']
+        data.rename(columns={"concept": 'name', attribute: 'attribute'}, inplace=True)
         data.drop_duplicates(subset=['name'], inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
         data.replace('\\', "\\\\", regex=False, inplace=True)

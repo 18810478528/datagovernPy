@@ -1,72 +1,147 @@
+import json
+import os
 import re
 
 import docx
+import pandas as pd
+
+from config import BasePathConfig
+from cube.cube_tools.find_new_words.constant.stop_words import stop_words
+from cube.utils.para import type_code_score, type_code_split, type_code_dict
 
 
-class NewWordsBaseFunc(object):
+class BasePara:
+    # root_path = r'D:\work\code\v1.0-smart-data-govern-py\\'
+    sample_path = BasePathConfig.root_path+r'cube/cube_tools/find_new_words/constant/'
+    special_sample_str_path = sample_path+'special_sample.txt'
+    special_sample_dict_path = sample_path+'special_sample.json'
+    general_sample_str_path = sample_path+'general_sample.txt'
+    general_sample_dict_path = sample_path+'general_sample.json'
+    single_words_path = sample_path+'single_words.json'
+    word_max_len = 9
+
+
+class GetBaseSample(object):
+    """获取基础样本
+    """
     @staticmethod
-    def get_docx_chinese_list(filename):
+    def get_docx_paragraph_str(document):
         """
-        输入文件名，得到文件列表
-        :param filename:
+        获取文件所有段落
+        :param document:
         :return:
         """
-        res_str = ''
-        document = docx.Document(filename)
+        paragraph_list = []
         for paragraph in document.paragraphs:
-            res_str += paragraph.text
-        res_list = re.compile('[\u4e00-\u9fff]+').findall(res_str)
-        return res_list
+            paragraph_list.append(paragraph.text)
+        paragraph_str = '，'.join(paragraph_list)
+        paragraph_str = paragraph_str.replace(' ', '')
+        chinese_list = re.compile('[\u4e00-\u9fff]+').findall(paragraph_str)
+        paragraph_str = '，'.join(chinese_list)
+        paragraph_str = re.sub(stop_words, '，', paragraph_str)
+        return paragraph_str
 
     @staticmethod
-    def words_to_str(word_list):
-        """输入列表  得到完整字  后期记录频次使用
-        :param word_list:
+    def get_docx_table_str(document):
+        """
+        获取文件所有表格字符串
+        :param document:
         :return:
         """
-        words_str = ''
-        for i in word_list:
-            words_str += i
-            # 返回完整字符串
-        return words_str
+        str_list = []
+        for table in document.tables:
+            for i, row in enumerate(table.rows):
+                try:
+                    cell_list = row.cells
+                except Exception as e:
+                    continue
+                for cell in row.cells:
+                    c = cell.text
+                    if c:
+                        c = re.sub('[^\u4e00-\u9fff]+', '', c)
+                        str_list.append(c)
+        return '，'.join(str_list)
 
-    @staticmethod
-    def chinese_list_to_words(word_list):
-        """汉字句子 拆为 所有有可能的 词
-        """
-        all_words_set = set()
-        for j in word_list:
-            for k in (range(1, len(j) + 1)):
-                for h in range(len(j)):
-                    if h > len(j) - k:
-                        break
-                    res = j[h:h + k]
-                    # 返回集合
-                    all_words_set.add((res))
-        return all_words_set
-
-    @staticmethod
-    def get_single_word_set(words_str):
-        """单个字集合
-        :param words_str:
+    def get_docx_chinese(self, file_path, is_table):
+        """获取文章样本
+        :param file_path:
+        :param is_table:
         :return:
         """
-        single_word_set = set()
-        for i in words_str:
-            single_word_set.add(i)
-        return single_word_set
+        document = docx.Document(file_path)
+        paragraph_str = self.get_docx_paragraph_str(document)
+        if is_table == 1:
+            table_str = self.get_docx_table_str(document)
+            paragraph_str += '，'+table_str
+        return paragraph_str
 
     @staticmethod
-    def get_occurrence_frequency(special_words_set, special_str):
-        """集合放入字典{k:word ,v:times}
-        :param special_words_set:
-        :param special_str:
+    def n_gram_words(docx_str, sample_words, max_len_word):
+        """找出所有可能出现的词
+        :param docx_str:
+        :param sample_words:
+        :param max_len_word:
         :return:
         """
-        my_dict = {}
-        for i in special_words_set:
-            if len(i) > 9:
-                continue
-            times = special_str.count(i)
-            my_dict[i] = times
-        return my_dict
+        # 所有样本n-gram
+        all_freq = sample_words.get('all_freq', 0)
+        for sentence_part in docx_str.split('，'):
+            sentence_part_len = len(sentence_part)
+            for i in range(sentence_part_len):
+                max_len = i+max_len_word if max_len_word <= sentence_part_len-i else sentence_part_len
+                for j in range(i + 1, max_len+1):
+                    word = sentence_part[i:j]
+                    all_freq += 1
+                    if word in sample_words:
+                        sample_words[word]['freq'] += 1
+                    else:
+                        sample_words[word] = {}
+                        sample_words[word]['freq'] = 1
+        sample_words['all_freq'] = all_freq
+        return sample_words
+
+    def get_special_base_sample(self, base_path, is_special):
+        """获取专业文档基础样本
+        :return:
+        """
+        sample_list = []
+        for docx_file in os.listdir(base_path):
+            file_path = base_path+docx_file
+            special_str = self.get_docx_chinese(file_path, 1)
+            sample_list.append(special_str)
+        sample_str = '，'.join(sample_list)
+        sample_str = re.sub('，+', '，', sample_str)
+        sample_words = self.n_gram_words(sample_str, {}, BasePara.word_max_len)
+        sample_words = json.dumps(sample_words, ensure_ascii=False)
+        sample_str_path = BasePara.special_sample_str_path if is_special == 1 else BasePara.general_sample_str_path
+        sample_dict_path = BasePara.special_sample_dict_path if is_special == 1 else BasePara.general_sample_dict_path
+        with open(sample_str_path, 'w', encoding='utf-8') as f:
+            f.write("%s" % sample_str)
+        with open(sample_dict_path, 'w', encoding='utf-8') as f:
+            f.write(sample_words)
+
+    @staticmethod
+    def get_single_words(file_path):
+        """获取单个字词典
+        :param file_path:
+        :return:
+        """
+        data = pd.read_excel(file_path, engine='openpyxl')
+        data = data[['字', '类型']]
+        data = data[data['类型'].notna()]
+        type_score_dict = {k: type_code_score[type_code_split+v] for k, v in type_code_dict.items()}
+        data['类型'] = data['类型'].replace(type_score_dict)
+        single_words_dict = data[['字', '类型']].set_index('字').to_dict(orient='dict')['类型']
+        single_words_json = json.dumps(single_words_dict, ensure_ascii=False)
+        with open(BasePara.single_words_path, 'w', encoding='utf-8') as f:
+            f.write(single_words_json)
+
+
+if __name__ == '__main__':
+    sample_obj = GetBaseSample()
+    # 石油基础样本
+    # sample_obj.get_special_base_sample(r'C:\Users\huzhe\Downloads\原文\石油文档\\', is_special=1)
+    # 通用基础样本
+    # sample_obj.get_special_base_sample(r'C:\Users\huzhe\Downloads\原文\通用文档\\', is_special=0)
+    # 单个字
+    # sample_obj.get_single_words(r'C:\Users\huzhe\Downloads\原文\新华字典.xlsx')

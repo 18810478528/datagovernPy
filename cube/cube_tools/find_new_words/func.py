@@ -12,7 +12,7 @@ from cube.utils.para import type_code_score, type_code_split, type_code_dict
 
 class BasePara:
     # root_path = r'D:\work\code\v1.0-smart-data-govern-py\\'
-    sample_path = BasePathConfig.root_path+r'cube/cube_tools/find_new_words/constant/'
+    sample_path = BasePathConfig.root_path+r'/cube/cube_tools/find_new_words/constant/'
     special_sample_str_path = sample_path+'special_sample.txt'
     special_sample_dict_path = sample_path+'special_sample.json'
     general_sample_str_path = sample_path+'general_sample.txt'

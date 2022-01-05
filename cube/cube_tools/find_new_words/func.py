@@ -19,6 +19,8 @@ class BasePara:
     general_sample_dict_path = sample_path+'general_sample.json'
     single_words_path = sample_path+'single_words.json'
     word_max_len = 9
+    collection_dict = {2: 'new_two_words', 3: 'new_three_words', 4: 'new_four_words', 5: 'new_five_words',
+                       6: 'new_six_words', 7: 'new_seven_words', 8: 'new_eight_words'}
 
 
 class GetBaseSample(object):

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import json
+import logging
+import os
+from flask import request
+from config import BasePathConfig, FastDfsConfig
+from . import docx_pretreatment_blue
+from ...cube_tools.docx_pretreatment.pretreatment_table import ReadFile
+from cube.utils.base_func import InvalidUsage, ResponseJson
+from ...database.fast_dfs.dfs_base_func import FastDfsBase
+
+
+@docx_pretreatment_blue.route('/table', methods=['POST'])
+def docx_pretreatment_table():
+    """文档预处理
+        接受fast dfs地址
+    return 处理后的地址
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        # 解析参数
+        request_dict = json.loads(request_json)
+        pretreatment_file = request_dict.get("file_path")
+        # 处理文件
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        first_special_file = pretreatment_file
+        # 需要处理的文章
+        pretreatment_file_path = store_path + pretreatment_file.split('/')[-1]
+        fast_obj.download_file(first_special_file, pretreatment_file_path)
+        # 调用预处理功能函数
+        pretreatment_file_obj = ReadFile(pretreatment_file_path)
+        pretreatment_file_obj.read_word()
+        result = pretreatment_file_obj.read_word()
+        # 使用完移除文件
+        os.remove(pretreatment_file_path)
+
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({"file_path": result})
+
+
+
+
+
+
+
+
+
+
+
+

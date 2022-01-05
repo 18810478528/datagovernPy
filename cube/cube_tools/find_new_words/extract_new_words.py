@@ -196,8 +196,7 @@ class ExtractNewWords(object):
         res_df['专用'] = special_list
         res_df['频次'] = words.to_list()
         mongo_obj = MongoDBOP()
-        collection_dict = {2: 'new_two_words', 3: 'new_three_words', 4: 'new_four_words', 5: 'new_five_words',
-                           6: 'new_six_words', 7: 'new_seven_words', 8: 'new_eight_words'}
+        collection_dict = BasePara.collection_dict
         for i in range(2, 9):
             data = res_df[res_df['概念'].str.len() == i]
             mongo_obj.insert_dataframe(collection_dict[i], data)

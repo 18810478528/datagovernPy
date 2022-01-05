@@ -185,8 +185,10 @@ class ExtractNewWords(object):
                 new_words.append(word)
         data = word_df[word_df.index.isin(new_words)]
         words = data['freq_radio']
+        # 定义属性
         special_list = DefineProperties.define_is_special(words)
         co_type_list, type_code_list = DefineProperties.define_co_type(words)
+        # 存储
         res_df = pd.DataFrame()
         res_df['概念'] = words.index
         res_df['类型'] = co_type_list
@@ -198,15 +200,14 @@ class ExtractNewWords(object):
                            6: 'new_six_words', 7: 'new_seven_words', 8: 'new_eight_words'}
         for i in range(2, 9):
             data = res_df[res_df['概念'].str.len() == i]
-            if i == 2:
-                data = data[(data['left_free'] > 1) & (data['right_free'] > 1)]
             mongo_obj.insert_dataframe(collection_dict[i], data)
         # res_df.to_csv(r'C:\Users\huzhe\Downloads\test9.csv', encoding='utf-8-sig', index=False)
         # word_df.to_csv(r'C:\Users\huzhe\Downloads\test5.csv', encoding='utf-8-sig')
-        return collection_dict.values()
+        return list(collection_dict.values())
 
 
 if __name__ == '__main__':
-    docx_path = r'C:\Users\huzhe\Downloads\table_mark.docx'
+    # docx_path = r'C:\Users\huzhe\Downloads\table_mark.docx'
+    docx_path = r'C:\Users\huzhe\Downloads\special.docx'
     new_obj = ExtractNewWords()
     new_obj.extract_new_words(docx_path)

@@ -1,0 +1,117 @@
+import re
+from io import BytesIO
+
+from docx import Document
+
+from config import FastDfsConfig
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
+from cube.utils.para import special_split, word_split, type_code_split
+
+
+class SegMarkPD(object):
+    """标注数据
+    """
+    @staticmethod
+    def judge_is_para_sentence(sentence):
+        """判断是否是参数单独占一小句
+        :return:
+        """
+        sentence_words = [i.replace(special_split, '') for i in sentence.split(word_split) if i]
+        if 'pp' in sentence and (re.search(r'[(].*[)]\.\/pd', sentence) or 'pd' not in sentence):
+            if 2 <= len(sentence_words) <= 3:
+                if sentence_words[-1].split(type_code_split)[-1] == 'pp' or \
+                        sentence_words[-2].split(type_code_split)[-1] == 'pp':
+                    return True
+            elif len(sentence_words) == 1:
+                if sentence_words[-1].split(type_code_split)[-1] == 'pp':
+                    return True
+        return False
+
+    def paragraph_seg_mark_pd(self, paragraph):
+        """段落标注数据
+           参数单独占一小句，而且下一句中没有参数，下一句为数据
+           参数在中间的到结尾为数据
+        :param paragraph:
+        :return:
+        """
+        pattern = re.compile(r'[，。？！；：]\./(fh|jh)')
+        pd_str = type_code_split+'pd'+word_split
+        pre_sentence_is_para = 0   # 前一小句是参数
+        for sentence in re.split(pattern, paragraph):
+            if sentence in [word_split, 'jh', 'fh']:
+                continue
+            # 如果参数单独占一小句
+            if self.judge_is_para_sentence(sentence):
+                pre_sentence_is_para = 1
+                continue
+            # 如果上一小句是参数，而且当前句不是参数
+            if pre_sentence_is_para == 1 and 'pp' not in sentence:
+                new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
+                new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
+                paragraph = paragraph.replace(sentence, new_sentence)
+                pre_sentence_is_para = 0
+                continue
+            # 如果一句话里有一个pp
+            if 'pp' in sentence and sentence.count('pp') == 1:
+                pd_sentence = sentence.split('pp')[-1]
+                new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
+                if new_pd_sentence == word_split:
+                    continue
+                new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
+                new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
+                paragraph = paragraph.replace(sentence, new_sentence)
+            pre_sentence_is_para = 0
+        return paragraph
+
+    @staticmethod
+    def table_seg_mark_pd(paragraph):
+        """表格标识
+        :param paragraph:
+        :return:
+        """
+        pattern = re.compile(r"--.*?/=")
+        pd_str_list = re.findall(pattern, paragraph)
+        for pd_str in pd_str_list:
+            new_pd_str = pd_str.replace(special_split, '').replace(word_split, '')
+            new_pd_str = re.sub(r'\./..', '', new_pd_str)
+            new_pd_str = new_pd_str.replace('/=', './pd')
+            new_pd_str = new_pd_str.replace('--，', '--，./fh.||')
+            paragraph = paragraph.replace(pd_str, new_pd_str)
+        paragraph = paragraph.replace('--', '--./pp.||')
+        return paragraph
+
+    def docx_seg_mark_pd(self, mark_file):
+        """mark文档标注数据
+        :return: 保存标注文件
+        """
+        suffix = 'docx'
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        content_buffer = fast_obj.download_buffer(mark_file)
+        content = BytesIO(content_buffer)
+        document = Document(content)
+        for paragraph in document.paragraphs:
+            style_name = paragraph.style.name
+            if 'Heading' in style_name:
+                continue
+            text = paragraph.text.replace(" ", "").replace("\n", "")
+            if '--' in text and '/=' in text:
+                text = text.replace('--./fh.||', '--').replace('/=./pd.||', '/=')
+                text = re.sub(r'[(（《].*?[）》)]\./pd|[(（《].*?[）》)]', '', text)
+                cx_text = self.table_seg_mark_pd(text)
+            else:
+                text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
+                cx_text = self.paragraph_seg_mark_pd(text)
+            paragraph.text = cx_text
+        output = BytesIO()
+        document.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        return remote_file_id
+
+
+if __name__ == '__main__':
+    mark_file = r'C:\Users\huzhe\Downloads\mark.docx'
+    pd_file = r'C:\Users\huzhe\Downloads\mark_pd.docx'
+    seg_obj = SegMarkPD()
+    seg_obj.docx_seg_mark_pd(mark_file)

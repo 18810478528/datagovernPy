@@ -1,5 +1,3 @@
-import datetime
-
 import pandas as pd
 
 from cube.cube_tools.find_new_words.func import BasePara
@@ -21,22 +19,30 @@ class NewWordsSupplementCO(object):
             result.append(mongo_collection.find())
         # 获取本体
         co_df = self.mongo_obj.get_to_dataframe(co_uuid, co_head)
-        max_row_id = max(co_df.rowID.to_list())
+        if co_df.empty:
+            co_df = pd.DataFrame(co_head)
+            max_row_id = 0
+        else:
+            max_row_id = max(co_df.rowID.to_list())
         max_row_id = max_row_id if max_row_id > 300000 else 300000
         # 新词本体
         new_words = []
-        for word in result:
-            word_row = {'rowID': max_row_id+result.index(word)+1, 'concept': word['概念'], 'co_type': word['类型'],
-                        'special': word['专用'], 'type_code': word['代码'], 'update_time': datetime.datetime.now()}
-            row_list = []
-            for col in co_head:
-                if col in word_row:
-                    row_list.append(word_row[col])
-                else:
-                    row_list.append('')
-            new_words.append(row_list)
+        i = 0
+        for words in result:
+            for word in words:
+                i += 1
+                word_row = {'rowID': max_row_id+i, 'concept': word['概念'], 'co_type': word['类型'],
+                            'special': word['专用'], 'type_code': word['代码']}
+                row_list = []
+                for col in co_head:
+                    if col in word_row:
+                        row_list.append(word_row[col])
+                    else:
+                        row_list.append('')
+                new_words.append(row_list)
         new_words_df = pd.DataFrame(new_words, columns=co_head)
         # 合并去重
         co_df = pd.concat([co_df, new_words_df])
         co_df.drop_duplicates(subset=['concept'], keep='last', inplace=True)
         self.mongo_obj.insert_dataframe(co_uuid, co_df)
+

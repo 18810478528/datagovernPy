@@ -190,7 +190,7 @@ class ExtractNewWords(object):
         co_type_list, type_code_list = DefineProperties.define_co_type(words)
         # 存储
         res_df = pd.DataFrame()
-        res_df['概念'] = words.index
+        res_df['概念'] = words.index.to_list()
         res_df['类型'] = co_type_list
         res_df['代码'] = type_code_list
         res_df['专用'] = special_list

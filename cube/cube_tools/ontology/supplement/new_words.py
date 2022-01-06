@@ -1,5 +1,8 @@
-import datetime
+import pandas as pd
+
+from cube.cube_tools.find_new_words.func import BasePara
 from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.para import co_head
 
 
 class NewWordsSupplementCO(object):
@@ -7,42 +10,39 @@ class NewWordsSupplementCO(object):
     """
     def __init__(self):
         self.mongo_obj = MongoDBOP()
-        self.collection_two = self.mongo_obj.db['new_two_words']
-        self.collection_three = self.mongo_obj.db['new_three_words']
-        self.collection_four = self.mongo_obj.db['new_four_words']
-        self.collection_five = self.mongo_obj.db['new_five_words']
-        self.collection_six = self.mongo_obj.db['new_six_words']
-        self.collection_seven = self.mongo_obj.db['new_seven_words']
-        self.collection_eight = self.mongo_obj.db['new_eight_words']
 
     def new_words_supplement(self, co_uuid):
-        # 读所有库得词  加入新的库
-        mongo_obj = MongoDBOP()
-        collection_new = mongo_obj.db[co_uuid]
+        new_word_collection_dict = BasePara.collection_dict
         result = []
-        for item in self.collection_two.find():
-            result.append(item)
-        for item in self.collection_three.find():
-            result.append(item)
-        for item in self.collection_four.find():
-            result.append(item)
-        for item in self.collection_five.find():
-            result.append(item)
-        for item in self.collection_six.find():
-            result.append(item)
-        for item in self.collection_seven.find():
-            result.append(item)
-        for item in self.collection_eight.find():
-            result.append(item)
-        # 加入本体库
-        my_ontology = []
-        for item in result:
-            my_dict = {'rowID': 300000 + result.index(item), 'concept': item['概念'], 'coding': '',
-                       'co_type': item['类型'],
-                       'category': '', 'part_speech': '', 'importance': '', 'frequency': '', 'synonym': '',
-                       'near': '',
-                       'inherit': '', 'antonym': '', 'range': '', 'condition': '', 'constraint': '', 'feature': '',
-                       'expression': '', 'explain': '', 'source': '', 'source_code': '', 'verilog': '',
-                       'special': item['专用'], 'type_code': item['代码'], 'update_time': datetime.datetime.now()}
-            my_ontology.append(my_dict)
-        collection_new.insert_many(my_ontology)
+        for new_word_collection in new_word_collection_dict.values():
+            mongo_collection = self.mongo_obj.db[new_word_collection]
+            result.append(mongo_collection.find())
+        # 获取本体
+        co_df = self.mongo_obj.get_to_dataframe(co_uuid, co_head)
+        if co_df.empty:
+            co_df = pd.DataFrame(co_head)
+            max_row_id = 0
+        else:
+            max_row_id = max(co_df.rowID.to_list())
+        max_row_id = max_row_id if max_row_id > 300000 else 300000
+        # 新词本体
+        new_words = []
+        i = 0
+        for words in result:
+            for word in words:
+                i += 1
+                word_row = {'rowID': max_row_id+i, 'concept': word['概念'], 'co_type': word['类型'],
+                            'special': word['专用'], 'type_code': word['代码']}
+                row_list = []
+                for col in co_head:
+                    if col in word_row:
+                        row_list.append(word_row[col])
+                    else:
+                        row_list.append('')
+                new_words.append(row_list)
+        new_words_df = pd.DataFrame(new_words, columns=co_head)
+        # 合并去重
+        co_df = pd.concat([co_df, new_words_df])
+        co_df.drop_duplicates(subset=['concept'], keep='last', inplace=True)
+        self.mongo_obj.insert_dataframe(co_uuid, co_df)
+

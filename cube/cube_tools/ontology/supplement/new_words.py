@@ -14,13 +14,15 @@ class NewWordsSupplementCO(object):
     def new_words_supplement(self, co_uuid):
         new_word_collection_dict = BasePara.collection_dict
         result = []
+        # 获取所有新词后删除
         for new_word_collection in new_word_collection_dict.values():
             mongo_collection = self.mongo_obj.db[new_word_collection]
             result.append(mongo_collection.find())
+            mongo_collection.delete_many({})
         # 获取本体
         co_df = self.mongo_obj.get_to_dataframe(co_uuid, co_head)
         if co_df.empty:
-            co_df = pd.DataFrame(co_head)
+            co_df = pd.DataFrame()
             max_row_id = 0
         else:
             max_row_id = max(co_df.rowID.to_list())

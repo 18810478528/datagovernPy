@@ -20,7 +20,7 @@ class NewWordsSupplementCO(object):
             mongo_collection = self.mongo_obj.db[new_word_collection]
             result.append(mongo_collection.find())
         # 获取本体
-        co_df = self.mongo_obj.get_json_list(co_uuid, co_head)
+        co_df = self.mongo_obj.get_to_dataframe(co_uuid, co_head)
         max_row_id = max(co_df.rowID.to_list())
         max_row_id = max_row_id if max_row_id > 300000 else 300000
         # 新词本体

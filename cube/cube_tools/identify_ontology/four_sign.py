@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+ #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
 
@@ -135,6 +135,8 @@ class FourSign(object):
                     p.add_run(text, style=text_style + ' Char')
                     head_list.append(text)
         document.save(self.data_to_path)
+
+
 
 
 if __name__ == '__main__':

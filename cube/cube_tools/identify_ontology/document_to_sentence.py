@@ -255,7 +255,7 @@ class OntologyIdentify(object):
     # 查寻本体图谱 是否存在 语义网识别出的 本体   rowID-------------------------------------------------------------------------
     def cographdata(self, co):
         cql = 'match (p:%s:ConceptCO{name:' % self.ontology_label + "\"" + co + "\"" + '}) return p.name , p.rowID'
-        cql = 'match (p:COJT_9_4:ConceptCO{name:' + "\"" + co + "\"" + '}) return p.name , p.rowID'
+        # cql = 'match (p:COJT_9_4:ConceptCO{name:' + "\"" + co + "\"" + '}) return p.name , p.rowID'
         print("===================查寻本体图谱 是否存在 语义网识别出的本体===================================")
         print(cql)
         graphdata = self.g.run(cql).data()

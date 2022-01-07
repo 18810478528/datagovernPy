@@ -224,7 +224,7 @@ class DataGraph:
                             continue
 
             continue
-        return 'ok'
+        return self.collection_name
 
     # 查寻本体图谱 是否存在 语义网识别出的 本体   rowID-------------------------------------------------------------------------
     def cographdata(self, co):

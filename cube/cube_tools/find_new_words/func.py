@@ -12,15 +12,13 @@ from cube.utils.para import type_code_score, type_code_split, type_code_dict
 
 class BasePara:
     # root_path = r'D:\work\code\v1.0-smart-data-govern-py\\'
-    sample_path = BasePathConfig.root_path+r'/cube/cube_tools/find_new_words/constant/'
+    sample_path = BasePathConfig.root_path+r'cube/cube_tools/find_new_words/constant/'
     special_sample_str_path = sample_path+'special_sample.txt'
     special_sample_dict_path = sample_path+'special_sample.json'
     general_sample_str_path = sample_path+'general_sample.txt'
     general_sample_dict_path = sample_path+'general_sample.json'
     single_words_path = sample_path+'single_words.json'
     word_max_len = 9
-    collection_dict = {2: 'new_two_words', 3: 'new_three_words', 4: 'new_four_words', 5: 'new_five_words',
-                       6: 'new_six_words', 7: 'new_seven_words', 8: 'new_eight_words'}
 
 
 class GetBaseSample(object):

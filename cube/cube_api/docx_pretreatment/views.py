@@ -32,8 +32,8 @@ def docx_pretreatment_table():
         fast_obj.download_file(first_special_file, pretreatment_file_path)
         # 调用预处理功能函数
         pretreatment_file_obj = ReadFile(pretreatment_file_path)
-        pretreatment_file_obj.read_word()
-        result = pretreatment_file_obj.read_word()
+        pretreatment_file_obj.write_word()
+        result = pretreatment_file_obj.write_word()
         # 使用完移除文件
         os.remove(pretreatment_file_path)
 

@@ -14,11 +14,11 @@ import docx
 from docx.document import Document
 from docx.oxml.table import CT_Tbl
 from docx.oxml.text.paragraph import CT_P
-from docx.table import _Cell, Table
+from docx.table import Table, _Cell
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.redis.base_func import RedisBaseOP
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from docx.text.paragraph import Paragraph
-from ...database.fast_dfs.dfs_base_func import FastDfsBase
 from config import BasePathConfig, FastDfsConfig
 
 
@@ -35,41 +35,31 @@ class ReadFile(object):
         self.combine_obj = redis_obj.get_hash('words_dict', 'combine_words')
         # 计量单位
         self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+        # 标记函数
         self.paragraph_seg_mark = SegMark()
-
-    def iter_block_items(self, parent):
-        """
-        区别文字和表格
-        """
-        if isinstance(parent, Document):
-            parent_elm = parent.element.body
-        elif isinstance(parent, _Cell):
-            parent_elm = parent._tc
-        else:
-            raise ValueError("something's not right")
-        for child in parent_elm.iterchildren():
-            if isinstance(child, CT_P):
-                yield Paragraph(child, parent)
-            elif isinstance(child, CT_Tbl):
-                yield Table(child, parent)
+        # 缺失的单位
+        self.missing_unit = ['m/台月', '台月', '只', '元/只', '元', 'm/筒']
 
     def major(self, table_item):
-
+        # 数据结果列表
         result_list = []
-        unit_dict = self.unit_words
+        # 数据结果列表
+        data_result_list = []
+        # 知识点结果列表
+        knowledge_result_list = []
+        # 单位列表
         unit_list = []
-        for item in unit_dict.keys():
+        for item in self.unit_words.keys():
             unit_list.append(item)
-        # print(unit_list)
-        # 词库
-        pp_list = self.get_pp_list()
         # 结果列表  key--  value /=
-
         # 获取表格第一行列表
-        row0_list = [cell.text.replace('\n', '').replace
-                     ('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+        row0_list = [cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
                      for cell in table_item.rows[0].cells]
-        # print(row0_list)
+        #print(set(row0_list))
+        # 获取表格第一列列表
+        # column0_list = [cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+        #              for cell in table_item.columns[0].cells]
+        # print(set(column0_list))
         # 判断是横向的还是纵向的+++++++++++++++++++++++++++++++++++++++++++++++
         title_list = []
         i = 0
@@ -84,8 +74,10 @@ class ReadFile(object):
             else:
                 continue
         # pp占比达到0.6 判断为表头
-        if i / len(title_list) > 0.6 and len(table_item.rows) >= 2:
-            # print('表头在第一行或者第一行和第二行')
+        if i / len(title_list) >= 0.6 and len(set(table_item.rows[0].cells)) > 2:
+            # print(i / len(title_list))
+            # print(len(set(table_item.rows)))
+            # # print('表头在第一行或者第一行和第二行')
             # 获取表格第二行
             row1_list = [
                 cell.text.replace('\n', '').replace('\t', '').replace
@@ -93,7 +85,7 @@ class ReadFile(object):
                 for cell in table_item.rows[1].cells]
             # 第一行和第二行数据相等 说明表头是嵌套
             if row0_list[0] == row1_list[0] or row0_list[1] == row1_list[1]:
-                # print('表头是第一行和第二行')
+                # # print('表头是第一行和第二行')
                 # 表头列表  第一行和第二行合并
                 across_list = []
                 for i in range(len(row0_list)):
@@ -107,9 +99,11 @@ class ReadFile(object):
                         c = row0_list[i] + row1_list[i]
                         across_list.append(c.replace('\n', '').replace('\t', '').replace(' ', '').replace('，', '') \
                                            .replace(',', ''))
-                # print(across_list)
-                # 表头列表  分成两个列表   1，标题   2，单位
+                # # print(across_list)
+                # 表头列表  分成两个列表
+                # 标题列表
                 chinese_title = []
+                # 单位列表
                 unit_title = []
                 for chinese in across_list:
                     # 调用标注函数   得到列表
@@ -125,8 +119,8 @@ class ReadFile(object):
                         for k in unit:
                             if k in unit_list:
                                 unit_str = k
-                                # print(k)
-                    # print(a)
+                                # # print(k)
+                    # # print(a)
                     # 如果有单位
                     if unit_str in unit_list:
                         chinese_title.append(china_title)
@@ -147,21 +141,26 @@ class ReadFile(object):
                                 .replace('，', '').replace(',', ''))
                         # 不变顺序  加入字典
                     my_dict[col] = (sorted(row_list, key=row_list.index))
-                # print(my_dict)
+                # # print(my_dict)
 
                 for j in range(2, len(my_dict)):
-                    result = list(zip(chinese_title, my_dict[j], unit_title))
-                    # print(result)
+                    # 判断该行值是否为空
+                    if len(set(my_dict[j])) == 1:
+                        continue
+                    else:
+                        result = list(zip(chinese_title, my_dict[j], unit_title))
+                    # # print(result)
                     a = ''
                     result_dict = {}
                     for item in result:
                         a = a + (item[0] + '--' + '，' + item[1] + item[2] + '/=' + '，')
-                    #print(a)
+                    ## print(a)
                     result_dict['Normal'] = a
                     result_list.append(result_dict)
+                knowledge_result_list = chinese_title
 
             else:
-                # print('表头是第一行')
+                # # print('表头是第一行')
                 # 表头列表  第一行和第二行合并
                 across_list = []
                 chinese_title = []
@@ -183,8 +182,8 @@ class ReadFile(object):
                         for k in unit:
                             if k in unit_list:
                                 unit_str = k
-                                # print(k)
-                    # print(a)
+                                # # print(k)
+                    # # print(a)
                     # 如果有单位
                     if unit_str in unit_list:
                         chinese_title.append(china_title)
@@ -208,8 +207,12 @@ class ReadFile(object):
                     my_dict[col] = (sorted(row_list, key=row_list.index))
 
                 for j in range(1, len(my_dict)):
-                    result = list(zip(chinese_title, my_dict[j], unit_title))
-                    # print(result)
+                    # 判断该行是否为空
+                    if len(set(my_dict[j])) == 1:
+                        continue
+                    else:
+                        result = list(zip(chinese_title, my_dict[j], unit_title))
+                    # # print(result)
                     a = ''
                     result_dict = {}
                     for item in result:
@@ -217,7 +220,7 @@ class ReadFile(object):
                     result_dict['Normal'] = a
                     result_list.append(result_dict)
         else:
-            # print('表头在第一列或者第二列')
+            # # print('表头在第一列或者第二列')
             # 表格字典
             my_dict = {}
             for col in range(0, len(table_item.rows)):
@@ -231,23 +234,24 @@ class ReadFile(object):
                             '，', ''))
                     # 不变顺序  加入字典
                 my_dict[col] = (sorted(set(row_list), key=row_list.index))
-            # print(my_dict)
+            # # print(my_dict)
             for item in my_dict.values():
                 result_dict = {}
                 if len(item) == 2:
-                    # print(item[0] + '--' + '，' + item[1] + '/=' + '，')
-                    result_dict['Normal'] = "item[0] + '--' + '，' + item[1] + '/=' + '，'"
+                    # # print(item[0] + '--' + '，' + item[1] + '/=' + '，')
+                    result_dict['Normal'] = item[0] + '--' + '，' + item[1] + '/=' + '，'
                     result_list.append(result_dict)
-                if len(item) == 3:
-                    # print(item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，')
-                    result_dict['Normal'] = "item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，'"
+                elif len(item) == 3:
+                    # print(item)
+                    # # print(item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，')
+                    result_dict['Normal'] = item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，'
                     result_list.append(result_dict)
-                if len(item) == 6:
-                    # print(item[0] + item[1] + item[2] + '--' + '，' + item[3] + '/=' + '，' + item[0] + item[1] +
-                      #    item[4] + '--' + '，' + item[5] + '/=' + '，')
-                    x = "item[0] + item[1] + item[2] + '--' + '，' + item[3] + '/=' + '，' + item[0] + item[1] + item[4] + '--' + '，' + item[5] + '/=' + '，'"
+                elif len(item) == 6:
+                    x = item[0] + item[1] + item[2] + '--' + '，' + item[3] +'/=' + '，' + item[0] + item[1] + item[4] + '--' + '，' + item[5] + '/=' + '，'
                     result_dict['Normal'] = x
                     result_list.append(result_dict)
+                else:
+                    continue
         return result_list
 
     def get_pp_list(self):
@@ -263,53 +267,128 @@ class ReadFile(object):
         for key, value in self.combine_obj.items():
             if value == 'pp':
                 pp_list.append(key)
+        for item in self.missing_unit:
+            pp_list.append(item)
         return pp_list
 
-    def read_word(self):
+    def iter_block_items(self, parent):
+        """
+        区别文字和表格
+        """
+        if isinstance(parent, Document):
+            parent_elm = parent.element.body
+        elif isinstance(parent, _Cell):
+            parent_elm = parent._tc
+        else:
+            raise ValueError("something's not right")
+        for child in parent_elm.iterchildren():
+            if isinstance(child, CT_P):
+                yield Paragraph(child, parent)
+            elif isinstance(child, CT_Tbl):
+                yield Table(child, parent)
+
+    def write_word(self):
+        """
+        写入新文件，返回文件列表
+        """
         store_path = BasePathConfig.upload_path
         # 文章列表
         result_list = []
+        title_list= []
         doc = docx.Document(self.file)
         from docx import Document
-        new_doc = Document()
+        new_doc_data = Document()
+        new_doc_knowledge = Document()
         for block in self.iter_block_items(doc):
             # 如果是正文
             if isinstance(block, Paragraph):
                 if [block.text] != ['']:
-                    # 临时字典
-                    result_dict = {}
+                    # 数据临时字典
+                    data_result_dict = {}
                     # key = 类型  value = 文字
-                    result_dict[block.style.name] = block.text
-                    result_list.append(result_dict)
-                    #print(result_dict)
+                    data_result_dict[block.style.name] = block.text
+                    result_list.append(data_result_dict)
+                    # 知识点临时字典
+                    knowledge_result_dict = {}
+                    # key = 类型  value = 文字
+                    knowledge_result_dict[block.style.name] = block.text
+                    title_list.append(knowledge_result_dict)
+                    ## print(result_dict)
                     if block.style.name == 'Normal':
-                        new_doc.add_paragraph(block.text)
+                        new_doc_data.add_paragraph(block.text)
+                        new_doc_knowledge.add_paragraph(block.text)
                     if block.style.name == 'Heading 1':
-                        new_doc.add_heading(block.text, level=1)
+                        new_doc_data.add_heading(block.text, level=1)
+                        new_doc_knowledge.add_heading(block.text, level=1)
                     if block.style.name == 'Heading 2':
-                        new_doc.add_heading(block.text, level=2)
+                        new_doc_data.add_heading(block.text, level=2)
+                        new_doc_knowledge.add_heading(block.text, level=2)
                     if block.style.name == 'Heading 3':
-                        new_doc.add_heading(block.text, level=3)
+                        new_doc_data.add_heading(block.text, level=3)
+                        new_doc_knowledge.add_heading(block.text, level=3)
                     if block.style.name == 'Heading 4':
-                        new_doc.add_heading(block.text, level=4)
+                        new_doc_data.add_heading(block.text, level=4)
+                        new_doc_knowledge.add_heading(block.text, level=4)
             elif isinstance(block, Table):
+                # 数据识别  写入新文件
+                a = ''
                 for item in self.major(block):
+                    #print(self.major(block))
                     for value in item.values():
-                        new_doc.add_paragraph(value)
-                # 写入新文件
-            #print(self.major(block))
+                        new_doc_data.add_paragraph(value)
+                # 知识点识别   写入新文件
+                # 获取第一行
+                row0_list = [
+                    cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+                    for cell in block.rows[0].cells]
+                # 获取第一列
+                column0_list = [
+                    cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+                    for cell in block.columns[0].cells]
+                #print(row0_list)
+                # print(column0_list)
+                # 区别横向纵向   表格直接写入表头
+                i = 0
+                temporary = []
+                for item in list(set(row0_list)):
+                    res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
+                    temporary.append(res_list[0])
+                for item in temporary:
+                    item_cell = self.paragraph_seg_mark.paragraph_seg_mark(item)
+                    if type(item_cell) == str:
+                        item_cell.endswith('pp.||') or item_cell.endswith('pp.+.||')
+                        i += 1
+                    else:
+                        continue
+                # pp占比达到0.6 判断为表头
+                if i / len(set(temporary)) >= 0.6 and len(set(block.rows[0].cells)) > 2:
+                    row_str = ''
+                    for row in set(row0_list):
+                        row_str += row + '，'
+                    new_doc_knowledge.add_paragraph(row_str)
+                else:
+                    col_str = ''
+                    for row in set(column0_list):
+                        col_str += row + '，'
+                    new_doc_knowledge.add_paragraph(col_str)
+
             # 保存.docx文档
-            new_doc.save(store_path + './result.docx')
+            new_doc_data.save(store_path + './result_data.docx')
+            new_doc_knowledge.save(store_path + './result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
-        res = self.fast_obj.upload_filename(store_path + './result.docx')
-        # print(res)
+        res_list = []
+        res_data = self.fast_obj.upload_filename(store_path + './result_data.docx')
+        res_knowledge = self.fast_obj.upload_filename(store_path + './result_knowledge.docx')
         # 上传完成后删除本地文件
-        os.remove(store_path + './result.docx')
-        return res
+        os.remove(store_path +'./result_data.docx')
+        os.remove(store_path +'./result_knowledge.docx')
+        res_list.append(res_data)
+        res_list.append(res_knowledge)
+        return res_list
 
 
 if __name__ == '__main__':
     handler = ReadFile()
-    handler.read_word()
+    handler.write_word()
 
 

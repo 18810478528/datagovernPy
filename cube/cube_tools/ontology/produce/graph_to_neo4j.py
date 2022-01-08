@@ -181,6 +181,7 @@ class CreateCOGraPhAttribute(object):
         data.rename(columns={"concept": 'name', attribute: 'attribute'}, inplace=True)
         data.drop_duplicates(subset=['name'], inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
+        data.dropna(axis=0, subset=['attribute'], inplace=True)
         data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')
 

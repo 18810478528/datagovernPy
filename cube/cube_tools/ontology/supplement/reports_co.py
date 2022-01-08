@@ -154,6 +154,18 @@ class ReportsSupplementCO(object):
         mongo_obj.insert_dataframe(collection_name, co_data)
         return collection_name
 
+    @staticmethod
+    def is_insert_context_word(insert_context, word):
+        """判断是否是需要补充的词
+        :param insert_context:
+        :param word:
+        :return:
+        """
+        for insert_word in insert_context:
+            if insert_word in word:
+                return True
+        return False
+
 
 if __name__ == '__main__':
     n_obj = ReportsSupplementCO('COJT_9_4', 'COJT_ConceptCO_test-01-08-001')

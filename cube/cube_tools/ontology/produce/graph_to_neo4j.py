@@ -179,9 +179,10 @@ class CreateCOGraPhAttribute(object):
         """
         data = self.mongo_obj.get_to_dataframe(self.co_label_name, ['concept', attribute])
         data.rename(columns={"concept": 'name', attribute: 'attribute'}, inplace=True)
-        data.drop_duplicates(subset=['name'], inplace=True)
         data.dropna(axis=0, subset=['name'], inplace=True)
+        data['attribute'].replace('', np.nan, inplace=True)
         data.dropna(axis=0, subset=['attribute'], inplace=True)
+        data.drop_duplicates(subset=['name'], inplace=True)
         data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')
 
@@ -214,5 +215,4 @@ class CreateCOGraPhAttribute(object):
                 obj_list.append(obj)
             for future in as_completed(obj_list):
                 future.result()
-
 

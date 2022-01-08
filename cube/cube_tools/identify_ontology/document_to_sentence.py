@@ -245,7 +245,7 @@ class OntologyIdentify(object):
                                     data_modify['title_list'] = title_dict
                                     data_modify_list.append(data_modify)
                                     #
-                                    self.collection_name.insert(data_modify)
+                                    self.mongo_collection.insert(data_modify)
                                     continue
                             continue
 

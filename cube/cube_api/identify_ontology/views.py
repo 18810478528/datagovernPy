@@ -44,7 +44,7 @@ def identify_ontology():
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
-    return ResponseJson.to_json({"collection_name": collection_name})
+    return ResponseJson.to_json({"collection_name": 'fixed_knowledge'})
 
 
 @identify_ontology_blue.route('/docx_para_data', methods=['POST'])

@@ -219,7 +219,7 @@ class DataGraph:
                                     data_modify['title_list'] = title_dict
                                     data_modify_list.append(data_modify)
                                     #
-                                    self.db.insert(data_modify)
+                                    self.collection_name.insert(data_modify)
                                     continue
                             continue
 

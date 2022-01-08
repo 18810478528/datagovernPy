@@ -38,6 +38,7 @@ class DefineProperties(object):
         type_code_list = []
         co_type_dict = dict([(value, key) for (key, value) in type_code_dict.items()])
         for word in word_data.index.to_list():
+            # 两个字的 都高取低
             if len(word) == 2:
                 pre_score, aft_score = single_words_dict.get(word[0], 0), single_words_dict.get(word[0], 0)
                 if pre_score >= pm_score or aft_score >= pm_score:
@@ -49,6 +50,7 @@ class DefineProperties(object):
                 co_type_list.append(co_type)
                 type_code_list.append(type_code)
                 words_dict[word] = co_type
+            # 其他取最后一个字
             else:
                 co_type, type_code = '', ''
                 for i in range(3, 0, -1):
@@ -56,6 +58,7 @@ class DefineProperties(object):
                         score = single_words_dict.get(word[-1], 0)
                         if score > 0:
                             co_type = list(type_code_dict.keys())[-single_words_dict.get(word[-1], 1)]
+                            type_code = type_code_dict.get(co_type, '')
                     else:
                         type_code = words_dict.get(word[-i:], '')
                         co_type = co_type_dict.get(type_code, '')

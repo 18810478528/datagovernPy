@@ -224,3 +224,4 @@ class CreateCOGraPhAttribute(object):
 if __name__ == '__main__':
     c_obj = CreateCOGraPhAttribute('COJT_9_4')
     c_obj.create_attribute_main()
+

@@ -213,7 +213,8 @@ class DataGraph:
                                     data_modify_list = []
                                     node_list = self.get_ontology(newords,new_text_words, pp_word)
                                     if node_list is None or len(node_list) == 0:
-                                        continue
+                                        node_list = []
+                                        node_list.append("0")
                                     rowID_list = []
                                     rowID = node_list[0]
                                     rowID_list.append(rowID)

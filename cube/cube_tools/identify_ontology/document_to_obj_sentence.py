@@ -15,7 +15,7 @@ from cube.database.mongo.base_func import MongoDBOP
 from cube.database.neo4j.base_func import GraPhBase
 
 
-class DataGraph:
+class DataObjGraph:
 
     def __init__(self, ontology_label, semantic_label, download_file_path):
         self.ontology_label = ontology_label
@@ -515,5 +515,5 @@ class DataGraph:
 
 
 if __name__ == '__main__':
-    handler = DataGraph()
+    handler = DataObjGraph()
     handler.read_words()

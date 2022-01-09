@@ -95,6 +95,8 @@ class DataGraph:
                         if i<len(sentence_new_dict)-1:
                             if sentence_new_dict[i] in ['', '.||']:
                                 continue
+                            print("==========error===============================")
+                            print(sentence_new_dict[i])
                             word = sentence_new_dict[i].split('.||')
                             new_h_word = []
                             for j in range(len(word)):

@@ -97,7 +97,8 @@ def identify_docx_para_obj():
         data_obj = DataObjGraph(co_uuid, semantic_label, download_file_path)
         collection_name = data_obj.read_words()
         # 移除文件
-        os.remove(download_file_path)
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

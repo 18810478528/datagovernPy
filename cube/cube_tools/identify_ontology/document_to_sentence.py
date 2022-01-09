@@ -85,6 +85,12 @@ class OntologyIdentify(object):
                 # 只处理文章--文本 -----------------------------------
                 title_dict = {}
                 if style_name_dict_now[0] == 'Normal':
+                    for i in sorted(document_dict):
+                        if i=='Normal':
+                            key =i
+                            value=document_dict[i]
+                            document_dict.pop('Normal')
+                            document_dict[key]=value
                     # print(document_dict)
                     speech_newwords = {}
                     speech_weight_newwords = {}

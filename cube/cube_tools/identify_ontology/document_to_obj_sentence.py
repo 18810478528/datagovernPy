@@ -26,7 +26,7 @@ class DataObjGraph:
         self.g = GraPhBase(ontology_label).graph
         # mongo
         mongo_obj = MongoDBOP()
-        self.collection_name = ontology_label + '_para_data'
+        self.collection_name = ontology_label + '_para_obj'
         self.mongo_collection = mongo_obj.db[self.collection_name]
 
     def read_words(self):
@@ -77,6 +77,12 @@ class DataObjGraph:
                 # 只处理文章--文本 -----------------------------------
                 title_dict = {}
                 if style_name_dict_now[0] == 'Normal':
+                    for i in sorted(document_dict):
+                        if i=='Normal':
+                            key =i
+                            value=document_dict[i]
+                            document_dict.pop('Normal')
+                            document_dict[key]=value
                     speech_newwords = {}
                     speech_weight_newwords = {}
                     sentence_new_dict = []
@@ -205,7 +211,8 @@ class DataObjGraph:
                                     data_modify_list = []
                                     node_list = self.get_ontology(newords,new_text_words, pp_word)
                                     if node_list is None or len(node_list) == 0:
-                                        continue
+                                        node_list = []
+                                        node_list.append("0")
                                     rowID_list = []
                                     rowID = node_list[0]
                                     rowID_list.append(rowID)

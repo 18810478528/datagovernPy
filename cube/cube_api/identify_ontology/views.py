@@ -7,6 +7,7 @@ from flask import request
 from config import BasePathConfig, FastDfsConfig
 from ...cube_tools.identify_ontology.data_element_expend import DataElementTools
 from ...cube_tools.identify_ontology.document_to_data_sentence import DataGraph
+from ...cube_tools.identify_ontology.document_to_obj_sentence import DataObjGraph
 from ...cube_tools.identify_ontology.document_to_sentence import OntologyIdentify
 from ...cube_tools.identify_ontology.four_sign import FourSign
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
@@ -75,6 +76,35 @@ def identify_docx_para_data():
     return ResponseJson.to_json({'collection_name': collection_name})
 
 
+@identify_ontology_blue.route('/docx_para_obj', methods=['POST'])
+def identify_docx_para_obj():
+    """识别docx obj
+    :return:
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        mark_file = request_dict.get('mark_file')
+        co_uuid = request_dict.get('co_uuid')
+        semantic_label = request_dict.get('semantic')
+        # 文件处理
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + mark_file.split('/')[-1]
+        fast_obj.download_file(mark_file, download_file_path)
+        # 调用函数
+        data_obj = DataObjGraph(co_uuid, semantic_label, download_file_path)
+        collection_name = data_obj.read_words()
+        # 移除文件
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({'collection_name': collection_name})
+
+
 @identify_ontology_blue.route('/get_data_element', methods=['POST'])
 def get_data_element():
     """获取数据元
@@ -114,6 +144,7 @@ def identify_docx_four_sign():
         request_json = request.get_data()
         request_dict = json.loads(request_json)
         para_data = request_dict.get('para_data')
+        para_obj=request_dict.get('para_obj')
         co_uuid = request_dict.get('co_uuid')
         semantic_label = request_dict.get('projection_name')
         data_element_file = request_dict.get('projection_version')

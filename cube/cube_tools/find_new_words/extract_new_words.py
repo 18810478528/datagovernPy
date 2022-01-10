@@ -213,3 +213,4 @@ if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Downloads\钻井井史.docx'
     new_obj = ExtractNewWords()
     new_obj.extract_new_words(docx_path)
+

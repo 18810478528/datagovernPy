@@ -199,7 +199,10 @@ class ExtractNewWords(object):
         collection_dict = BasePara.collection_dict
         for i in range(2, 9):
             data = res_df[res_df['概念'].str.len() == i]
-            mongo_obj.insert_dataframe(collection_dict[i], data)
+            if data.empty:
+                pass
+            else:
+                mongo_obj.insert_dataframe(collection_dict[i], data)
         # res_df.to_csv(r'C:\Users\huzhe\Downloads\test9.csv', encoding='utf-8-sig', index=False)
         # word_df.to_csv(r'C:\Users\huzhe\Downloads\test5.csv', encoding='utf-8-sig')
         return list(collection_dict.values())
@@ -210,3 +213,4 @@ if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Downloads\special.docx'
     new_obj = ExtractNewWords()
     new_obj.extract_new_words(docx_path)
+

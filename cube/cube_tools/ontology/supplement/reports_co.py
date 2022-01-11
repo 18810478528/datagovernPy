@@ -93,7 +93,7 @@ class ReportsSupplementCO(object):
                           "129411", "127376", "127307", "128012", "128013", "127307"]:
                 for gu_ding_word in insert_context:
                     last_word = gu_ding_word.split('.')[-1]
-                    if last_word in ['目的'] or '水泥.外返.深度' in gu_ding_word or '地质.分层' in gu_ding_word:
+                    if last_word in ['目的'] or '水泥.外返.深.度' in gu_ding_word or '地质.分层' in gu_ding_word:
                         synonym_val = co_data.loc[row_id, 'synonym'] if pd.isna(co_data.loc[row_id, 'synonym']) == 0 else ''
                         co_data.loc[row_id, 'synonym'] = self.update_cell_val(synonym_val, gu_ding_word)
                     elif '油层.套管' in gu_ding_word:

@@ -25,7 +25,7 @@ class NewWordsSupplementCO(object):
             co_df = pd.DataFrame()
             max_row_id = 0
         else:
-            max_row_id = max(co_df.rowID.to_list())
+            max_row_id = max([int(i) for i in co_df.rowID.to_list()])
         max_row_id = max_row_id if max_row_id > 300000 else 300000
         # 新词本体
         new_words = []

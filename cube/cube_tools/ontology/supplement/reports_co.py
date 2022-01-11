@@ -90,23 +90,26 @@ class ReportsSupplementCO(object):
             self.s_context_analysis(s_context, co_concept)
             # ====固定=====
             if row_id in ["186654", "134583", "134582", "186654", "134608", "186654", "128081",
-                          "129411", "127376", "127307", "128012", "128013"]:
+                          "129411", "127376", "127307", "128012", "128013", "127307"]:
                 for gu_ding_word in insert_context:
                     last_word = gu_ding_word.split('.')[-1]
-                    if last_word in ['横坐标', '纵坐标', '目的', '水泥.外返.深度']:
+                    if last_word in ['目的'] or '水泥.外返.深.度' in gu_ding_word or '地质.分层' in gu_ding_word:
                         synonym_val = co_data.loc[row_id, 'synonym'] if pd.isna(co_data.loc[row_id, 'synonym']) == 0 else ''
                         co_data.loc[row_id, 'synonym'] = self.update_cell_val(synonym_val, gu_ding_word)
-                    elif '油层.套管' in gu_ding_word or '地质.分层' in gu_ding_word or '套管鞋' in gu_ding_word:
+                    elif '油层.套管' in gu_ding_word:
                         val = ''
                         if '油层.套管' in gu_ding_word:
                             val = '油层.套管'
-                        elif '地质.分层' in gu_ding_word:
-                            val = '地质.分层'
-                        elif '套管鞋' in gu_ding_word:
-                            val = '套管鞋'
                         condition_val = co_data.loc[row_id, 'condition'] if pd.isna(
                             co_data.loc[row_id, 'condition']) == 0 else ''
                         co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, val)
+                    elif '套管鞋' in gu_ding_word:
+                        val = ''
+                        if '套管鞋' in gu_ding_word:
+                            val = '套管鞋'
+                        constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(
+                            co_data.loc[row_id, 'constraint']) == 0 else ''
+                        co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, val)
                     else:
                         gu_ding_dict[gu_ding_word] = co_concept
             # ====固定=====

@@ -90,7 +90,7 @@ class ReportsSupplementCO(object):
             self.s_context_analysis(s_context, co_concept)
             # ====固定=====
             if row_id in ["186654", "134583", "134582", "186654", "134608", "186654", "128081",
-                          "129411", "127376", "127307", "128012", "128013"]:
+                          "129411", "127376", "127307", "128012", "128013", "127307"]:
                 for gu_ding_word in insert_context:
                     last_word = gu_ding_word.split('.')[-1]
                     if last_word in ['目的'] or '水泥.外返.深度' in gu_ding_word or '地质.分层' in gu_ding_word:

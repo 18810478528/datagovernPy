@@ -182,6 +182,7 @@ class CreateCOGraPhAttribute(object):
         data.dropna(axis=0, subset=['name'], inplace=True)
         data['attribute'].replace('', np.nan, inplace=True)
         data.dropna(axis=0, subset=['attribute'], inplace=True)
+        # data.to_csv('test.csv', index=False, encoding='utf8')
         data.drop_duplicates(subset=['name'], inplace=True)
         data.replace('\\', "\\\\", regex=False, inplace=True)
         return data.to_dict('records')
@@ -208,11 +209,19 @@ class CreateCOGraPhAttribute(object):
         """图谱添加属性主函数
         :return:
         """
-        with ThreadPoolExecutor(max_workers=3) as t:
-            obj_list = []
-            for attribute in ["sort_number", 'type_code', 'category', 'part_speech']:
-                obj = t.submit(self.create_node_attribute, attribute)
-                obj_list.append(obj)
-            for future in as_completed(obj_list):
-                future.result()
+        attr_list = ["sort_number", 'type_code', 'category', 'part_speech']
+        # with ThreadPoolExecutor(max_workers=len(attr_list)) as t:
+        #     obj_list = []
+        #     for attribute in attr_list:
+        #         obj = t.submit(self.create_node_attribute, attribute)
+        #         obj_list.append(obj)
+        #     for future in as_completed(obj_list):
+        #         future.result()
+        for attribute in attr_list:
+            self.create_node_attribute(attribute)
+
+
+if __name__ == '__main__':
+    c_obj = CreateCOGraPhAttribute('COJT_9_4')
+    c_obj.create_attribute_main()
 

@@ -77,6 +77,12 @@ class DataGraph:
                 # 只处理文章--文本 -----------------------------------
                 title_dict = {}
                 if style_name_dict_now[0] == 'Normal':
+                    for i in sorted(document_dict):
+                        if i=='Normal':
+                            key =i
+                            value=document_dict[i]
+                            document_dict.pop('Normal')
+                            document_dict[key]=value
                     speech_newwords = {}
                     speech_weight_newwords = {}
                     sentence_new_dict = []
@@ -95,6 +101,8 @@ class DataGraph:
                         if i<len(sentence_new_dict)-1:
                             if sentence_new_dict[i] in ['', '.||']:
                                 continue
+                            print("==========error===============================")
+                            print(sentence_new_dict[i])
                             word = sentence_new_dict[i].split('.||')
                             new_h_word = []
                             for j in range(len(word)):
@@ -205,7 +213,8 @@ class DataGraph:
                                     data_modify_list = []
                                     node_list = self.get_ontology(newords,new_text_words, pp_word)
                                     if node_list is None or len(node_list) == 0:
-                                        continue
+                                        node_list = []
+                                        node_list.append("0")
                                     rowID_list = []
                                     rowID = node_list[0]
                                     rowID_list.append(rowID)

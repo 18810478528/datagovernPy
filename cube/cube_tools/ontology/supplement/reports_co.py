@@ -89,11 +89,27 @@ class ReportsSupplementCO(object):
             co_concept = co_data.loc[row_id, 'concept']
             self.s_context_analysis(s_context, co_concept)
             # ====固定=====
-            if row_id in ["186654"]:
+            if row_id in ["186654", "134583", "134582", "186654", "134608", "186654", "128081",
+                          "129411", "127376", "127307", "128012", "128013", "127307"]:
                 for gu_ding_word in insert_context:
-                    if '.' in gu_ding_word:
+                    last_word = gu_ding_word.split('.')[-1]
+                    if last_word in ['目的'] or '水泥.外返.深.度' in gu_ding_word or '地质.分层' in gu_ding_word:
                         synonym_val = co_data.loc[row_id, 'synonym'] if pd.isna(co_data.loc[row_id, 'synonym']) == 0 else ''
                         co_data.loc[row_id, 'synonym'] = self.update_cell_val(synonym_val, gu_ding_word)
+                    elif '油层.套管' in gu_ding_word:
+                        val = ''
+                        if '油层.套管' in gu_ding_word:
+                            val = '油层.套管'
+                        condition_val = co_data.loc[row_id, 'condition'] if pd.isna(
+                            co_data.loc[row_id, 'condition']) == 0 else ''
+                        co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, val)
+                    elif '套管鞋' in gu_ding_word:
+                        val = ''
+                        if '套管鞋' in gu_ding_word:
+                            val = '套管鞋'
+                        constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(
+                            co_data.loc[row_id, 'constraint']) == 0 else ''
+                        co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, val)
                     else:
                         gu_ding_dict[gu_ding_word] = co_concept
             # ====固定=====
@@ -133,7 +149,7 @@ class ReportsSupplementCO(object):
                 if i == 'rowID':
                     row_list.append(str(max_row_id))
                 elif i == 'concept':
-                    row_list.append(jc_word+'.'+gu_ding_word)
+                    row_list.append('--'+jc_word+'.'+gu_ding_word)
                 elif i == 'inherit':
                     row_list.append(jc_word)
                 elif i == 'co_type':
@@ -154,32 +170,8 @@ class ReportsSupplementCO(object):
         mongo_obj.insert_dataframe(collection_name, co_data)
         return collection_name
 
-    @staticmethod
-    def is_insert_context_word(insert_context, word):
-        """判断是否是需要补充的词
-        :param insert_context:
-        :param word:
-        :return:
-        """
-        for insert_word in insert_context:
-            if insert_word in word:
-                return True
-        return False
-
-    @staticmethod
-    def is_insert_context_word(insert_context, word):
-        """判断是否是需要补充的词
-        :param insert_context:
-        :param word:
-        :return:
-        """
-        for insert_word in insert_context:
-            if insert_word in word:
-                return True
-        return False
-
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COJT_9_4', 'COJT_ConceptCO_test-01-08-001')
+    n_obj = ReportsSupplementCO('COJT_9_4', 'fixed_knowledge')
     n_obj.report_supplement_co()
 

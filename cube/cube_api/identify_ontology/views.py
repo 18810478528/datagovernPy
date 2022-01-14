@@ -10,6 +10,7 @@ from ...cube_tools.identify_ontology.document_to_data_sentence import DataGraph
 from ...cube_tools.identify_ontology.document_to_obj_sentence import DataObjGraph
 from ...cube_tools.identify_ontology.document_to_sentence import OntologyIdentify
 from ...cube_tools.identify_ontology.four_sign import FourSign
+from ...cube_tools.identify_ontology.four_sign_label import FourSignLabel
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.cube_api.identify_ontology import identify_ontology_blue
 from ...utils.base_func import InvalidUsage, ResponseJson
@@ -177,6 +178,24 @@ def identify_docx_four_sign_indexing():
         ontology_label = request_dict.get('ontology_label')
         FourSignIndexing_obj = FourSignIndexing(date_label, ontology_label)
         file_path = FourSignIndexing_obj.word_to_excel()
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({'file_path': file_path})
+
+@identify_ontology_blue.route('/docx_four_sign_label', methods=['POST'])
+def identify_docx_four_sign_label():
+    """四标_标签
+    :return:
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        date_label = request_dict.get('date_label')
+        ontology_label = request_dict.get('ontology_label')
+        FourSignLabel_obj = FourSignLabel(date_label, ontology_label)
+        file_path = FourSignLabel_obj.word_to_excel()
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

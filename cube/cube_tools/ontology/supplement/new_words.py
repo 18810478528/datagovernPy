@@ -18,7 +18,7 @@ class NewWordsSupplementCO(object):
         for new_word_collection in new_word_collection_dict.values():
             mongo_collection = self.mongo_obj.db[new_word_collection]
             result.append(mongo_collection.find())
-            mongo_collection.delete_many({})
+            # mongo_collection.delete_many({})
         # 获取本体
         co_df = self.mongo_obj.get_to_dataframe(co_uuid, co_head)
         if co_df.empty:
@@ -47,4 +47,38 @@ class NewWordsSupplementCO(object):
         co_df = pd.concat([co_df, new_words_df])
         co_df.drop_duplicates(subset=['concept'], keep='last', inplace=True)
         self.mongo_obj.insert_dataframe(co_uuid, co_df)
+        # 删除所有新词
+        for new_word_collection in new_word_collection_dict.values():
+            mongo_collection = self.mongo_obj.db[new_word_collection]
+            mongo_collection.delete_many({})
+
+
+if __name__ == '__main__':
+    # new_obj = NewWordsSupplementCO()
+    # new_obj.new_words_supplement('New_words_1_1')
+
+    data = pd.read_csv(r'C:\Users\huzhe\Desktop\新扁桃体炎新词词性.csv', usecols=['词', '词性', '专用性'])
+    max_num = 300500
+    new_data = []
+    for index, row in data.iterrows():
+        concept, type_code, is_special = row['词'], row['词性'], row['专用性']
+        row_val = []
+        for i in co_head:
+            if i == 'rowID':
+                row_val.append(max_num+index)
+            elif i == 'concept':
+                row_val.append(concept)
+            elif i == 'type_code':
+                row_val.append(type_code)
+            elif i == 'special':
+                row_val.append(is_special)
+            else:
+                row_val.append('')
+        new_data.append(row_val)
+    new_data = pd.DataFrame(new_data, columns=co_head)
+    mongo_obj = MongoDBOP()
+    co_df = mongo_obj.get_to_dataframe('New_words_1_1', co_head)
+    co_df = pd.concat([co_df, new_data])
+    mongo_obj.insert_dataframe('New_words_1_1', co_df)
+
 

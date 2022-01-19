@@ -12,10 +12,17 @@ class DefineProperties(object):
     """
     @staticmethod
     def define_is_special(word_data):
+        """
+        定义是否是专用
+        :param word_data:
+        :return:
+        """
+        # 获取通用样本
         with open(BasePara.general_sample_dict_path, 'r', encoding='utf-8') as f:
             general_sample_dict = json.load(f)
         general_len = general_sample_dict.get('all_freq')
         special_list = []
+        # 通用频率为0 为专用
         for word, freq_radio in word_data.items():
             word_general = general_sample_dict.get(word, {})
             general_freq = word_general.get('freq', 0)
@@ -30,6 +37,11 @@ class DefineProperties(object):
 
     @staticmethod
     def define_co_type(word_data):
+        """定义词类型
+        :param word_data:
+        :return:
+        """
+        # 获取字库
         with open(BasePara.single_words_path, 'r', encoding='utf-8') as f:
             single_words_dict = json.load(f)
         words_dict_obj = RedisBaseOP()
@@ -38,7 +50,7 @@ class DefineProperties(object):
         type_code_list = []
         co_type_dict = dict([(value, key) for (key, value) in type_code_dict.items()])
         for word in word_data.index.to_list():
-            # 两个字的 都高取低
+            # 两个字的 有高取低，否则取高
             if len(word) == 2:
                 pre_score, aft_score = single_words_dict.get(word[0], 0), single_words_dict.get(word[0], 0)
                 if pre_score >= pm_score or aft_score >= pm_score:
@@ -50,7 +62,7 @@ class DefineProperties(object):
                 co_type_list.append(co_type)
                 type_code_list.append(type_code)
                 words_dict[word] = co_type
-            # 其他取最后一个字
+            # 其他取最后一个词
             else:
                 co_type, type_code = '', ''
                 for i in range(3, 0, -1):
@@ -63,7 +75,7 @@ class DefineProperties(object):
                         type_code = words_dict.get(word[-i:], '')
                         co_type = co_type_dict.get(type_code, '')
                     if co_type:
-                        continue
+                        break
                 co_type_list.append(co_type)
                 type_code_list.append(type_code)
         return co_type_list, type_code_list

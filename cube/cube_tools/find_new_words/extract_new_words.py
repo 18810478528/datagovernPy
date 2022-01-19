@@ -45,11 +45,7 @@ class ExtractDocxWords(object):
         """
         # 计算每一个词频
         for word, attr_dict in self.words.items():
-<<<<<<< HEAD
-            self.words[word]['freq_radio'] = attr_dict['freq']/self.all_freq
-=======
             self.words[word]['freq_radio'] = round(attr_dict['freq']/self.all_freq, 8)
->>>>>>> dev_hu
         # 计算聚合度
         for word, attr_dict in self.words.items():
             dop = []

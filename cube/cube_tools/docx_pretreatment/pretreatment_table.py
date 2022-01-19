@@ -64,8 +64,16 @@ class ReadFile(object):
         title_list = []
         i = 0
         for item in list(set(row0_list)):
+<<<<<<< HEAD
             res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
             title_list.append(res_list[0])
+=======
+            try:
+                res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
+                title_list.append(res_list[0])
+            except:
+                continue
+>>>>>>> dev
         for item in title_list:
             item_cell = self.paragraph_seg_mark.paragraph_seg_mark(item)
             if type(item_cell) == str:
@@ -351,8 +359,16 @@ class ReadFile(object):
                 i = 0
                 temporary = []
                 for item in list(set(row0_list)):
+<<<<<<< HEAD
                     res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
                     temporary.append(res_list[0])
+=======
+                    try:
+                        res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
+                        temporary.append(res_list[0])
+                    except:
+                        continue
+>>>>>>> dev
                 for item in temporary:
                     item_cell = self.paragraph_seg_mark.paragraph_seg_mark(item)
                     if type(item_cell) == str:

@@ -80,3 +80,4 @@ if __name__ == '__main__':
     co_df = mongo_obj.get_to_dataframe('New_words_1_1', co_head)
     co_df = pd.concat([co_df, new_data])
     mongo_obj.insert_dataframe('New_words_1_1', co_df)
+

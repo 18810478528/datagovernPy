@@ -240,17 +240,36 @@ class ReadFile(object):
             # # print(my_dict)
             for item in my_dict.values():
                 result_dict = {}
+                pattern = re.compile(u'[^\u4e00-\u9fa5]')
                 if len(item) == 2:
                     # # print(item[0] + '--' + '，' + item[1] + '/=' + '，')
-                    result_dict['Normal'] = item[0] + '--' + '，' + item[1] + '/=' + '，'
+                    title = re.sub(pattern, '', item[0])
+                    unit = item[0].replace(title, '')
+                    result_dict['Normal'] = title + '--' + '，' + item[1] + unit + '/=' + '，'
                     result_list.append(result_dict)
                 elif len(item) == 3:
+                    title = re.sub(pattern, '', item[0])
+                    unit = item[0].replace(title, '')
+                    title1 = re.sub(pattern, '', item[1])
+                    unit1 = item[1].replace(title1, '')
                     # print(item)
                     # # print(item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，')
-                    result_dict['Normal'] = item[0] + item[1] + '--' + '，' + item[2] + '/=' + '，'
+                    result_dict['Normal'] = title + title1 + '--' + '，' + item[2] + unit + unit1 + '/=' + '，'
                     result_list.append(result_dict)
                 elif len(item) == 6:
-                    x = item[0] + item[1] + item[2] + '--' + '，' + item[3] +'/=' + '，' + item[0] + item[1] + item[4] + '--' + '，' + item[5] + '/=' + '，'
+                    title = re.sub(pattern, '', item[0])
+                    unit = item[0].replace(title, '')
+                    title1 = re.sub(pattern, '', item[1])
+                    unit1 = item[1].replace(title1, '')
+                    title2 = re.sub(pattern, '', item[2])
+                    unit2 = item[2].replace(title2, '')
+                    title4 = re.sub(pattern, '', item[4])
+                    unit4 = item[4].replace(title4, '')
+                    title5 = re.sub(pattern, '', item[5])
+                    unit5 = item[5].replace(title5, '')
+                    x = title + title1 + title2 + '--' + '，' + item[
+                        3] + unit + unit1 + unit2 + '/=' + '，' + title + title1 + title4 + '--' + '，' + item[
+                            5] + unit + unit1 + unit2 + '/=' + '，'
                     result_dict['Normal'] = x
                     result_list.append(result_dict)
                 else:

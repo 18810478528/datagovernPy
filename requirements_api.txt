@@ -20,3 +20,5 @@ openpyxl==3.0.9
 zhon==1.1.5
 
 treelib==1.6.1
+
+nacos-sdk-python==0.1.6

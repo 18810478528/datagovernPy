@@ -12,6 +12,7 @@ app = create_app(mode_name='development')
 
 # 初始化操作
 init_obj = Initialization()
+init_obj.nacos_initialization()
 init_obj.dir_initialization()
 
 # 实例化Manager

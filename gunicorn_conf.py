@@ -18,7 +18,7 @@ workers = GunicornConfig.workers
 worker_class = 'gevent'
 
 # 最大请求时间
-timeout = 100
+timeout = GunicornConfig.timeout
 
 logconfig_dict = {
     'version':1,

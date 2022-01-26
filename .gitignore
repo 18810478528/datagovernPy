@@ -164,3 +164,7 @@ segmentation/data
 
 # develop test py
 test.py
+
+# nacos
+nacos-data
+nacos_conf.py

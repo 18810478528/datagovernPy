@@ -12,6 +12,7 @@ class GunicornConfig:
     debug = True
     daemon = True
     workers = 2
+    timeout = 1000
 
 
 class BasePathConfig:

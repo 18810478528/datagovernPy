@@ -168,3 +168,6 @@ test.py
 # nacos
 nacos-data
 nacos_conf.json
+
+# config
+config.py

@@ -1,19 +1,19 @@
+import json
 import os
 
 import nacos
-
-from config import BasePathConfig
-from nacos_conf import NacosConfig
 
 
 class Initialization(object):
     """初始化
     """
     def __init__(self):
-        server_address = NacosConfig.server_address
-        name_space = NacosConfig.name_space
-        self.data_id = NacosConfig.data_id
-        self.group = NacosConfig.group
+        with open('nacos_conf.json', 'r') as f:
+            nacos_conf = json.load(f)
+        server_address = nacos_conf['server_address']
+        name_space = nacos_conf['name_space']
+        self.data_id = nacos_conf['data_id']
+        self.group = nacos_conf['group']
         # no auth mode
         self.client = nacos.NacosClient(server_address, namespace=name_space)
 
@@ -22,6 +22,7 @@ class Initialization(object):
         """文件夹
         :return:
         """
+        from config import BasePathConfig
         for key, own_path in BasePathConfig.__dict__.items():
             if '__' not in key and os.path.exists(own_path) == 0:
                 os.mkdir(own_path)
@@ -33,8 +34,12 @@ class Initialization(object):
         # get config
         config_text = self.client.get_config(self.data_id, self.group)
         config_text = config_text.replace('\r', '')
-        with open('config.py', 'w') as f:
-            f.write(config_text)
+        if os.path.exists('manage'):
+            with open('manage/config.py', 'w') as f:
+                f.write(config_text)
+        else:
+            with open('config.py', 'w') as f:
+                f.write(config_text)
 
     def nacos_add_watcher(self):
         """nacos观察者

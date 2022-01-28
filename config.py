@@ -2,7 +2,7 @@ import os
 
 
 class ProjectConfig:
-    host = '10.0.46.79'
+    host = '0.0.0.0'
     port = '5001'
     mode_name = 'development'  # production or development
 

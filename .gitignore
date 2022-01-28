@@ -167,4 +167,4 @@ test.py
 
 # nacos
 nacos-data
-nacos_conf.py
+nacos_conf.json

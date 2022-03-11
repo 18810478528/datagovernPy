@@ -3,6 +3,7 @@ import re
 # 分割符匹配
 word_split_re = r"\.\|\|"
 combine_split_re = r'\.%'
+word_combine_split_re = r'\.%|\.\|\|'
 type_code_split_re = r'\.\/'
 # 正则表达式
 pattern1 = "，|。|？|！|；|："

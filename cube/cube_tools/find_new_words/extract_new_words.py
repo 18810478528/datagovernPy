@@ -138,7 +138,7 @@ class ExtractDocxWords(object):
         four_words = data[data.index.str.len() == 4].index.to_list()
         for word in four_words:
             if words_dict.get(word[:2], None) and words_dict.get(word[2:], None):
-                not_words.extend([word[:2], word[2:], word[:3], word[1:]])
+                not_words.extend([word[1:3], word[:3], word[1:]])
         data = data[~data.index.isin(not_words)]
         return data
 

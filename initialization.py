@@ -48,3 +48,4 @@ class Initialization(object):
         :return:
         """
         self.client.add_config_watcher(self.data_id, self.group, self.nacos_initialization)
+

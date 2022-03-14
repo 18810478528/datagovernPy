@@ -3,7 +3,7 @@ from flask import Flask, jsonify
 from flask_session import Session
 # 导入配置信息
 from cube.utils.base_func import InvalidUsage
-from setting import app_mode, setup_log
+from setting import app_mode
 
 
 # 定义函数，工厂函数，通过传入不同的参数，来生产不同的app

@@ -16,7 +16,6 @@ from config import ProjectConfig
 # production or development
 app = create_app(mode_name='development')
 
-
 # 实例化Manager
 # manage = Manager(app)
 

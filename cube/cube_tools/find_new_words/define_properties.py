@@ -52,7 +52,7 @@ class DefineProperties(object):
         for word in word_data.index.to_list():
             # 两个字的 有高取低，否则取高
             if len(word) == 2:
-                pre_score, aft_score = single_words_dict.get(word[0], 0), single_words_dict.get(word[0], 0)
+                pre_score, aft_score = single_words_dict.get(word[0], 0), single_words_dict.get(word[1], 0)
                 if pre_score >= pm_score or aft_score >= pm_score:
                     score = min(pre_score, aft_score)
                 else:

@@ -14,7 +14,7 @@ from config import ProjectConfig
 
 # 调用工厂函数，传入开发模式的配置信息
 # production or development
-app = create_app(mode_name='development')
+app = create_app(mode_name=ProjectConfig.mode_name)
 
 # 实例化Manager
 # manage = Manager(app)

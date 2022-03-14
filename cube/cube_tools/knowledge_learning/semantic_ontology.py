@@ -12,8 +12,8 @@ from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
 
 
-not_center_words = ['井', '井筒', '地层', '深度', '测试']
-not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元']
+not_center_words = ['井', '井筒', '地层', '深度', '钻井']
+not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井']
 
 
 class SemanticWebRelated(object):
@@ -98,9 +98,11 @@ class SemanticWebRelated(object):
                 center_words[word] = score+100
         return center_words
 
-    def semantic_web_related(self, words, important_words, combine_words):
+    def semantic_web_related(self, original_words, important_words, combine_words):
         """语义网关联相关词
         """
+        heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
+        words = heading_words+normal_words
         real_words, real_words_array = self.get_real_words(words)
         if real_words is None:
             return None, None
@@ -119,8 +121,8 @@ class SemanticWebRelated(object):
                 if (word in not_center_words) or (major < 0):
                     continue
                 # # 没有在原文中出现的词
-                # if (word not in important_words) and (word not in combine_words):
-                #     continue
+                if (word not in important_words) and (word not in combine_words):
+                    continue
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in ['b_', 'o_', 'po', 'v_', 'pm']:
                     continue
@@ -180,6 +182,7 @@ class FindOntology(object):
     def get_inherit_contain(self, original_words, center_word):
         """获取涉及到的继承包含了哪些词
         """
+        original_words_dict = {k: v for k, v in original_words}
         inherit_original_dict = {}
         for co_str in self.data:
             # 是否存在中心词
@@ -204,13 +207,17 @@ class FindOntology(object):
                             continue
                         # 记录包含的词
                         for contain_word in contain_words:
+                            # 专业词分数更高一点
+                            major = original_words_dict.get(contain_word)
+                            score = 1.2 if major > 0 else 0.8
                             if inherit_original_dict.get(inherit, None):
-                                inherit_original_dict[inherit][contain_word] = 1
+                                inherit_original_dict[inherit][contain_word] = score
                             else:
-                                inherit_original_dict[inherit] = {contain_word: 1}
+                                inherit_original_dict[inherit] = {contain_word: score}
         return inherit_original_dict
 
-    def get_inherit_score(self, inherit_original_dict, center_words):
+    @staticmethod
+    def get_inherit_score(inherit_original_dict, head_words):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
@@ -222,21 +229,23 @@ class FindOntology(object):
             # 个数必须大于3
             if original_len < 3:
                 continue
-            for center, score in center_words:
-                if self.judge_is_contain(word, center):
-                    original_len += 0
-            res_dict[word] = original_len
+            original_score = sum(original.values())
+            # 有标题李的词+4
+            for i in original:
+                if i in head_words:
+                    original_score += 4
+            res_dict[word] = round(original_score, 2)
         res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         return res
 
-    def find_ontology(self, original_words, center_words):
+    def find_ontology(self, original_words, center_words, head_words):
         """找本体
         """
         # 获取本体
         for center_word in center_words:
             # 获取父本体
             inherit_original_dict = self.get_inherit_contain(original_words, center_word[0])
-            res = self.get_inherit_score(inherit_original_dict, center_words)
+            res = self.get_inherit_score(inherit_original_dict, head_words)
             if res:
                 return res[:3]
         return []

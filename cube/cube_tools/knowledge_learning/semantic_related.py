@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-import json
 import re
 
 from docx import Document
-from py2neo import Graph
 
-from config import GraphDBConfig
 from cube.cube_tools.knowledge_learning.semantic_ontology import SemanticWebRelated, FindOntology
-from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import word_combine_split_re
 
@@ -40,73 +36,74 @@ class SemanticRecognition(object):
         important_words = set(important_words)
         return important_words, combine_words
 
+    @staticmethod
+    def get_text_words(text):
+        """获取文本基础词
+        """
+        words = []
+        for value in re.split(word_combine_split_re, text):
+            word = value.split(type_code_split)[0]
+            if len(word) == 1:
+                continue
+            words.append(word)
+        return words
+
     def docx_handle(self, docx_path):
         """识别word文档
         """
+        # 准备工作
         document = Document(docx_path)
         important_words, combine_words = self.get_document_important_words(document)
         relate_obj = SemanticWebRelated(self.semantic)
         ontology_obj = FindOntology(self.co_label_name, None)
-        original_words, pre_paragraph = [], ''
+        # 识别
+        normal_words, pre_paragraph, heading_dict = [], '', {}    # 原文档基础词， 前一段内容
+        # 每段
         for paragraph in document.paragraphs:
-            # 遇到标题重新积累original_words
-            if 'Heading' in paragraph.style.name:
-                original_words = []
-            # 用原文中的基础词去识别
+            paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
-            # 两段相同
-            if text == pre_paragraph:
-                continue
-            pre_paragraph = text
-            for sentence in text.split('。'):
-                print(sentence)
-                for value in re.split(word_combine_split_re, sentence):
-                    word = value.split(type_code_split)[0]
-                    if len(word) == 1:
-                        continue
-                    original_words.append(word)
-                # 积累了太多的情况
-                real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words)
-                print(real_words)
-                print(center_words)
-                # 如果识别成功，去找本体
-                if real_words and center_words:
-                    ontology_res = ontology_obj.find_ontology(real_words, center_words)
-                    if ontology_res:
-                        original_words = []
-                        print(ontology_res)
-                        print("=======================================================")
-
-
-class GetNodeRelatedSum(object):
-    def __init__(self, semantic):
-        self.graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
-        self.semantic = semantic
-
-    def get_main(self):
-        node_score_dict = {}
-        cql_str = "match (n:%s) where n.sum>0 return collect(n.name) as name" % self.semantic
-        data = self.graph.run(cql_str).data()[0]
-        names = data.get('name', [])
-        words_dict_obj = RedisBaseOP()
-        base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
-        for name in names:
-            if base_dict.get(name, '') not in ['b_', 'o_', 'po', 'v_', 'pm']:
-                continue
-            cql_str = "match (s:{0}{{name:'{1}'}})-[r]-(e:{0}) return sum(r.sum) as score".format(self.semantic, name)
-            score = self.graph.run(cql_str).data()[0]['score']
-            node_score_dict[name] = round(score, 6)
-        with open('./node_score.json', 'w', encoding='utf-8') as f:
-            json_str = json.dumps(node_score_dict, ensure_ascii=False)
-            f.write(json_str)
+            # 遇到标题重新积累original_words
+            if 'Heading' in paragraph_style:
+                normal_words = []
+                if heading_dict:
+                    heading_dict[paragraph_style] = text
+                    heading_copy = heading_dict.copy()
+                    for heading in heading_copy:
+                        if heading > paragraph_style:
+                            del heading_dict[heading]
+                else:
+                    heading_dict[paragraph_style] = text
+            # 遇到正文
+            if paragraph_style == 'Normal':
+                # 两段相同
+                if text == pre_paragraph:
+                    continue
+                pre_paragraph = text
+                # 每句
+                for sentence in text.split('。'):
+                    print(sentence)
+                    normal_words = self.get_text_words(sentence)
+                    normal_words.extend(normal_words)
+                    heading_text = word_split.join(heading_dict.values())
+                    heading_words = self.get_text_words(heading_text)
+                    # 语义网识别相关点
+                    original_words = {'heading': heading_words, 'normal': normal_words}
+                    real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words)
+                    print(real_words)
+                    print(center_words)
+                    # 如果识别成功，去找本体
+                    if real_words and center_words:
+                        ontology_res = ontology_obj.find_ontology(real_words, center_words, heading_words)
+                        if ontology_res:
+                            normal_words = []
+                            print(ontology_res)
+                            print("=======================================================")
 
 
 if __name__ == '__main__':
     recognition_obj = SemanticRecognition('COJT_SGN_10_3_1', 'COJT_10_3')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\test.docx')
 
-    # r_obj = GetNodeRelatedSum('COJT_SGN_10_3_1')
-    # r_obj.get_main()
 
 
 

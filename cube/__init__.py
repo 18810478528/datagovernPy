@@ -3,7 +3,7 @@ from flask import Flask, jsonify
 from flask_session import Session
 # 导入配置信息
 from cube.utils.base_func import InvalidUsage
-from setting import app_mode, setup_log
+from setting import app_mode
 
 
 # 定义函数，工厂函数，通过传入不同的参数，来生产不同的app
@@ -12,8 +12,6 @@ def create_app(mode_name):
     app = Flask(__name__)
     app.static_folder = '../static'
     app.template_folder = '../templates'
-    # 项目日志
-    setup_log(mode_name)
     # 其他配置
     app.config.from_object(app_mode[mode_name])
     # 实例化Session

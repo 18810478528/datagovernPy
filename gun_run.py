@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 # 初始化操作
 from initialization import Initialization
+from setting import setup_log
+
 init_obj = Initialization()
 init_obj.nacos_initialization()
 init_obj.dir_initialization()
@@ -23,6 +25,8 @@ class StandaloneApplication(BaseApplication):
         pass
 
     def __init__(self, app):
+        # 项目日志
+        setup_log('development')
         self.application = app
         super(StandaloneApplication, self).__init__()
 

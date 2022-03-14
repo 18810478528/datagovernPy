@@ -8,14 +8,15 @@ class Initialization(object):
     """初始化
     """
     def __init__(self):
-        with open('nacos_conf.json', 'r') as f:
-            nacos_conf = json.load(f)
-        server_address = nacos_conf['server_address']
-        name_space = nacos_conf['name_space']
-        self.data_id = nacos_conf['data_id']
-        self.group = nacos_conf['group']
-        # no auth mode
-        self.client = nacos.NacosClient(server_address, namespace=name_space)
+        if os.path.exists('nacos_conf.json'):
+            with open('nacos_conf.json', 'r') as f:
+                nacos_conf = json.load(f)
+            server_address = nacos_conf['server_address']
+            name_space = nacos_conf['name_space']
+            self.data_id = nacos_conf['data_id']
+            self.group = nacos_conf['group']
+            # no auth mode
+            self.client = nacos.NacosClient(server_address, namespace=name_space)
 
     @staticmethod
     def dir_initialization():
@@ -32,14 +33,15 @@ class Initialization(object):
         :return:
         """
         # get config
-        config_text = self.client.get_config(self.data_id, self.group)
-        config_text = config_text.replace('\r', '')
-        if os.path.exists('manage'):
-            with open('manage/config.py', 'w') as f:
-                f.write(config_text)
-        else:
-            with open('config.py', 'w') as f:
-                f.write(config_text)
+        if os.path.exists('nacos_conf.json'):
+            config_text = self.client.get_config(self.data_id, self.group)
+            config_text = config_text.replace('\r', '')
+            if os.path.exists('manage'):
+                with open('manage/config.py', 'w') as f:
+                    f.write(config_text)
+            else:
+                with open('config.py', 'w') as f:
+                    f.write(config_text)
 
     def nacos_add_watcher(self):
         """nacos观察者

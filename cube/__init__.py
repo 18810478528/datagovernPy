@@ -12,8 +12,6 @@ def create_app(mode_name):
     app = Flask(__name__)
     app.static_folder = '../static'
     app.template_folder = '../templates'
-    # 项目日志
-    setup_log(mode_name)
     # 其他配置
     app.config.from_object(app_mode[mode_name])
     # 实例化Session

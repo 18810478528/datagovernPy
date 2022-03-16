@@ -35,6 +35,7 @@ class MongoDBConfig:
     user = 'admin'
     pwd = 'Bmzt2016_admin'
     db = 'data_db_govern'
+    db_files = 'data_db_govern_files'
 
 
 class RedisConfig:
@@ -74,8 +75,8 @@ class GunicornConfig:
         },
         'loggers': {
             "gunicorn.error": {
-                "level": "ERROR",  # 打日志的等级可以换的，下面的同理
-                "handlers": ["error_file"],  # 对应下面的键
+                "level": "ERROR",
+                "handlers": ["error_file"],
                 "propagate": 1,
                 "qualname": "gunicorn.error"
             },

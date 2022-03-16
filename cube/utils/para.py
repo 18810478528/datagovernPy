@@ -9,6 +9,7 @@ co_head = ["rowID", "sort_number", "concept", "coding", "co_type", "category", "
 # 分割词
 word_split = '.||'           # w_split1
 combine_split = '.%'         # w_split4
+ontology_word_split = '.'
 # 类型代码标识符
 type_code_split = './'       # m_split1
 combine_type_split = '@%'   # m_split2

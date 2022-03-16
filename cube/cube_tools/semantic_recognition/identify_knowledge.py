@@ -4,12 +4,13 @@ import re
 
 from docx import Document
 
-from cube.cube_tools.knowledge_learning.semantic_ontology import SemanticWebRelated, FindOntology
+from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
+from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import word_combine_split_re
 
 
-class SemanticRecognition(object):
+class IdentifyKnowledge(object):
     """语义识别
     """
     def __init__(self, semantic, co_label_name):
@@ -48,23 +49,25 @@ class SemanticRecognition(object):
             words.append(word)
         return words
 
-    def docx_handle(self, docx_path):
+    def docx_handle(self, docx_path, file_id):
         """识别word文档
         """
         # 准备工作
         document = Document(docx_path)
         important_words, combine_words = self.get_document_important_words(document)
         relate_obj = SemanticWebRelated(self.semantic)
+        word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
-        normal_words, pre_paragraph, heading_dict = [], '', {}    # 原文档基础词， 前一段内容
+        normal_words, normal_list, pre_paragraph, heading_dict,  = [], [], '', {}     # 原文档基础词， 前一段内容
         # 每段
+        identify_res = []
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
-                normal_words = []
+                normal_words, normal_list = [], []
                 if heading_dict:
                     heading_dict[paragraph_style] = text
                     heading_copy = heading_dict.copy()
@@ -81,28 +84,37 @@ class SemanticRecognition(object):
                 pre_paragraph = text
                 # 每句
                 for sentence in text.split('。'):
-                    print(sentence)
                     normal_words = self.get_text_words(sentence)
                     normal_words.extend(normal_words)
+                    normal_list.append(sentence)
                     heading_text = word_split.join(heading_dict.values())
                     heading_words = self.get_text_words(heading_text)
                     # 语义网识别相关点
                     original_words = {'heading': heading_words, 'normal': normal_words}
                     real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words)
-                    print(real_words)
-                    print(center_words)
                     # 如果识别成功，去找本体
                     if real_words and center_words:
-                        ontology_res = ontology_obj.find_ontology(real_words, center_words, heading_words)
+                        heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
+                        ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words)
                         if ontology_res:
-                            normal_words = []
-                            print(ontology_res)
-                            print("=======================================================")
+                            # 保存到mongo
+                            data_modify = dict()
+                            data_modify['name'] = ontology_res[0][0]
+                            s_context_dict = heading_dict.copy()
+                            s_context_dict["Normal"] = '-&-'.join(normal_list)
+                            data_modify['s_context'] = s_context_dict
+                            data_modify['s_words'] = [i for i in s_words.keys()]
+                            data_modify['insert_context'] = []
+                            identify_res.append(data_modify)
+                            # 清空正文
+                            normal_words, normal_list = [], []
+        mongo_obj = MongoDBOP('data_db_govern_files')
+        mongo_obj.insert_json_list(file_id+'_knowledge', identify_res)
 
 
 if __name__ == '__main__':
-    recognition_obj = SemanticRecognition('COJT_SGN_10_3_1', 'COJT_10_3')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\test.docx')
+    recognition_obj = IdentifyKnowledge('COJT_SGN_10_3_1', 'COJT_10_3')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\test.docx', 'first')
 
 
 

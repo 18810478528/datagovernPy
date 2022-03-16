@@ -6,14 +6,23 @@ from itertools import combinations
 
 from py2neo import Graph
 
-from config import GraphDBConfig
+from config import GraphDBConfig, BasePathConfig
 from cube.cube_tools.ontology.produce.subset_to_csv import GetSubset
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
+from cube.utils.para import ontology_word_split
 
+not_center_words = ['井', '井筒', '深度', '钻井']
+not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进']
 
-not_center_words = ['井', '井筒', '地层', '深度', '钻井']
-not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井']
+array_combination_len = 5        # 组合元素个数
+real_words_max_len = 10          # 去语义网的词的最大个数
+center_in_origin_score = 0.01     # 中心词在原文出现的重要度
+max_related_score = 0.01         # 最小关联度
+origin_special_score = 1.2       # 查找本体专业词分数
+origin_general_score = 0.8       # 查找本体通用词分数
+min_contain_num = 3              # 本体需要满足最少包含几个词
+origin_is_head_score = 1.2         # 原文是标题加分
 
 
 class SemanticWebRelated(object):
@@ -25,7 +34,7 @@ class SemanticWebRelated(object):
         self.semantic = semantic
         words_dict_obj = RedisBaseOP()
         self.base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
-        with open('./node_score.json', 'r', encoding='utf-8') as f:
+        with open(BasePathConfig.root_path+'/cube/cube_tools/semantic_recognition/node_score.json', 'r', encoding='utf-8') as f:
             node_relate_score = json.load(f)
         self.node_relate_score = node_relate_score
 
@@ -34,7 +43,7 @@ class SemanticWebRelated(object):
         """获取列表组合
         """
         now_list = []
-        iter_res = combinations(list1, 5)
+        iter_res = combinations(list1, array_combination_len)
         now_list.extend(iter_res)
         return now_list
 
@@ -51,11 +60,11 @@ class SemanticWebRelated(object):
                         or self.base_dict.get(word, '') == 'pp':
                     real_words[word] = major
         # 必须有至少4个词去
-        if len(real_words) <= 5:
+        if len(real_words) <= array_combination_len:
             return None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
-        if len(real_words) >= 10:
-            real_words = real_words[:10]
+        if len(real_words) >= real_words_max_len:
+            real_words = real_words[:real_words_max_len]
         real_words_array = self.array_combination([word for word, major in real_words])
         return real_words, real_words_array
 
@@ -95,7 +104,7 @@ class SemanticWebRelated(object):
         original_words = [i[0] for i in real_words]
         for word, score in center_words.items():
             if word in original_words:
-                center_words[word] = score+100
+                center_words[word] = score+center_in_origin_score
         return center_words
 
     def semantic_web_related(self, original_words, important_words, combine_words):
@@ -143,7 +152,9 @@ class SemanticWebRelated(object):
             data = graph.run(cql_str).data()[0]
             relate_rate = round(data['f']/self.node_relate_score[center_word], 5)
             set_len = round(len(words_set)/words_len, 3)
-            center_words[center_word] = round(set_len*relate_rate, 5)
+            score = round(set_len*relate_rate, 5)
+            if score >= max_related_score:
+                center_words[center_word] = score
         # 中心词如果在该句中，分值更高
         if center_words:
             center_words = self.center_and_original(real_words, center_words)
@@ -209,7 +220,7 @@ class FindOntology(object):
                         for contain_word in contain_words:
                             # 专业词分数更高一点
                             major = original_words_dict.get(contain_word)
-                            score = 1.2 if major > 0 else 0.8
+                            score = origin_special_score if major > 0 else origin_general_score
                             if inherit_original_dict.get(inherit, None):
                                 inherit_original_dict[inherit][contain_word] = score
                             else:
@@ -217,23 +228,28 @@ class FindOntology(object):
         return inherit_original_dict
 
     @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words):
+    def get_inherit_score(inherit_original_dict, head_words, center_words):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
         res_dict = {}
-        # for i in inherit_original_dict:
-        #     print(i,inherit_original_dict[i])
+        head_words_len = len(head_words)
+        center_words = {k: v for k, v in center_words}
+        center_keys = center_words.keys()
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())
             # 个数必须大于3
-            if original_len < 3:
+            if original_len < min_contain_num:
                 continue
             original_score = sum(original.values())
-            # 有标题李的词+4
+            # original中有标题里的词+
             for i in original:
                 if i in head_words:
-                    original_score += 4
+                    original_score += round(origin_is_head_score*(head_words.index(i)+1/head_words_len), 3)
+            # 本体中有标题里的词+；本体中有中心词里的词+
+            for min_word in word.split(ontology_word_split):
+                if min_word in center_keys:
+                    original_score += round(120*center_words.get(min_word), 3)
             res_dict[word] = round(original_score, 2)
         res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         return res
@@ -245,7 +261,10 @@ class FindOntology(object):
         for center_word in center_words:
             # 获取父本体
             inherit_original_dict = self.get_inherit_contain(original_words, center_word[0])
-            res = self.get_inherit_score(inherit_original_dict, head_words)
-            if res:
-                return res[:3]
-        return []
+            ontology_names = self.get_inherit_score(inherit_original_dict, head_words, center_words)
+            if ontology_names:
+                print('===============')
+                print(inherit_original_dict)
+                print(ontology_names)
+                return ontology_names[:3], inherit_original_dict[ontology_names[0][0]]
+        return [], None

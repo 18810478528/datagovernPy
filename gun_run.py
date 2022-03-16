@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 # 初始化操作
 from initialization import Initialization
-from setting import setup_log
 
 init_obj = Initialization()
 init_obj.nacos_initialization()
@@ -12,8 +11,9 @@ import gevent.monkey
 gevent.monkey.patch_all()
 from gunicorn.app.base import BaseApplication
 
-from config import GunicornConfig
+from config import GunicornConfig, ProjectConfig
 from manage import app
+from setting import setup_log
 
 
 class StandaloneApplication(BaseApplication):
@@ -26,7 +26,6 @@ class StandaloneApplication(BaseApplication):
 
     def __init__(self, app):
         # 项目日志
-        setup_log('development')
         self.application = app
         super(StandaloneApplication, self).__init__()
 
@@ -41,6 +40,7 @@ class StandaloneApplication(BaseApplication):
             self.cfg.set(key, value)
 
     def load(self):
+        setup_log(ProjectConfig.mode_name)
         return self.application
 
 

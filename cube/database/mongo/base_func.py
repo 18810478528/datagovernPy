@@ -8,11 +8,12 @@ from cube.utils.para import co_head
 class MongoDBOP(object):
     """mongo操作
     """
-    def __init__(self):
+    def __init__(self, *args):
         url = "mongodb://{0}:{1}@{2}:{3}/".format(MongoDBConfig.user, MongoDBConfig.pwd,
                                                   MongoDBConfig.host, MongoDBConfig.port)
         self.client = pymongo.MongoClient(url)
-        self.db = self.client[MongoDBConfig.db]
+        db_name = args[0] if args else MongoDBConfig.db
+        self.db = self.client[db_name]
 
     def delete_collection_all(self, collection_name):
         """删除集合的所有内容

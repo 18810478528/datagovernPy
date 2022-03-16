@@ -353,49 +353,57 @@ class ReadFile(object):
                         new_doc_knowledge.add_heading(block.text, level=4)
             elif isinstance(block, Table):
                 # 数据识别  写入新文件
-                a = ''
+                new_para = []
                 for item in self.major(block):
                     #print(self.major(block))
                     for value in item.values():
                         new_doc_data.add_paragraph(value)
                 # 知识点识别   写入新文件
+                        res = value.split('，')
+                        print(res)
+                        for i in res:
+                            if '--' in i:
+                                j = i.split('--')[0] + '，'
+                                new_para.append(j)
+                new_doc_knowledge.add_paragraph(set(new_para))
+
                 # 获取第一行
-                row0_list = [
-                    cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
-                    for cell in block.rows[0].cells]
-                # 获取第一列
-                column0_list = [
-                    cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
-                    for cell in block.columns[0].cells]
-                #print(row0_list)
-                # print(column0_list)
-                # 区别横向纵向   表格直接写入表头
-                i = 0
-                temporary = []
-                for item in list(set(row0_list)):
-                    try:
-                        res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
-                        temporary.append(res_list[0])
-                    except:
-                        continue
-                for item in temporary:
-                    item_cell = self.paragraph_seg_mark.paragraph_seg_mark(item)
-                    if type(item_cell) == str:
-                        item_cell.endswith('pp.||') or item_cell.endswith('pp.+.||')
-                        i += 1
-                    else:
-                        continue
-                # pp占比达到0.6 判断为表头
-                if i / len(set(temporary)) >= 0.6 and len(set(block.rows[0].cells)) > 2:
-                    row_str = ''
-                    for row in set(row0_list):
-                        row_str += row + '，'
-                    new_doc_knowledge.add_paragraph(row_str)
-                else:
-                    col_str = ''
-                    for row in set(column0_list):
-                        col_str += row + '，'
-                    new_doc_knowledge.add_paragraph(col_str)
+                # row0_list = [
+                #     cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+                #     for cell in block.rows[0].cells]
+                # # 获取第一列
+                # column0_list = [
+                #     cell.text.replace('\n', '').replace('\t', '').replace(' ', '').replace('(', '').replace(')', '')
+                #     for cell in block.columns[0].cells]
+                # #print(row0_list)
+                # # print(column0_list)
+                # # 区别横向纵向   表格直接写入表头
+                # i = 0
+                # temporary = []
+                # for item in list(set(row0_list)):
+                #     try:
+                #         res_list = re.compile('[\u4e00-\u9fff]+').findall(item)
+                #         temporary.append(res_list[0])
+                #     except:
+                #         continue
+                # for item in temporary:
+                #     item_cell = self.paragraph_seg_mark.paragraph_seg_mark(item)
+                #     if type(item_cell) == str:
+                #         item_cell.endswith('pp.||') or item_cell.endswith('pp.+.||')
+                #         i += 1
+                #     else:
+                #         continue
+                # # pp占比达到0.6 判断为表头
+                # if i / len(set(temporary)) >= 0.6 and len(set(block.rows[0].cells)) > 2:
+                #     row_str = ''
+                #     for row in set(row0_list):
+                #         row_str += row + '，'
+                #     new_doc_knowledge.add_paragraph(row_str)
+                # else:
+                #     col_str = ''
+                #     for row in set(column0_list):
+                #         col_str += row + '，'
+                #     new_doc_knowledge.add_paragraph(col_str)
 
             # 保存.docx文档
             new_doc_data.save(store_path + './result_data.docx')

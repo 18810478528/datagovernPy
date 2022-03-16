@@ -1,40 +1,51 @@
+import json
 import os
 
 import nacos
-
-from config import BasePathConfig
 
 
 class Initialization(object):
     """初始化
     """
+    def __init__(self):
+        if os.path.exists('nacos_conf.json'):
+            with open('nacos_conf.json', 'r') as f:
+                nacos_conf = json.load(f)
+            server_address = nacos_conf['server_address']
+            name_space = nacos_conf['name_space']
+            self.data_id = nacos_conf['data_id']
+            self.group = nacos_conf['group']
+            # no auth mode
+            self.client = nacos.NacosClient(server_address, namespace=name_space)
+
     @staticmethod
     def dir_initialization():
         """文件夹
         :return:
         """
+        from config import BasePathConfig
         for key, own_path in BasePathConfig.__dict__.items():
             if '__' not in key and os.path.exists(own_path) == 0:
                 os.mkdir(own_path)
 
-    @staticmethod
-    def nacos_initialization():
+    def nacos_initialization(self):
         """配置文件初始化
         :return:
         """
-        SERVER_ADDRESSES = "http://10.0.46.55:8848"
-        NAMESPACE = "public"
-        data_id = "data-govern-flask.text"
-        group = "DEFAULT1_GROUP"
-        # no auth mode
-        client = nacos.NacosClient(SERVER_ADDRESSES, namespace=NAMESPACE)
         # get config
-        config_text = client.get_config(data_id, group)
-        config_text = config_text.replace('\r', '')
-        os.remove('config.py')
-        with open('config.py', 'w') as f:
-            f.write(config_text)
+        if os.path.exists('nacos_conf.json'):
+            config_text = self.client.get_config(self.data_id, self.group)
+            config_text = config_text.replace('\r', '')
+            if os.path.exists('manage'):
+                with open('manage/config.py', 'w') as f:
+                    f.write(config_text)
+            else:
+                with open('config.py', 'w') as f:
+                    f.write(config_text)
 
+    def nacos_add_watcher(self):
+        """nacos观察者
+        :return:
+        """
+        self.client.add_config_watcher(self.data_id, self.group, self.nacos_initialization)
 
-if __name__ == '__main__':
-    Initialization.nacos_initialization()

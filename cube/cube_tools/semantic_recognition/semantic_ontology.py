@@ -145,7 +145,6 @@ class SemanticWebRelated(object):
                     center_words_dict[word] = words_set
         # 计算相关点的相关度
         center_words = {}
-        print(center_words_dict)
         words_len = len(words)
         for center_word, words_set in center_words_dict.items():
             cql_str = self.related_score_cql(center_word, words_set)
@@ -263,8 +262,5 @@ class FindOntology(object):
             inherit_original_dict = self.get_inherit_contain(original_words, center_word[0])
             ontology_names = self.get_inherit_score(inherit_original_dict, head_words, center_words)
             if ontology_names:
-                print('===============')
-                print(inherit_original_dict)
-                print(ontology_names)
                 return ontology_names[:3], inherit_original_dict[ontology_names[0][0]]
         return [], None

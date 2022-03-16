@@ -4,6 +4,7 @@ import re
 
 from docx import Document
 
+from config import MongoDBConfig
 from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.para import word_split, type_code_split, combine_split, special_split
@@ -108,7 +109,7 @@ class IdentifyKnowledge(object):
                             identify_res.append(data_modify)
                             # 清空正文
                             normal_words, normal_list = [], []
-        mongo_obj = MongoDBOP('data_db_govern_files')
+        mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         mongo_obj.insert_json_list(file_id+'_knowledge', identify_res)
 
 

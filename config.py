@@ -54,7 +54,7 @@ class FastDfsConfig:
 
 class ProjectConfig:
     host = '0.0.0.0'
-    port = '5002'
+    port = '5001'
     mode_name = 'development'  # production or development
 
 

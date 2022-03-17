@@ -109,6 +109,8 @@ class IdentifyKnowledge(object):
                             identify_res.append(data_modify)
                             # 清空正文
                             normal_words, normal_list = [], []
+            if text.startswith('$$$$'):
+                normal_words, normal_list = [], []
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         if identify_res:
             mongo_obj.insert_json_list(file_id+'_knowledge', identify_res)

@@ -37,7 +37,8 @@ def identify_ontology():
         identify_obj.docx_handle(download_file_path, file_uuid)
         collection_name = file_uuid+'_knowledge'
         # 移除文件
-        os.remove(download_file_path)
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()
@@ -67,7 +68,8 @@ def identify_docx_para_data():
         data_obj.docx_handle(download_file_path, file_uuid)
         collection_name = file_uuid + '_para'
         # 移除文件
-        os.remove(download_file_path)
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

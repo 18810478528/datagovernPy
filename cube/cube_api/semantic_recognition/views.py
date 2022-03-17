@@ -22,8 +22,8 @@ def identify_ontology():
         # 获取参数
         request_json = request.get_data()
         request_dict = json.loads(request_json)
-        ontology_lable = request_dict.get('ontology_lable')
-        semantic_lable = request_dict.get('semantic_lable')
+        ontology_label = request_dict.get('ontology_lable')
+        semantic_label = request_dict.get('semantic_lable')
         file_path = request_dict.get('filepath')
         file_uuid = request_dict.get('file_id')
         # 文件处理
@@ -32,7 +32,7 @@ def identify_ontology():
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
         # 调用函数
-        identify_obj = IdentifyKnowledge(semantic_lable, ontology_lable)
+        identify_obj = IdentifyKnowledge(semantic_label, ontology_label)
         identify_obj.docx_handle(download_file_path, file_uuid)
         collection_name = file_uuid+'_knowledge'
         # 移除文件
@@ -41,4 +41,34 @@ def identify_ontology():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json({"collection_name": collection_name})
+
+
+@recognition_blue.route('/docx_para_data', methods=['POST'])
+def identify_docx_para_data():
+    """识别docx数据
+    :return:
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        mark_file = request_dict.get('mark_file')
+        ontology_label = request_dict.get('co_uuid')
+        semantic_label = request_dict.get('semantic')
+        file_uuid = request_dict.get('file_id')
+        # 文件处理
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + mark_file.split('/')[-1]
+        fast_obj.download_file(mark_file, download_file_path)
+        # 调用函数
+        data_obj = IdentifyParaData(semantic_label, ontology_label)
+        data_obj.docx_handle(download_file_path, file_uuid)
+        collection_name = file_uuid + '_para'
+        # 移除文件
+        os.remove(download_file_path)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({'collection_name': collection_name})
 

@@ -339,33 +339,40 @@ class ReadFile(object):
                     if block.style.name == 'Normal':
                         new_doc_data.add_paragraph(block.text)
                         new_doc_knowledge.add_paragraph(block.text)
-                    if block.style.name == 'Heading 1':
+                    elif block.style.name == 'Title':
+                        new_doc_data.add_heading(block.text, level=0)
+                        new_doc_knowledge.add_heading(block.text, level=0)
+                    elif block.style.name == 'Heading 1':
                         new_doc_data.add_heading(block.text, level=1)
                         new_doc_knowledge.add_heading(block.text, level=1)
-                    if block.style.name == 'Heading 2':
+                    elif block.style.name == 'Heading 2':
                         new_doc_data.add_heading(block.text, level=2)
                         new_doc_knowledge.add_heading(block.text, level=2)
-                    if block.style.name == 'Heading 3':
+                    elif block.style.name == 'Heading 3':
                         new_doc_data.add_heading(block.text, level=3)
                         new_doc_knowledge.add_heading(block.text, level=3)
-                    if block.style.name == 'Heading 4':
+                    elif block.style.name == 'Heading 4':
                         new_doc_data.add_heading(block.text, level=4)
                         new_doc_knowledge.add_heading(block.text, level=4)
             elif isinstance(block, Table):
                 # 数据识别  写入新文件
                 new_para = []
+                new_doc_data.add_paragraph('$$$')
+                new_doc_knowledge.add_paragraph('$$$')
                 for item in self.major(block):
                     #print(self.major(block))
                     for value in item.values():
                         new_doc_data.add_paragraph(value)
                 # 知识点识别   写入新文件
                         res = value.split('，')
-                        print(res)
+                        # print(res)
                         for i in res:
                             if '--' in i:
                                 j = i.split('--')[0] + '，'
                                 new_para.append(j)
+                new_doc_data.add_paragraph('$$$$')
                 new_doc_knowledge.add_paragraph(set(new_para))
+                new_doc_knowledge.add_paragraph('$$$$')
 
                 # 获取第一行
                 # row0_list = [

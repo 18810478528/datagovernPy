@@ -7,6 +7,7 @@ from flask import request
 from config import BasePathConfig, FastDfsConfig
 from cube.cube_api.semantic_recognition import recognition_blue
 from cube.cube_tools.semantic_recognition.identify_knowledge import IdentifyKnowledge
+from cube.cube_tools.semantic_recognition.identity_para_data import IdentifyParaData
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.utils.base_func import InvalidUsage, ResponseJson
 

@@ -110,7 +110,10 @@ class IdentifyKnowledge(object):
                             # 清空正文
                             normal_words, normal_list = [], []
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
-        mongo_obj.insert_json_list(file_id+'_knowledge', identify_res)
+        if identify_res:
+            mongo_obj.insert_json_list(file_id+'_knowledge', identify_res)
+        else:
+            mongo_obj.insert_json_list(file_id + '_knowledge', [{}])
 
 
 if __name__ == '__main__':

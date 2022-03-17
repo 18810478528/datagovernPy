@@ -29,6 +29,8 @@ def create_app(mode_name):
     app.register_blueprint(seg_mark_blue)
     from cube.cube_api.docx_pretreatment import docx_pretreatment_blue
     app.register_blueprint(docx_pretreatment_blue)
+    from cube.cube_api.semantic_recognition import recognition_blue
+    app.register_blueprint(recognition_blue)
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

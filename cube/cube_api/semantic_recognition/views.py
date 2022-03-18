@@ -74,3 +74,4 @@ def identify_docx_para_data():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json({'collection_name': collection_name})
+

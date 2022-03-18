@@ -3,7 +3,6 @@
 import docx
 import itertools
 import re
-import xlwt
 import pandas as pd
 from docx import Document
 from config import BasePathConfig, FastDfsConfig

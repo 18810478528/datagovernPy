@@ -31,6 +31,8 @@ def create_app(mode_name):
     app.register_blueprint(docx_pretreatment_blue)
     from cube.cube_api.semantic_recognition import recognition_blue
     app.register_blueprint(recognition_blue)
+    from cube.cube_api.document_reading import reading_blue
+    app.register_blueprint(reading_blue)
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

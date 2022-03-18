@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 
 from flask import request
 
@@ -32,6 +33,8 @@ def identify_docx_four_sign():
         project_label_name = 'COJT_10_2_Project_1_1_tagging'
         four_sign_obj = FourSignTag(download_file_path, project_label_name, para_data)
         remote_id = four_sign_obj.tagging()
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

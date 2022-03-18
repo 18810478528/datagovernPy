@@ -1,0 +1,38 @@
+import json
+import logging
+
+from flask import request
+
+from config import BasePathConfig, FastDfsConfig
+from cube.cube_api.document_reading import reading_blue
+from cube.cube_tools.document_reading.tagging import FourSignTag
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
+from cube.utils.base_func import InvalidUsage, ResponseJson
+
+
+@reading_blue.route('/docx_four_sign', methods=['POST'])
+def identify_docx_four_sign():
+    """识别docx四标
+    :return:
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        para_data = request_dict.get('para_data')
+        co_uuid = request_dict.get('co_uuid')
+        projection_name = request_dict.get('projection_name')
+        projection_version = request_dict.get('projection_version')
+        file_path = request_dict.get('file_path')
+        # # 文件
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + file_path.split('/')[-1]
+        fast_obj.download_file(file_path, download_file_path)
+        project_label_name = 'COJT_10_2_Project_1_1_tagging'
+        four_sign_obj = FourSignTag(download_file_path, project_label_name, para_data)
+        remote_id = four_sign_obj.tagging()
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({'file': remote_id})

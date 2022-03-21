@@ -56,7 +56,7 @@ def identify_docx_four_sign_indexing():
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
-        res_obj = IndexLabel(file_path)
+        res_obj = IndexLabel(download_file_path)
         res_path = res_obj.read_label()
         if os.path.exists(download_file_path):
             os.remove(download_file_path)

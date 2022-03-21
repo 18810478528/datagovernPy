@@ -11,7 +11,6 @@ from ...cube_tools.identify_ontology.four_sign_label import FourSignLabel
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.cube_api.identify_ontology import identify_ontology_blue
 from ...utils.base_func import InvalidUsage, ResponseJson
-from ...cube_tools.identify_ontology.four_sign_indexing import FourSignIndexing
 
 
 @identify_ontology_blue.route('/docx_para_obj', methods=['POST'])
@@ -102,23 +101,6 @@ def identify_docx_four_sign():
         raise InvalidUsage()
     return ResponseJson.to_json({'file': 'group1/M00/01/43/CgAugmHC24qAbtU6AAViXrV7e0Q84.xlsx'})
 
-@identify_ontology_blue.route('/docx_four_sign_indexing', methods=['POST'])
-def identify_docx_four_sign_indexing():
-    """四标_标引
-    :return:
-    """
-    try:
-        # 获取参数
-        request_json = request.get_data()
-        request_dict = json.loads(request_json)
-        date_label = request_dict.get('date_label')
-        ontology_label = request_dict.get('ontology_label')
-        FourSignIndexing_obj = FourSignIndexing(date_label, ontology_label)
-        file_path = FourSignIndexing_obj.word_to_excel()
-    except Exception as e:
-        logging.error(e, exc_info=True)
-        raise InvalidUsage()
-    return ResponseJson.to_json({'file_path': file_path})
 
 @identify_ontology_blue.route('/docx_four_sign_label', methods=['POST'])
 def identify_docx_four_sign_label():

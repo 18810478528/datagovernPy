@@ -6,6 +6,7 @@ from flask import request
 
 from config import BasePathConfig, FastDfsConfig
 from cube.cube_api.document_reading import reading_blue
+from cube.cube_tools.document_reading.index import IndexLabel
 from cube.cube_tools.document_reading.tagging import FourSignTag
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.utils.base_func import InvalidUsage, ResponseJson
@@ -39,3 +40,28 @@ def identify_docx_four_sign():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json({'file': remote_id})
+
+
+@reading_blue.route('/docx_four_sign_indexing', methods=['POST'])
+def identify_docx_four_sign_indexing():
+    """四标_标引
+    :return:
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        file_path = request_dict.get('file_path')
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + file_path.split('/')[-1]
+        fast_obj.download_file(file_path, download_file_path)
+        res_obj = IndexLabel(file_path)
+        res_path = res_obj.read_label()
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json({'file_path': res_path})
+

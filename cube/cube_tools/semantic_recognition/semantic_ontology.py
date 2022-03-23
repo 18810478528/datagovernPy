@@ -111,7 +111,7 @@ class SemanticWebRelated(object):
         """语义网关联相关词
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
-        words = heading_words+normal_words
+        words = set(heading_words+normal_words)
         real_words, real_words_array = self.get_real_words(words)
         if real_words is None:
             return None, None
@@ -127,7 +127,7 @@ class SemanticWebRelated(object):
                 major = self.major_dict.get(word, 0)
                 # 不能作为中心点的词
                 # # 指定列表中的词
-                if (word in not_center_words) or (major < 0):
+                if (word in not_center_words) or (major < 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
                 if (word not in important_words) and (word not in combine_words):

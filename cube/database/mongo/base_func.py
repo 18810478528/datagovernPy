@@ -22,14 +22,17 @@ class MongoDBOP(object):
         collection = self.db[collection_name]
         collection.delete_many({})
 
-    def insert_json_list(self, collection_name, json_list):
+    def insert_json_list(self, collection_name, json_list, *args):
         """先删除，插入json列表
         :param collection_name:
         :param json_list: dataFrame
         :return:
         """
         collection = self.db[collection_name]
-        collection.delete_many({})
+        if args:
+            pass
+        else:
+            collection.delete_many({})
         collection.insert_many(json_list)
 
     def get_json_list(self, collection_name, use_cols):

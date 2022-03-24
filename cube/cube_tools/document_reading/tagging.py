@@ -38,18 +38,46 @@ class FourSignTag(object):
         # 识别字典列表
         self.identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
 
-    def get_data_elem(self, center, para):
+    def sentence_special(self, sentence, para):
+        word_list = sentence.split('.||')
+        res_str = ''
+        for word in word_list:
+            #print(word)
+            if word.split('./')[0] == para:
+                if '+' in word_list[word_list.index(word)-1]:
+                    res_str = word_list[word_list.index(word)-1].split('./')[0].replace('%', '') + '.' + para
+                else:
+                    res_str = para
+            if '%' in para:
+                res_str = para.replace('%', '')
+        # print(res_str)
+        return res_str
+
+    def get_data_elem(self, center, para, sentence):
+        word = self.sentence_special(sentence, para)
         """获取数据元
         """
-        re_str = r'%s==.*%s$' % (center, para)
+        # 1 先用中心词+pp 匹配
+        re_str = r'%s==.*%s$' % (center, word)
+        # print(re_str)
         data = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(re_str, regex=True)]['dataMeta'].to_list()
+        if len(data) == 1:
+            return data[0]
+        # print(data)
+        # 如果没有  说明属性上提
         if not data:
-            center_elem = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s=='% center, regex=True)]['dataMeta'].to_list()
+            # 2 再用 中心词匹配
+            center_elem = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s==' % center, regex=True)]['dataMeta'].to_list()
+            # print(center_elem)
+            # 不可能只有一个 所以不做判断
+            # 如果没有 返回 空
             if not center_elem:
                 return None
             else:
                 center_elem1 = center_elem[0]
-                para_elem = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s' % para, regex=True)]['dataMeta'].to_list()
+                # 3 最后用  pp 匹配
+                para_elem = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s' % word, regex=True)]['dataMeta'].to_list()
+                # print(para_elem)
                 if not para_elem:
                     return None
                 else:
@@ -71,6 +99,7 @@ class FourSignTag(object):
                 match_list.append(word.split('./')[0].replace('%', ''))
             else:
                 continue
+        #print(match_list)
         return match_list
 
     def tagging(self):
@@ -111,13 +140,11 @@ class FourSignTag(object):
                         for word in pp_list:
                             # 如果pp在 res['s_word']
                             if word in identify_res_now['s_words']:
-                                data_elem = self.get_data_elem(identify_res_now['name'], word)
+                                data_elem = self.get_data_elem(identify_res_now['name'], word, sentence)
                                 if data_elem:
                                     sentence = self.get_identity(sentence, data_elem, word)
-                                    if '【' not in sentence:
+                                    if data_elem not in sentence:
                                         sentence = sentence.replace(word, word + '【' + data_elem + '】')
-
-
                     # 添加句子
                     sentence_list.append(sentence)
                     # 如果已经将识别结果循环完
@@ -129,6 +156,7 @@ class FourSignTag(object):
                         identify_res_index += 1
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
+        # new_file.save('456.docx')
         output = BytesIO()
         document.save(output)
         output.seek(0)
@@ -140,7 +168,7 @@ class FourSignTag(object):
     def get_identity(self, sentence, data_elem, word):
         date_list = []
         date = ''
-        print(sentence)
+        # print(sentence)
         for part in sentence.split('.||'):
             if './pp' in part:
                 date_list.append(part.split('./pp')[0])
@@ -149,7 +177,7 @@ class FourSignTag(object):
             if '【' in part:
                 date_list.append(part.split('【')[0])
         # 获取最近的pd
-        print(date_list)
+        # print(date_list)
         for element in date_list:
             pp_index = date_list.index(word)
             if './pd' in element:
@@ -169,11 +197,11 @@ if __name__ == '__main__':
     docx_path = r'test100_数据标注.docx'
     major = FourSignTag(docx_path, 'COJT_10_2_Project_1_1_tagging', 'abcd_para')
     major.tagging()
-    a = '构造./o_.+.||名称./pp.||--./pp.||，./fh.||济阳坳陷.%东营.%凹陷利津洼陷西南坡南端梁751块./pd，./fh.||'  # 句子
+    # a = '阻流环.%深度./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 句子
     # 传入整句话 返回距离数据源 最近的pd  str
-    b = '盆地==构造带==构造.单元==局部.构造.名称'    # 标注
-    c = '名称'    # pp
-    e = '济阳坳陷.%东营.%凹陷利津洼陷西南坡南端梁751块'  # 距离最近的pd
-    # major.get_identity(a, b, c)
-    # major.get_tag_dict()
+    # b = '盆地==构造带==构造.单元==局部.构造.名称'    # 标注
+    # c = '深度'    # pp
+    # e = '阻流环.%深度+./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 距离最近的pd
+    # major.get_para_pp(a)
+    # major.sentence_special(a, c)
     # major.identify_res()

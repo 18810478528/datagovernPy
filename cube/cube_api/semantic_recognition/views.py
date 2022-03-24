@@ -6,6 +6,7 @@ from flask import request
 
 from config import BasePathConfig, FastDfsConfig
 from cube.cube_api.semantic_recognition import recognition_blue
+from cube.cube_tools.semantic_recognition.get_node_related_sum import GetNodeRelatedSum
 from cube.cube_tools.semantic_recognition.identify_knowledge import IdentifyKnowledge
 from cube.cube_tools.semantic_recognition.identity_para_data import IdentifyParaData
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
@@ -74,4 +75,23 @@ def identify_docx_para_data():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json({'collection_name': collection_name})
+
+
+@recognition_blue.route('/get_node_relate_sum', methods=['POST'])
+def get_node_relate_sum():
+    """语义网节点总关联度
+    """
+    try:
+        # 获取参数
+        request_json = request.get_data()
+        request_dict = json.loads(request_json)
+        co_uuid = request_dict.get('co_uuid')
+        semantic = request_dict.get('semantic')
+        # 调用函数
+        get_obj = GetNodeRelatedSum(semantic)
+        get_obj.get_main(co_uuid)
+    except Exception as e:
+        logging.error(e, exc_info=True)
+        raise InvalidUsage()
+    return ResponseJson.to_json()
 

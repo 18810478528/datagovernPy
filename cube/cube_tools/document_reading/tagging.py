@@ -203,5 +203,5 @@ if __name__ == '__main__':
     # c = '深度'    # pp
     # e = '阻流环.%深度+./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 距离最近的pd
     # major.get_para_pp(a)
-    # major.sentence_special(a, c)
+    # major.sentence_special(a, c)v
     # major.identify_res()

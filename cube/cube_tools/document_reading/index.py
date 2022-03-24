@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import docx
+import itertools
 import re
 import pandas as pd
 from docx import Document
@@ -122,3 +124,4 @@ if __name__ == '__main__':
     # a = '井别【盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程==交井==单井.基础.信息==钻井.地质.信息==设计.井别】./pp.+.||--./pp.||，./fh.||注气井./pd，./fh.||'
     # b = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程==交井==单井.基础.信息==钻井.地质.信息==设计.井别'
     # handler.get_date(a, b)
+

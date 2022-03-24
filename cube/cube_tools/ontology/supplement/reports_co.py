@@ -1,9 +1,10 @@
-import re
+from datetime import datetime
+
 import pandas as pd
 
+from config import MongoDBConfig
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.para import co_head, word_split, type_code_split, type_code_score, pm_score, co_branch_split, \
-    combine_split, special_split
+from cube.utils.para import co_head, word_split, type_code_split, combine_split, special_split, type_code_dict, ontology_word_split
 
 
 class ReportsSupplementCO(object):
@@ -12,166 +13,128 @@ class ReportsSupplementCO(object):
     def __init__(self, co_label_name, identify_collection):
         self.co_label_name = co_label_name   # 要补充的本体
         self.identify_collection = identify_collection  # 识别结果
-        self.words_dict = {}   # 词性字典
-        self.pre_sentence = ''
-        self.aft_sentence = ''
+        self.now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    def identify_analysis(self):
-        """识别结果补充
-        :return:
+    def get_co_row(self,  para_words, name):
+        """拼接一行本体
         """
-        pass
+        row_id = datetime.now().strftime('%Y%m%d%H%M%S%f')
+        concept, condition = [name], []
+        # 获取概念
+        para_words_len = len(para_words)
+        if para_words_len == 1 and ontology_word_split not in para_words[-1].split(type_code_split)[0]:
+            concept.extend([word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
+                            para_words])
+            concept = ontology_word_split.join(concept)
+        else:
+            concept = ontology_word_split.join(
+                [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
+                 para_words])
+        # 获取条件
+        condition = ''
+        if para_words_len > 1:
+            # 前一个词是专业词且是重要词
+            para_pre_split = para_words[-2].split(type_code_split)
+            para_pre_word, para_pre_code = para_pre_split[0], para_pre_split[-1]
+            if para_pre_code[-2:] == special_split and para_pre_code[:2] in ['o_', 'po', 'v_', 'pm']:
+                condition = para_pre_word.replace(combine_split, ontology_word_split)
+        # 一行本体
+        co_row = {i: '' for i in co_head}
+        co_row['rowID'] = row_id
+        co_row['concept'] = '--'+concept
+        co_row['co_type'] = '参数类'
+        co_row['inherit'] = name
+        co_row['condition'] = condition
+        co_row["source"] = '报告补充'
+        co_row["special"] = 'Y'
+        co_row['type_code'] = 'pp'
+        co_row['update_time'] = self.now_time
+        return co_row
 
-    def s_context_analysis(self, sentence, co_concept):
-        """原句解析
-        :return:
+    def have_name_supplement(self, name, normal_context, s_words):
+        """有识别结果补充
         """
-        words = sentence.split(word_split)
-        for word in words:
-            if type_code_split not in word:
-                continue
-            word = word.replace(special_split, '')
-            type_code = word.split(type_code_split)[-1]
-            if type_code in ['pd', 'a_', 't_', 'l_']:
-                continue
-            word = word.replace(combine_split, '.')
-            self.words_dict[word.split(type_code_split)[0]] = type_code_split+type_code
-        # 确定前后句
-        self.pre_sentence, self.aft_sentence = '', ''
-        co_concept_list = co_concept.split('.')
-        for num in range(len(co_concept_list), 0, -1):
-            re_str = '.*?'.join(co_concept_list[:num])
-            s_context_list = re.split(re_str, sentence)
-            if len(s_context_list) < 2:
-                continue
-            self.pre_sentence, self.aft_sentence = s_context_list[0], s_context_list[-1]
-            return 1
-        # # 本体概念不在句子中
-        self.aft_sentence = sentence
-
-    @staticmethod
-    def is_insert_context_word(insert_context, word):
-        """判断是否是需要补充的词
-        :param insert_context:
-        :param word:
-        :return:
-        """
-        for insert_word in insert_context:
-            if insert_word in word:
-                return True
-        return False
-
-    @staticmethod
-    def update_cell_val(raw_val, word):
-        if '--'+word in raw_val.split(co_branch_split):
-            return raw_val
-        word = '--'+word
-        return raw_val + co_branch_split + word
+        is_table = 0
+        if '$$$' in normal_context:
+            is_table = 1
+        is_para = type_code_dict["参数类"]
+        normal_context = normal_context.replace('-&-', '，'+word_split)
+        co_data = []
+        # 表格，不需要判断参数整体是什么
+        if is_table:
+            # 循环表头
+            for min_normal_context in normal_context.split('，'):
+                # 表头
+                table_col_name = [i for i in min_normal_context.split(word_split) if i.split(type_code_split)[0]]
+                table_col_len = len(table_col_name)
+                if table_col_len == 0:
+                    continue
+                last_word = table_col_name[-1]
+                last_name, last_type_code = last_word.split(type_code_split)[0], last_word.split(type_code_split)[
+                    -1].replace(special_split, '')
+                # 遇到pp，判断是否已经存在
+                if last_type_code == is_para and last_name.split(combine_split)[-1] not in s_words:
+                    co_row = self.get_co_row(table_col_name, name)
+                    co_data.append(co_row)
+        else:
+            # 非表格，循环查找pp
+            pre_word, pre_type_code = '', ''
+            for original_word in normal_context.split(word_split):
+                word_code = original_word.split(type_code_split)
+                word, type_code = word_code[0], word_code[-1].replace(special_split, '')
+                if type_code == is_para and word.split(combine_split)[-1] not in s_words:
+                    # 如果前一个词是专业词
+                    if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
+                        para_words = [pre_word, original_word]
+                    else:
+                        para_words = [original_word]
+                    co_row = self.get_co_row(para_words, name)
+                    co_data.append(co_row)
+                pre_word = original_word
+        return co_data
 
     def report_supplement_co(self):
         """报告补充主函数
         :return:
         """
         # 获取识别到的知识点和 本体
-        mongo_obj = MongoDBOP()
-        co_data_all = mongo_obj.get_to_dataframe(self.co_label_name, co_head)
-        identify_data = mongo_obj.get_to_dataframe(self.identify_collection, ['rowID', 's_context', 'insert_context'])
-        identify_id_list = [str(i[0]) for i in identify_data['rowID'].to_list()]
-        co_data = co_data_all.loc[co_data_all.rowID.isin(identify_id_list)]
-        co_data = co_data.set_index('rowID')
-        row_id_list = []
+        mongo_obj = MongoDBOP(MongoDBConfig.db_files)
+        identify_data = mongo_obj.get_to_dataframe(self.identify_collection, ['name', 's_context', 's_words'])
         # 循环知识点
-        gu_ding_dict = {}
+        supplement_co = []
         for index, row in identify_data.iterrows():
-            # 本体id， 语义网词， 补充内容
-            row_id, s_context, insert_context = str(row['rowID'][0]), row['s_context']['Normal'], row['insert_context']
-            # 解析s_context获取词性和位置
-            co_concept = co_data.loc[row_id, 'concept']
-            self.s_context_analysis(s_context, co_concept)
-            # ====固定=====
-            if row_id in ["186654", "134583", "134582", "186654", "134608", "186654", "128081",
-                          "129411", "127376", "127307", "128012", "128013", "127307"]:
-                for gu_ding_word in insert_context:
-                    last_word = gu_ding_word.split('.')[-1]
-                    if last_word in ['目的'] or '水泥.外返.深.度' in gu_ding_word or '地质.分层' in gu_ding_word:
-                        synonym_val = co_data.loc[row_id, 'synonym'] if pd.isna(co_data.loc[row_id, 'synonym']) == 0 else ''
-                        co_data.loc[row_id, 'synonym'] = self.update_cell_val(synonym_val, gu_ding_word)
-                    elif '油层.套管' in gu_ding_word:
-                        val = ''
-                        if '油层.套管' in gu_ding_word:
-                            val = '油层.套管'
-                        condition_val = co_data.loc[row_id, 'condition'] if pd.isna(
-                            co_data.loc[row_id, 'condition']) == 0 else ''
-                        co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, val)
-                    elif '套管鞋' in gu_ding_word:
-                        val = ''
-                        if '套管鞋' in gu_ding_word:
-                            val = '套管鞋'
-                        constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(
-                            co_data.loc[row_id, 'constraint']) == 0 else ''
-                        co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, val)
-                    else:
-                        gu_ding_dict[gu_ding_word] = co_concept
-            # ====固定=====
-            # 补充本体
-            elif self.pre_sentence or self.aft_sentence:
-                for word, type_code in self.words_dict.items():
-                    # 如果是要插入的词
-                    if self.is_insert_context_word(insert_context, word):
-                        word_score = type_code_score.get(type_code, None)
-                        if word_score is None:
-                            continue
-                        try:
-                            if word in self.pre_sentence:
-                                if word_score >= pm_score:
-                                    condition_val = co_data.loc[row_id, 'condition'] if pd.isna(co_data.loc[row_id, 'condition']) == 0 else ''
-                                    co_data.loc[row_id, 'condition'] = self.update_cell_val(condition_val, word)
-                                else:
-                                    range_val = co_data.loc[row_id, 'range'] if pd.isna(co_data.loc[row_id, 'range']) == 0 else ''
-                                    co_data.loc[row_id, 'range'] = self.update_cell_val(range_val, word)
-                            elif word in self.aft_sentence:
-                                if word_score >= pm_score:
-                                    constraint_val = co_data.loc[row_id, 'constraint'] if pd.isna(co_data.loc[row_id, 'constraint']) == 0 else ''
-                                    co_data.loc[row_id, 'constraint'] = self.update_cell_val(constraint_val, word)
-                                else:
-                                    feature_val = co_data.loc[row_id, 'feature'] if pd.isna(co_data.loc[row_id, 'feature']) == 0 else ''
-                                    co_data.loc[row_id, 'feature'] = self.update_cell_val(feature_val, word)
-                        except:
-                            pass
-                row_id_list.append(str(row_id))
-        # ====固定=====
-        max_row_id = 400000
-        gu_ding_list = []
-        for gu_ding_word, jc_word in gu_ding_dict.items():
-            row_list = []
-            max_row_id += 1
-            for i in co_head:
-                if i == 'rowID':
-                    row_list.append(str(max_row_id))
-                elif i == 'concept':
-                    row_list.append('--'+jc_word+'.'+gu_ding_word)
-                elif i == 'inherit':
-                    row_list.append(jc_word)
-                elif i == 'co_type':
-                    row_list.append('参数类')
-                elif i == 'type_code':
-                    row_list.append('pp')
-                elif i == 'type_code':
-                    row_list.append('Y')
-                else:
-                    row_list.append('')
-            gu_ding_list.append(row_list)
-        gu_ding_data = pd.DataFrame(gu_ding_list, columns=co_head)
-        gu_ding_data = gu_ding_data.set_index('rowID')
-        co_data = pd.concat([gu_ding_data, co_data])
-        # ====固定=====
-        co_data.reset_index(level=0, inplace=True)
+            name, s_context, s_words = row['name'], row['s_context'], row['s_words']
+            # 如果有识别结果
+            if name == '无':
+                # 最短标题作为本体
+                name = ''
+                for head_name, head_context in s_context.items():
+                    if head_name.startswith('Heading'):
+                        head_context_split = head_context.split(word_split)
+                        # 如果是短标题
+                        if (len(head_context_split) < 2) and \
+                                head_context.split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'pm']:
+                            name = ontology_word_split.join(
+                                [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
+                                 for word in head_context_split])
+                if name:
+                    co_data = self.have_name_supplement(name, s_context["Normal"], s_words)
+                    if co_data:
+                        supplement_co.extend(co_data)
+            else:
+                co_data = self.have_name_supplement(name, s_context["Normal"], s_words)
+                if co_data:
+                    supplement_co.extend(co_data)
+        # 插入mongo
+        data = pd.DataFrame(supplement_co)
+        data.drop_duplicates(['concept', 'inherit'], keep='first', inplace=True)
         collection_name = self.co_label_name+'_report'
-        mongo_obj.insert_dataframe(collection_name, co_data)
+        mongo_obj = MongoDBOP()
+        mongo_obj.insert_dataframe(collection_name, data)
         return collection_name
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COJT_9_4', 'fixed_knowledge')
+    n_obj = ReportsSupplementCO('COJT_10_3', 'abcde_knowledge')
     n_obj.report_supplement_co()
 

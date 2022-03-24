@@ -11,6 +11,7 @@ from ...cube_tools.identify_ontology.four_sign_label import FourSignLabel
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.cube_api.identify_ontology import identify_ontology_blue
 from ...utils.base_func import InvalidUsage, ResponseJson
+from ...cube_tools.identify_ontology.four_sign_indexing import FourSignIndexing
 
 
 @identify_ontology_blue.route('/docx_para_obj', methods=['POST'])

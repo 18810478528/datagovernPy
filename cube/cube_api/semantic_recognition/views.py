@@ -94,3 +94,4 @@ def get_node_relate_sum():
         logging.error(e, exc_info=True)
         raise InvalidUsage()
     return ResponseJson.to_json()
+

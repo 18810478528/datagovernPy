@@ -110,10 +110,10 @@ class ReportsSupplementCO(object):
                 name = ''
                 for head_name, head_context in s_context.items():
                     if head_name.startswith('Heading'):
-                        head_context_split = head_context.split(word_split)
+                        head_context_split = [i for i in head_context.split(word_split) if i]
                         # 如果是短标题
-                        if (len(head_context_split) < 2) and \
-                                head_context.split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'pm']:
+                        if (len(head_context_split) <= 2) and \
+                                head_context_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'pm']:
                             name = ontology_word_split.join(
                                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
                                  for word in head_context_split])

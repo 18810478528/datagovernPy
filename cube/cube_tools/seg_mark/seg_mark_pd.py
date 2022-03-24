@@ -91,7 +91,7 @@ class SegMarkPD(object):
         document = Document(content)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
-            if 'Heading' in style_name:
+            if 'Heading' in style_name or 'Title' in style_name:
                 continue
             text = paragraph.text.replace(" ", "").replace("\n", "")
             if '--' in text and '/=' in text:

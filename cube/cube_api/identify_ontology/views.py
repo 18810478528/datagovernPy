@@ -72,37 +72,6 @@ def get_data_element():
     return ResponseJson.to_json({'data_element': data_element_file})
 
 
-@identify_ontology_blue.route('/docx_four_sign', methods=['POST'])
-def identify_docx_four_sign():
-    """识别docx四标
-    :return:
-    """
-    try:
-        # 获取参数
-        request_json = request.get_data()
-        request_dict = json.loads(request_json)
-        para_data = request_dict.get('para_data')
-        para_obj=request_dict.get('para_obj')
-        co_uuid = request_dict.get('co_uuid')
-        semantic_label = request_dict.get('projection_name')
-        data_element_file = request_dict.get('projection_version')
-        # # 文件
-        # store_path = BasePathConfig.upload_path
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # download_file_path = store_path + data_element_file.split('/')[-1]
-        # fast_obj.download_file(data_element_file, download_file_path)
-        # # 四标
-        # upload_identification_path = store_path + 'data' + '12345.docx'
-        # four_sign_obj = FourSign(co_uuid, download_file_path)
-        # four_sign_obj.word_to_list()
-        # identification_file = fast_obj.upload_filename(upload_identification_path)
-        # indexing_file = ''
-    except Exception as e:
-        logging.error(e, exc_info=True)
-        raise InvalidUsage()
-    return ResponseJson.to_json({'file': 'group1/M00/01/43/CgAugmHC24qAbtU6AAViXrV7e0Q84.xlsx'})
-
-
 @identify_ontology_blue.route('/docx_four_sign_label', methods=['POST'])
 def identify_docx_four_sign_label():
     """四标_标签

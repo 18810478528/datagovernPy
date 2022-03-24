@@ -36,6 +36,9 @@ class IndexLabel(object):
         for para in document.paragraphs:
             # print(para.style.name)
             if para.style.name == 'Title':
+                title_object = self.get_title_object(para.text)
+                if title_object is None:
+                    continue
                 first_dict = {'base_message': self.remove_punctuation(para.text),
                               'date_source': '盆地==构造带==构造.单元==区块==井',
                               'date': self.get_title_object(para.text),
@@ -90,6 +93,8 @@ class IndexLabel(object):
         """获取标题对象名
         """
         title_split = title_text.split(word_split)
+        if '井./o_.+' not in title_split:
+            return None
         object_index = title_split.index('井./o_.+')
         pre_word, words = '', []
         for i in range(1, 4):

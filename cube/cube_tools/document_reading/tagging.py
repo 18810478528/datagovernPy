@@ -7,8 +7,6 @@
 @software: PyCharm & Python 3.7
 @file: read_word_table.py
 @time: 2021/12/31 16:36
-<<<<<<< HEAD
-=======
 2022年3月21日增加修改标识   增加备注
 """
 from io import BytesIO

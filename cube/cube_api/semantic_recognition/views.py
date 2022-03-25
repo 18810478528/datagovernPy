@@ -60,18 +60,17 @@ def identify_docx_para_data():
         semantic_label = request_dict.get('semantic')
         file_uuid = request_dict.get('file_id')
         # 文件处理
-        # store_path = BasePathConfig.upload_path
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # download_file_path = store_path + mark_file.split('/')[-1]
-        # fast_obj.download_file(mark_file, download_file_path)
-        download_file_path = r'C:\Users\huzhe\Desktop\abc.docx'
+        store_path = BasePathConfig.upload_path
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        download_file_path = store_path + mark_file.split('/')[-1]
+        fast_obj.download_file(mark_file, download_file_path)
         # 调用函数
         data_obj = IdentifyParaData(semantic_label, ontology_label)
         data_obj.docx_handle(download_file_path, file_uuid)
         collection_name = file_uuid + '_para'
         # 移除文件
-        # if os.path.exists(download_file_path):
-        #     os.remove(download_file_path)
+        if os.path.exists(download_file_path):
+            os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

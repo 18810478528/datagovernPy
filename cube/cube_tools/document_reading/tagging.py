@@ -158,7 +158,7 @@ class FourSignTag(object):
                 new_file.add_paragraph('。'.join(sentence_list))
         # new_file.save('456.docx')
         output = BytesIO()
-        document.save(output)
+        new_file.save(output)
         output.seek(0)
         save_bytes = output.getvalue()
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)

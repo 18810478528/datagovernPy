@@ -80,6 +80,13 @@ class IdentifyParaData(object):
                             del heading_dict[heading]
                 else:
                     heading_dict[paragraph_style] = text
+            # 表格标记
+            if text.startswith('$$$$'):
+                table_mark = 0
+            elif text.startswith('$$$'):
+                table_mark = 1
+                normal_words, normal_list = [], []
+                continue
             # 遇到正文
             if paragraph_style == 'Normal':
                 # 两段相同

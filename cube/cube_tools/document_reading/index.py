@@ -40,7 +40,7 @@ class IndexLabel(object):
                 if title_object is None:
                     continue
                 first_dict = {'base_message': self.remove_punctuation(para.text),
-                              'date_source': '盆地==构造带==构造.单元==区块==井',
+                              'date_source': '盆地==构造带==构造.单元==区块==井==井号',
                               'date': self.get_title_object(para.text),
                               'index': self.remove_punctuation(para.text)}
                 result_list.append(first_dict)

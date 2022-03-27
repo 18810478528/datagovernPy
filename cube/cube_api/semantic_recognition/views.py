@@ -89,7 +89,7 @@ def get_node_relate_sum():
         semantic = request_dict.get('semantic')
         # 调用函数
         get_obj = GetNodeRelatedSum(semantic)
-        get_obj.get_main(co_uuid)
+        get_obj.get_main()
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

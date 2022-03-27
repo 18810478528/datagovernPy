@@ -91,7 +91,10 @@ class IdentifyKnowledge(object):
                 # 两段相同
                 if text == pre_paragraph:
                     continue
-                pre_paragraph = text
+                if '$$$' in text:
+                    pass
+                else:
+                    pre_paragraph = text
                 # 每句
                 has_ontology = 0   # 有无识别到本体
                 for sentence in text.split('。'):
@@ -133,19 +136,22 @@ class IdentifyKnowledge(object):
                 if (text.startswith('$$$$') and has_ontology == 0) or \
                         (normal_list and has_ontology == 0 and
                          (table_mark == 0 and (len(normal_words) > 8 and len(text) > 140))):
-                    # 保存到mongo
-                    data_modify = dict()
-                    data_modify['name'] = '无'
-                    s_context_dict = heading_dict.copy()
-                    s_context_dict["Normal"] = '-&-'.join(normal_list)
-                    data_modify['s_context'] = s_context_dict
-                    data_modify['s_words'] = []
-                    data_modify['insert_context'] = []
-                    identify_res.append(data_modify)
-                    # 清空正文
-                    normal_words, normal_list = [], []
-                    # print(s_context_dict)
-                    # print('===============================')
+                    if normal_list == ['$$$$./pd.||']:
+                        pass
+                    else:
+                        # 保存到mongo
+                        data_modify = dict()
+                        data_modify['name'] = '无'
+                        s_context_dict = heading_dict.copy()
+                        s_context_dict["Normal"] = '-&-'.join(normal_list)
+                        data_modify['s_context'] = s_context_dict
+                        data_modify['s_words'] = []
+                        data_modify['insert_context'] = []
+                        identify_res.append(data_modify)
+                        # 清空正文
+                        normal_words, normal_list = [], []
+                        # print(data_modify)
+                        # print('===============================')
                 # 表格结束
                 if text.startswith('$$$$'):
                     normal_words, normal_list = [], []

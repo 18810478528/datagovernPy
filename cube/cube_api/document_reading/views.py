@@ -31,7 +31,7 @@ def identify_docx_four_sign():
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
-        project_label_name = 'COJT_10_2_Project_1_1_tagging'
+        project_label_name = co_uuid+'_Project_'+projection_version+'_tagging'
         four_sign_obj = FourSignTag(download_file_path, project_label_name, para_data)
         remote_id = four_sign_obj.tagging()
         if os.path.exists(download_file_path):

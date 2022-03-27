@@ -65,10 +65,11 @@ class SemanticWebRelated(object):
         if len(real_words) <= array_combination_len:
             return None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
+        real_words1 = real_words.copy()
         if len(real_words) >= real_words_max_len:
             real_words = real_words[:real_words_max_len]
         real_words_array = self.array_combination([word for word, major in real_words])
-        return real_words, real_words_array
+        return real_words1, real_words_array
 
     def related_cql(self, words):
         """关联语句

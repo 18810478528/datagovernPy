@@ -23,7 +23,7 @@ class IndexLabel(object):
 
     # 去除字符串的标点符号
     def remove_punctuation(self, text):
-        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j'
+        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】'
         text = re.sub(r'[{}]+'.format(punctuation), '', text)
         # print(text.strip())
         return text.strip()
@@ -51,7 +51,7 @@ class IndexLabel(object):
                 # print(result_data_source)
                 for data_source in result_data_source:
                     res_dict = {}
-                    res_dict['date_source'] = data_source
+                    res_dict['date_source'] = data_source.split('【')[0]
                     # print(data_source)
                     res_dict['date'] = self.get_data(para.text, data_source)
                     none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)

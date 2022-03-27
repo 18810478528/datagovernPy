@@ -14,7 +14,7 @@ class GetNodeRelatedSum(object):
         self.graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
         self.semantic = semantic
 
-    def get_main(self, co_label_name):
+    def get_main(self):
         node_score_dict = {}
         cql_str = "match (n:%s) where n.sum>0 return collect(n.name) as name" % self.semantic
         data = self.graph.run(cql_str).data()[0]
@@ -31,7 +31,7 @@ class GetNodeRelatedSum(object):
         #     json_str = json.dumps(node_score_dict, ensure_ascii=False)
         #     f.write(json_str)
         mongo_obj = MongoDBOP()
-        mongo_obj.insert_json_list(co_label_name+'_node_relate', [node_score_dict])
+        mongo_obj.insert_json_list(self.semantic+'_node_relate', [node_score_dict])
 
 
 if __name__ == '__main__':

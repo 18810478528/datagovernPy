@@ -14,11 +14,12 @@ from cube.utils.para import ontology_word_split
 
 not_center_words = ['井', '井筒', '深度', '钻井', '测试']
 not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进', '钻井.地质.设计']
+special_title_words = ['日志', '日数据', '月志', '月数据']
 
 array_combination_len = 5        # 组合元素个数
 real_words_max_len = 10          # 去语义网的词的最大个数
-center_in_origin_score = 0.01     # 中心词在原文出现的重要度
-max_related_score = 0.01         # 最小关联度
+center_in_origin_score = 0     # 中心词在原文出现的重要度
+max_related_score = 0.009         # 最小关联度
 origin_special_score = 1.2       # 查找本体专业词分数
 origin_general_score = 0.8       # 查找本体通用词分数
 min_contain_num = 3              # 本体需要满足最少包含几个词
@@ -34,9 +35,10 @@ class SemanticWebRelated(object):
         self.semantic = semantic
         words_dict_obj = RedisBaseOP()
         self.base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
-        with open(BasePathConfig.root_path+'/cube/cube_tools/semantic_recognition/node_score.json', 'r', encoding='utf-8') as f:
-            node_relate_score = json.load(f)
-        self.node_relate_score = node_relate_score
+        # with open(BasePathConfig.root_path+'/cube/cube_tools/semantic_recognition/node_score.json', 'r', encoding='utf-8') as f:
+        #     node_relate_score = json.load(f)
+        # self.node_relate_score = node_relate_score
+        self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
 
     @staticmethod
     def array_combination(list1):
@@ -87,11 +89,19 @@ class SemanticWebRelated(object):
         index = 0
         for word in words:
             if index == 0:
-                cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
-                          "with r.sum as f".format(self.semantic, word, center)
+                if word == center:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with 0.01 as f".format(self.semantic, word, center)
+                else:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with r.sum as f".format(self.semantic, word, center)
             else:
-                cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
-                          "with r.sum+f as f".format(self.semantic, word, center)
+                if word == center:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with 0.01+f as f".format(self.semantic, word, center)
+                else:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with r.sum+f as f".format(self.semantic, word, center)
             cql_list.append(cql_min)
             index += 1
         cql_str = '\n'.join(cql_list) + " return f"
@@ -107,14 +117,27 @@ class SemanticWebRelated(object):
                 center_words[word] = score+center_in_origin_score
         return center_words
 
+    @staticmethod
+    def special_heading_handle(heading_words):
+        """特殊标题处理
+        """
+        for word in special_title_words:
+            if word in heading_words:
+                return [(word, max_related_score)]
+        return []
+
     def semantic_web_related(self, original_words, important_words, combine_words):
         """语义网关联相关词
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
         real_words, real_words_array = self.get_real_words(words)
+        # 有特殊标题，特别处理
+        center_words = self.special_heading_handle(heading_words)
         if real_words is None:
             return None, None
+        elif center_words:
+            return real_words, center_words
         graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
         # 递增查看最相关点
         center_words_dict = {}
@@ -135,7 +158,6 @@ class SemanticWebRelated(object):
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in ['b_', 'o_', 'po', 'v_', 'pm']:
                     continue
-                # score = round((data[word][0]/self.node_relate_score[word])*2, 5)
                 # 记录能得到该词的所有点
                 words_set = center_words_dict.get(word, None)
                 if words_set is None:
@@ -240,7 +262,11 @@ class FindOntology(object):
             # 个数必须大于3
             if original_len < min_contain_num:
                 continue
-            original_score = sum(original.values())
+            # 必须有一个专业词
+            original_values = original.values()
+            if len([i for i in original_values if i == origin_special_score]) == 0:
+                continue
+            original_score = sum(original_values)
             # original中有标题里的词+
             for i in original:
                 if i in head_words:

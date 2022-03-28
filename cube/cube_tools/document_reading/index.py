@@ -50,13 +50,13 @@ class IndexLabel(object):
             # 遇到标题重新积累original_words
             if 'Heading' in para.style.name:
                 if heading_dict:
-                    heading_dict[para.style.name] = text
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
                     heading_copy = heading_dict.copy()
                     for heading in heading_copy:
                         if heading > para.style.name:
                             del heading_dict[heading]
                 else:
-                    heading_dict[para.style.name] = text
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
             # print(heading_dict)
             # 获取每句话的标识
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
@@ -81,8 +81,7 @@ class IndexLabel(object):
         columns_map = {'base_message': '基本信息', 'date_source': '数据元', 'date': '数据', 'index': '位置'}
         res.rename(columns=columns_map, inplace=True)
         store_path = BasePathConfig.upload_path
-        file_path = 'index3.csv'
-        # file_path = store_path + 'index.csv'
+        file_path = store_path + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', index=False)
         res_path = self.fast_obj.upload_filename(file_path)
         return res_path

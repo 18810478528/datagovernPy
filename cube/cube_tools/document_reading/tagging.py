@@ -37,6 +37,7 @@ class FourSignTag(object):
         self.b_identify_dict_list = list(b_identify_mongo_obj.get_json_list(identify_label_name, ['paramName', 'dataMeta']))
         # 识别字典列表
         self.identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
+        # print(self.identify_dict_list)
 
     def sentence_special(self, sentence, para):
         word_list = sentence.split('.||')
@@ -75,7 +76,7 @@ class FourSignTag(object):
                 i = 2
                 for item in center_elem:
                     match2 = item.split('==')[-i]
-                    re_str1 = r'%s==.*%s' % (match2, para)
+                    re_str1 = r'%s==.*%s$' % (match2, para)
                     # # print('match2', re_str1)
                     data1 = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(re_str1, regex=True)]['dataMeta'].to_list()
                     if len(data1) == 1:
@@ -120,54 +121,54 @@ class FourSignTag(object):
                 text = paragraph.text.replace(" ", "").replace("\n", "")
                 if text == '$$$./pd.||':
                     continue
+                if text == '$$$$./pd.||':
+                    continue
                 sentence_list = []
                 for sentence in text.split('。'):
-                    # 如果识别结果包含这段话
+                    # 如果识别不结果包含这段话
                     if not self.identify_dict_list:
                         continue
-                    identify_res_now = self.identify_dict_list[identify_res_index]
-                    identify_res_normal = identify_res_now['s_context']['Normal']
-                    none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', sentence)
-                    none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', identify_res_normal)
-                    # 如果匹配到这句话
-                    # print(1, none_pd_sentence)
-                    # print(2, none_pd_res_normal)
-                    if none_pd_sentence in none_pd_res_normal:
-                        # 获取这句话得pp
-                        pp_list = self.get_para_pp(sentence)
-                        # 循环这句话中的pp
-                        for word in pp_list:
-                            # 如果pp在 res['s_word']
-                            if word.split('.')[-1] in identify_res_now['s_words']:
-                                data_elem = self.get_data_elem(identify_res_now['name'], word, sentence)
-                                if data_elem:
-                                    sentence = self.get_identity(sentence, data_elem, word)
-                                    if data_elem not in sentence:
-                                        # print(word)
-                                        # print(sentence)
-                                        sentence = sentence.replace(word.split('.')[-1], word.split('.')[-1] + '【' + data_elem + '】')
-                            else:
-                                continue
-                    # 添加句子
-                    # # print(sentence)
+                    for item in self.identify_dict_list:
+                        normal = item['s_context']['Normal']
+                        none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', sentence)
+                        none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
+                        # 如果匹配到这句话
+                        if none_pd_sentence in none_pd_res_normal:
+                            print(1, none_pd_sentence)
+                            print(2, none_pd_res_normal)
+                            print('y')
+                            # 获取这句话得pp
+                            pp_list = self.get_para_pp(sentence)
+                            # 循环这句话中的pp
+                            for word in pp_list:
+                                # 如果pp在 res['s_word']
+                                if word.split('.')[-1] in item['s_words']:
+                                    data_elem = self.get_data_elem(item['name'], word, sentence)
+                                    if data_elem:
+                                         #sentence = self.get_identity(sentence, data_elem, word)
+                                        sentence = sentence.replace(word.split('.')[-1],
+                                                                word.split('.')[-1] + '【' + data_elem + '】')
+                                    # if data_elem not in sentence:
+                                    #     # print(word)
+                                    #     # print(sentence)
+                                    #     sentence = sentence.replace(word.split('.')[-1], word.split('.')[-1] + '【' + data_elem + '】')
+                                    #     print('res', sentence)
+                                else:
+                                    continue
+                        else:
+                            continue
+                if sentence not in sentence_list:
                     sentence_list.append(sentence)
-                    # 如果已经将识别结果循环完
-                    if identify_res_index == len(self.identify_dict_list)-1:
-                        self.identify_dict_list = []
-                        continue
-                    # 如果是末尾，下一个字典
-                    if identify_res_normal.endswith(none_pd_sentence):
-                        identify_res_index += 1
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        #new_file.save('456.docx')
-        output = BytesIO()
-        new_file.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
-        return remote_file_id
+        new_file.save('456.docx')
+        # output = BytesIO()
+        # new_file.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
+        # return remote_file_id
 
     def get_identity(self, sentence, data_elem, word):
         date_list = []
@@ -184,8 +185,11 @@ class FourSignTag(object):
         # 获取最近的pd
         # # # print(date_list)
         for element in date_list:
-            # # print(date_list)
-            pp_index = date_list.index(word)
+            # print(date_list)
+            if word in date_list:
+                pp_index = date_list.index(word)
+            else:
+                continue
             if './pd' in element:
                 pd_index = date_list.index(element)
                 if abs(pp_index - pd_index) <= 3:

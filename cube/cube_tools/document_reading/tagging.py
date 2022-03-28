@@ -100,7 +100,7 @@ class FourSignTag(object):
         # # print(match_list)
         return match_list
 
-    def tagging1(self):
+    def tagging(self):
         """打标注
         """
         # 读文件
@@ -167,7 +167,7 @@ class FourSignTag(object):
         remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
         return remote_file_id
 
-    def tagging(self):
+    def tagging1(self):
         """打标注
         """
         # 读文件
@@ -196,7 +196,7 @@ class FourSignTag(object):
                     identify_res_now = self.identify_dict_list[identify_res_index]
                     identify_res_normal = identify_res_now['s_context']['Normal']
                     none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', sentence)
-                    none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', identify_res_normal)
+                    none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', identify_res_normal).replace('-&-$$$$./pd.||', '')
                     # 如果匹配到这句话
                     # print(1, none_pd_sentence)
                     # print(2, none_pd_res_normal)
@@ -225,18 +225,18 @@ class FourSignTag(object):
                         self.identify_dict_list = []
                         continue
                     # 如果是末尾，下一个字典
-                    if identify_res_normal.endswith(none_pd_sentence):
+                    if none_pd_res_normal.endswith(none_pd_sentence):
                         identify_res_index += 1
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('456.docx')
-        output = BytesIO()
-        new_file.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
-        return remote_file_id
+        new_file.save('456.docx')
+        # output = BytesIO()
+        # new_file.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
+        # return remote_file_id
 
     def get_identity(self, sentence, data_elem, word):
         date_list = []
@@ -274,7 +274,7 @@ class FourSignTag(object):
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\test100.docx'
     major = FourSignTag(docx_path, 'COJT_10_5_Project_1_0_tagging', 'df1fa76cfa8c46b898eb7b93b8ea27fb_para')
-    major.tagging1()
+    major.tagging()
     # a = '阻流环.%深度./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 句子
     # 传入整句话 返回距离数据源 最近的pd  str
     # b = '盆地==构造带==构造.单元==局部.构造.名称'    # 标注

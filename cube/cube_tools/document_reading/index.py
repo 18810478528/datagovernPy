@@ -35,10 +35,15 @@ class IndexLabel(object):
         # 记录位置字典
         heading_dict = {}
         # 循环每个段落 每句话
+        title_obj = ''
         for para in document.paragraphs:
             # print(para.style.name)
             if para.style.name == 'Title':
                 title_object = self.get_title_object(para.text)
+                if '井史' in para.text:
+                    title_obj = '钻井井史'
+                else:
+                    title_obj = '完井报告'
                 if title_object is None:
                     continue
                 first_dict = {'base_message': self.remove_punctuation(para.text),
@@ -48,6 +53,15 @@ class IndexLabel(object):
                 result_list.append(first_dict)
             text = para.text.replace(" ", "").replace("\n", "")
             # 遇到标题重新积累original_words
+            if 'Title' in para.style.name:
+                if heading_dict:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
+                    heading_copy = heading_dict.copy()
+                    for heading in heading_copy:
+                        if heading > para.style.name:
+                            del heading_dict[heading]
+                else:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
             if 'Heading' in para.style.name:
                 if heading_dict:
                     heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
@@ -57,7 +71,14 @@ class IndexLabel(object):
                             del heading_dict[heading]
                 else:
                     heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
-            # print(heading_dict)
+                source = '=='.join(heading_dict.values())
+                prefix = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程=='
+                first_dict = {
+                              'date_source': prefix + title_obj + '=='+ source,
+                              'date': '##',
+                              'index': '##'}
+                result_list.append(first_dict)
+
             # 获取每句话的标识
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
             if result_data_source:
@@ -132,7 +153,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('456.docx')
+    handler = IndexLabel('4.9_1标注.docx')
     # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
     # res = fast_obj.upload_filename('标识标注.docx')
     # print(res)

@@ -100,11 +100,15 @@ class FourSignTag(object):
         pp_list = para.split('||')
         match_list = []
         for word in pp_list:
-            if "./pp." in word and word != '--./pp.':
-                match_list.append(word.split('./')[0].replace('%', ''))
+            if "./pp" in word or "./t_" in word:
+                # print(word)
+                if '--' in word:
+                    continue
+                else:
+                    match_list.append(word.split('./')[0].replace('%', ''))
             else:
                 continue
-        # # print(match_list)
+        print(match_list)
         return match_list
 
     def tagging(self):
@@ -183,14 +187,14 @@ class FourSignTag(object):
                         sentence_list.append(sentence)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('4.9_1标注.docx')
-        output = BytesIO()
-        new_file.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
-        return remote_file_id
+        new_file.save('4.10标注.docx')
+        # output = BytesIO()
+        # new_file.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
+        # return remote_file_id
 
     def tagging1(self):
         """打标注

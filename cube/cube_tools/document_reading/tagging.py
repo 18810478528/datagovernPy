@@ -70,20 +70,21 @@ class FourSignTag(object):
         # 如果没有  说明属性上提  取中心词的父 + pp
         if not data:
             # 2 匹配中心词结尾的
-            center_elem = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s$' % center, regex=True)]['dataMeta'].to_list()
+            center_elems = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(r'%s$' % center, regex=True)]['dataMeta'].to_list()
             # 可能会匹配到多个   切割中中心词的父做拼接
-            if center_elem:
-                i = 2
-                for item in center_elem:
-                    match2 = item.split('==')[-i]
-                    re_str1 = r'%s==.*%s$' % (match2, para)
-                    # # print('match2', re_str1)
-                    data1 = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(re_str1, regex=True)]['dataMeta'].to_list()
-                    if len(data1) == 1:
-                        # # print(data1)
-                        return data1[0]
-                    if len(data1) > 1:
-                        i += 1
+            if center_elems:
+                elem_item_record = []
+                for center_elem in center_elems:
+                    center_elem_split = center_elem.split('==')
+                    for index in range(len(center_elem_split)-1, 1, -1):
+                        elem_item = '=='.join(center_elem_split[:index])
+                        if elem_item in elem_item_record:
+                            continue
+                        re_str1 = r'%s==.*%s$' % (elem_item, para)
+                        data1 = self.tag_dict_list[self.tag_dict_list.dataMeta.str.contains(re_str1, regex=True)]['dataMeta'].to_list()
+                        if len(data1) == 1:
+                            return data1[0]
+                        elem_item_record.append(elem_item)
         else:
             return data[0]
 

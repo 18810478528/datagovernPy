@@ -63,13 +63,14 @@ class SemanticWebRelated(object):
                     real_words[word] = major
         # 必须有至少4个词去
         if len(real_words) <= array_combination_len:
-            return None, None
+            return None, None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         real_words1 = real_words.copy()
         if len(real_words) >= real_words_max_len:
             real_words = real_words[:real_words_max_len]
         real_words_array = self.array_combination([word for word, major in real_words])
-        return real_words1, real_words_array
+        semantic_words_len = len(real_words)
+        return real_words1, real_words_array, semantic_words_len
 
     def related_cql(self, words):
         """关联语句
@@ -132,7 +133,7 @@ class SemanticWebRelated(object):
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
-        real_words, real_words_array = self.get_real_words(words)
+        real_words, real_words_array, semantic_words_len = self.get_real_words(words)
         # 有特殊标题，特别处理
         center_words = self.special_heading_handle(heading_words)
         if real_words is None:
@@ -168,12 +169,11 @@ class SemanticWebRelated(object):
                     center_words_dict[word] = words_set
         # 计算相关点的相关度
         center_words = {}
-        words_len = len(words)
         for center_word, words_set in center_words_dict.items():
             cql_str = self.related_score_cql(center_word, words_set)
             data = graph.run(cql_str).data()[0]
             relate_rate = round(data['f']/self.node_relate_score[center_word], 5)
-            set_len = round(len(words_set)/words_len, 3)
+            set_len = round(len(words_set)/semantic_words_len, 3)
             score = round(set_len*relate_rate, 5)
             if score >= max_related_score:
                 center_words[center_word] = score

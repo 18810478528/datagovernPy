@@ -24,7 +24,7 @@ class Pretreatment(object):
     def __init__(self):
         # self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
 
-        self.file = '坨斜XX井完井地质总结报告.docx'
+        self.file = '样例井1钻井井史.docx'
         # redis
         redis_obj = RedisBaseOP()
         # 基础词
@@ -38,17 +38,11 @@ class Pretreatment(object):
         # 缺失的单位
         self.missing_unit = ['m/台月', '台月', '只', '元/只', '元', 'm/筒']
         # 标题等级依据
-<<<<<<< HEAD
-        self.secondary_title_feature = ['一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、', '九、', '十、', '十一、']
-        self.level_3_title_feature = ['（一）', '（二）', '（三）', '（四）', '（五）', '（六）', '（七）', '（八）', '（九）', '（十）']
-        self.level_4_titles_feature = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.']
-=======
         self.level_1 = ['一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、', '九、', '十、', '十一、']
         self.level_2 = ['（一）', '（二）', '（三）', '（四）', '（五）', '（六）', '（七）', '（八）', '（九）', '（十）']
         self.level_3 = ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.',
                         '1、', '2、', '3、', '4、', '5、', '6、', '7、', '8、', '9、', '10、']
         self.level_4 = ['（1）', '（2）', '（3）', '（4）', '（5）', '（6）', '（7）', '（8）', '（9）', '（10）']
->>>>>>> dev
         self.unit = ['。']
 
     def main_function(self):
@@ -62,7 +56,6 @@ class Pretreatment(object):
         # 所有part得类型和数据   {类型：文本内容/文本对象}
         article_list = []
         type_list = []
-<<<<<<< HEAD
         for block in self.iter_block_items(input_file):
             type_list.append(block.style.name)
             # 正文处理 标题处理  Table Normal
@@ -89,11 +82,11 @@ class Pretreatment(object):
                 print(part)
                 if title == part and item == article_list[0]:
                     output_file_data.add_heading(part, level=0)
-                elif any(list_element in part for list_element in self.secondary_title_feature) and len(part) < 38:
+                elif any(list_element in part for list_element in self.level_1) and len(part) < 38:
                     output_file_data.add_heading(part, level=1)
-                elif any(list_element in part for list_element in self.level_3_title_feature) and len(part) < 38:
+                elif any(list_element in part for list_element in self.level_2) and len(part) < 38:
                     output_file_data.add_heading(part, level=2)
-                elif any(list_element in part for list_element in self.level_4_titles_feature) and len(part) < 38:
+                elif any(list_element in part for list_element in self.level_3) and len(part) < 38:
                     output_file_data.add_heading(part, level=3)
                 else:
                     output_file_data.add_paragraph(part)
@@ -147,7 +140,6 @@ class Pretreatment(object):
             # 其他 类型  直接跳过
             else:
                 continue
-=======
         for paragraph in input_file.paragraphs:
             print(paragraph.style.name)
         # for block in self.iter_block_items(input_file):
@@ -234,7 +226,6 @@ class Pretreatment(object):
         #     # 其他 类型  直接跳过
         #     else:
         #         continue
->>>>>>> dev
         output_file_data.save('./data.docx')
         output_file_knowledge.save('./knowledge.docx')
         print(article_list)

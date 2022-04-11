@@ -32,11 +32,18 @@ class IndexLabel(object):
         # 标签标引
         result_list = []
         document = Document(self.file_path)
+        # 记录位置字典
+        heading_dict = {}
         # 循环每个段落 每句话
+        title_obj = ''
         for para in document.paragraphs:
             # print(para.style.name)
             if para.style.name == 'Title':
                 title_object = self.get_title_object(para.text)
+                if '井史' in para.text:
+                    title_obj = '钻井井史'
+                else:
+                    title_obj = '完井报告'
                 if title_object is None:
                     continue
                 first_dict = {'base_message': self.remove_punctuation(para.text),
@@ -44,7 +51,34 @@ class IndexLabel(object):
                               'date': self.get_title_object(para.text),
                               'index': self.remove_punctuation(para.text)}
                 result_list.append(first_dict)
-            # print(para.text)
+            text = para.text.replace(" ", "").replace("\n", "")
+            # 遇到标题重新积累original_words
+            if 'Title' in para.style.name:
+                if heading_dict:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
+                    heading_copy = heading_dict.copy()
+                    for heading in heading_copy:
+                        if heading > para.style.name:
+                            del heading_dict[heading]
+                else:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
+            if 'Heading' in para.style.name:
+                if heading_dict:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
+                    heading_copy = heading_dict.copy()
+                    for heading in heading_copy:
+                        if heading > para.style.name:
+                            del heading_dict[heading]
+                else:
+                    heading_dict[para.style.name] = ''.join(re.findall(r'[\u4e00-\u9fa5]', text))
+                source = '=='.join(heading_dict.values())
+                prefix = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程=='
+                first_dict = {
+                              'date_source': prefix + title_obj + '=='+ source,
+                              'date': '##',
+                              'index': '##'}
+                result_list.append(first_dict)
+
             # 获取每句话的标识
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
             if result_data_source:
@@ -55,7 +89,7 @@ class IndexLabel(object):
                     # print(data_source)
                     res_dict['date'] = self.get_data(para.text, data_source)
                     none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)
-                    res_dict['index'] = self.remove_punctuation(none)
+                    res_dict['index'] = str(heading_dict)
                     result_list.append(res_dict)
                     # 第一列特殊处理
                     # if len(result_list) == 1:
@@ -87,6 +121,7 @@ class IndexLabel(object):
                 if abs(source_index - pd_index) <= 3:
                     data = element.split('./pd')[0]
                     # print(date)
+                    data = re.sub(r'[【](.*?)[】]', '', data)
         return data
 
     def get_title_object(self, title_text):
@@ -118,11 +153,12 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('./456.docx')
+    handler = IndexLabel('4.9_1标注.docx')
     # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
     # res = fast_obj.upload_filename('标识标注.docx')
     # print(res)
     handler.read_label()
+    # handler.get_index()
     # handler.remove_punctuation('钻井./b_.+.||井史./pp.+.||样例井./o_.+.||1./pd.||井./o_.+.||')
     # handler.get_title_object('钻井./b_.+.||井史./pp.+.||样例井./o_.+.||1./pd.||井./o_.+.||')
     # a = '井别【盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程==交井==单井.基础.信息==钻井.地质.信息==设计.井别】./pp.+.||--./pp.||，./fh.||注气井./pd，./fh.||'

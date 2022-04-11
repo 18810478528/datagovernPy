@@ -183,7 +183,6 @@ class FourSignTag(object):
                         sentence_list.append(sentence)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('4.9_1标注.docx')
         output = BytesIO()
         new_file.save(output)
         output.seek(0)

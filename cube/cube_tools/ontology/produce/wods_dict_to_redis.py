@@ -94,7 +94,25 @@ class WordsToRedis(object):
             words_dict[concept] = co_branch_split.join(concept_synonym_list)
         self.merge_dict('synonym_words', words_dict)
 
+    def unit_of_measure(self):
+        """计量单位
+        """
+        base_data = self.data[self.data['category'] == '计量单位']
+        base_data['type_code'] = 1
+        words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
+        self.merge_dict('unit_words', words_dict)
+
+    def canonical_words(self):
+        """规范值
+        """
+        base_data = self.data[self.data['category'] == '规范值类']
+        base_data['type_code'] = 1
+        words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
+        self.merge_dict('canonical_words', words_dict)
+
     def attribute_words_dict(self, attribute):
+        """其他属性
+        """
         base_data = self.data[self.data[attribute] != '']
         words_dict = base_data.set_index(['concept'])[attribute].to_dict()
         self.merge_dict('%s_words' % attribute, words_dict)
@@ -109,6 +127,10 @@ class WordsToRedis(object):
                 self.type_code_special()
             elif attribute == 'synonym':
                 self.synonym()
+            elif attribute == 'measure_unit':
+                self.unit_of_measure()
+            elif attribute == 'canonical':
+                self.canonical_words()
             else:
                 self.attribute_words_dict(attribute)
 

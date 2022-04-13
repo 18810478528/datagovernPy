@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
@@ -8,12 +9,19 @@ from cube.utils.para import co_branch_split
 class WordsToRedis(object):
     """词典保存到redis
     """
-    def __init__(self, co_label_name):
+    def __init__(self, co_label_name, **kwargs):
         self.redis_obj = RedisBaseOP()
         self.co_label_name = co_label_name
         mongo_obj = MongoDBOP()
-        data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special', 'category',
-                                                          'importance', 'synonym', 'frequency', 'part_speech'])
+        # 是否是初始化过程传入了数据地址
+        data_path = kwargs.get('data_path', None)
+        if data_path:
+            self.co_label_name = 'CO_dict'
+            data = pd.read_csv(data_path, usecols=['concept', 'type_code', 'special', 'category',
+                                                   'importance', 'synonym', 'frequency', 'part_speech'])
+        else:
+            data = mongo_obj.get_to_dataframe(co_label_name, ['concept', 'type_code', 'special', 'category',
+                                                              'importance', 'synonym', 'frequency', 'part_speech'])
         data.replace(r'[(（《].*?[》）)]', np.nan, regex=True, inplace=True)
         data.replace(r'\.|。|\s|[\r\n]', '', regex=True, inplace=True)
         data.dropna(subset=['concept'], inplace=True)

@@ -35,7 +35,7 @@ class DevelopmentConfig(Config):
 # 定义生产模式的配置
 class ProductionConfig(Config):
     DEBUG = False
-    LOG_LEVEL = logging.ERROR
+    LOG_LEVEL = logging.INFO
 
 
 app_mode = {

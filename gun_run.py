@@ -6,6 +6,7 @@ from initialization import Initialization
 init_obj = Initialization()
 init_obj.nacos_initialization()
 init_obj.dir_initialization()
+init_obj.words_dict_initialization()
 
 import gevent.monkey
 gevent.monkey.patch_all()

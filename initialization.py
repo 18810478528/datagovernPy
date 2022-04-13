@@ -3,6 +3,9 @@ import os
 
 import nacos
 
+from config import BasePathConfig
+from cube.cube_tools.ontology.produce.wods_dict_to_redis import WordsToRedis
+
 
 class Initialization(object):
     """初始化
@@ -48,4 +51,11 @@ class Initialization(object):
         :return:
         """
         self.client.add_config_watcher(self.data_id, self.group, self.nacos_initialization)
+
+    @staticmethod
+    def words_dict_initialization():
+        """初始化词典
+        """
+        words_obj = WordsToRedis('none', data_path=BasePathConfig.root_path+r'/data/data1.csv')
+        words_obj.words_to_redis(['type_code', 'measure_unit'])
 

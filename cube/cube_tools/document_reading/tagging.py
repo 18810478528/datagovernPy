@@ -140,7 +140,7 @@ class FourSignTag(object):
                     for val in self.base_message_list.items():
                         for item in val[1]:
                             if item in self.remove_punctuation(paragraph.text):
-                                para_s = '盆地==构造带==构造.单元==区块==井'
+                                para_s = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
                                 if val[0] == '井史':
                                     para_source = '钻井井史'
                                     res = '【' + para_s + '==' + para_source + '==' + item + '】'

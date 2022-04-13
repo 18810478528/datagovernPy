@@ -137,8 +137,17 @@ class FourSignTag(object):
                     continue
                 sentence_list = []
                 for sentence in text.split('。'):
+                    # print(sentence)
+                    if '井号' in sentence:
+                        val_source = '【盆地==构造带==构造.单元==区块==井==井号】'
+                        result = paragraph.text.replace('井号', '井号' + val_source)
+                        sentence_list.append(result)
                     for val in self.base_message_list.items():
                         for item in val[1]:
+                            # if item == '井号':
+                            #     val_source = '盆地==构造带==构造.单元==区块==井==井号'
+                            #     result = paragraph.text.replace(item, item + val_source)
+                            #     sentence_list.append(result)
                             if item in self.remove_punctuation(paragraph.text):
                                 para_s = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
                                 if val[0] == '井史':
@@ -187,6 +196,7 @@ class FourSignTag(object):
                         sentence_list.append(sentence)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
+        # new_file.save('11.docx')
         output = BytesIO()
         new_file.save(output)
         output.seek(0)
@@ -324,7 +334,7 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'钻井井史样例井1井17_数据标注.docx'
+    docx_path = r'456.docx'
     major = FourSignTag(docx_path, 'COJT_10_5_Project_1_0_tagging', '88c98242a07640298a050451ef85683c_para')
     major.tagging()
     # a = '阻流环.%深度./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 句子

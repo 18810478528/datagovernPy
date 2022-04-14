@@ -5,6 +5,7 @@ import nacos
 
 from config import BasePathConfig
 from cube.cube_tools.ontology.produce.wods_dict_to_redis import WordsToRedis
+from get_config import GetNacosYaml
 
 
 class Initialization(object):
@@ -37,14 +38,13 @@ class Initialization(object):
         """
         # get config
         if os.path.exists('nacos_conf.json'):
+            get_obj = GetNacosYaml()
             config_text = self.client.get_config(self.data_id, self.group)
-            config_text = config_text.replace('\r', '')
             if os.path.exists('manage'):
-                with open('manage/config.py', 'w') as f:
-                    f.write(config_text)
+                conf_path = 'manage/config.py'
             else:
-                with open('config.py', 'w') as f:
-                    f.write(config_text)
+                conf_path = 'config.py'
+            get_obj.get_nacos_yaml(conf_path, config_text)
 
     def nacos_add_watcher(self):
         """nacos观察者

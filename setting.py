@@ -2,7 +2,7 @@ import logging
 from concurrent_log_handler import ConcurrentRotatingFileHandler
 from redis import StrictRedis
 
-from config import BasePathConfig, RedisConfig
+from config import BasePathConfig, RedisConfig, LoggingConfig
 
 
 class Config:
@@ -51,7 +51,8 @@ def setup_log(config_name):
     logging.basicConfig(level=app_mode[config_name].LOG_LEVEL)  # 调试debug级
     # 创建日志记录器，指明日志保存的路径、每个日志文件的最大大小、保存的日志文件个数上限
     file_log_handler = ConcurrentRotatingFileHandler(BasePathConfig.logs_path + "log.log",
-                                                     maxBytes=1024 * 1024 * 30, backupCount=10)
+                                                     maxBytes=LoggingConfig.maxBytes,
+                                                     backupCount=LoggingConfig.backup_count)
     # 创建日志记录的格式 日志等级 输入日志信息的文件名 行数 日志信息
     formatter = logging.Formatter('%(asctime)s %(levelname)s %(filename)s:%(lineno)d %(message)s')
     # 为刚创建的日志记录器设置日志记录格式

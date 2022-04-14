@@ -3,7 +3,6 @@ import os
 
 import nacos
 
-from config import BasePathConfig
 from cube.cube_tools.ontology.produce.wods_dict_to_redis import WordsToRedis
 from get_config import GetNacosYaml
 
@@ -56,6 +55,7 @@ class Initialization(object):
     def words_dict_initialization():
         """初始化词典
         """
+        from config import BasePathConfig
         words_obj = WordsToRedis('none', data_path=BasePathConfig.root_path+r'/data/data1.csv')
         words_obj.words_to_redis(['type_code', 'measure_unit'])
 

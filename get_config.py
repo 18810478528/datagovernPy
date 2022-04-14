@@ -36,7 +36,7 @@ class GetNacosYaml(object):
         mongo_dict = yaml_config_dict['mongo']
         mongo_db_config = "class MongoDBConfig:{0}" \
                           "host = '{1}'{0}" \
-                          "port = {2}{0}" \
+                          "port = '{2}'{0}" \
                           "user = '{3}'{0}" \
                           "pwd = '{4}'{0}" \
                           "db = '{5}'{0}" \
@@ -47,7 +47,9 @@ class GetNacosYaml(object):
         redis_config = "class RedisConfig:{0}" \
                        "host = '{1}'{0}" \
                        "port = {2}{0}" \
-                       "pwd = '{3}'\n\n\n".format(line_feed, redis_dict['host'], redis_dict['port'], redis_dict['pwd'])
+                       "db = {3}{0}" \
+                       "pwd = '{4}'\n\n\n".format(line_feed, redis_dict['host'], redis_dict['port'],
+                                                  redis_dict['db'], redis_dict['pwd'])
         fast_dict = yaml_config_dict['FastDF']
         fast_config = "class FastDfsConfig:{0}" \
                       "host = '{1}'{0}" \
@@ -83,7 +85,7 @@ class GetNacosYaml(object):
                               "'datefmt': '[%Y-%m-%d %H:%M:%S %z]','class': 'logging.Formatter'}}}"
         gunicorn_dict = yaml_config_dict['gunicorn']
         gunicorn_config = "class GunicornConfig:{0}" \
-                          "bind = '0.0.0.0:'+ProjectConfig.port+ProjectConfig.port{0}" \
+                          "bind = '0.0.0.0:'+ProjectConfig.port{0}" \
                           "debug = {1}{0}" \
                           "daemon = {2}{0}" \
                           "workers = {3}{0}" \

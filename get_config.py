@@ -37,6 +37,7 @@ class GetNacosYaml(object):
         redis_dict = yaml_config_dict['redis']
         RedisConfig.host = redis_dict['host']
         RedisConfig.port = redis_dict['port']
+        RedisConfig.db = redis_dict['db']
         RedisConfig.pwd = redis_dict['pwd']
         # fastDF
         fast_dict = yaml_config_dict['FastDF']

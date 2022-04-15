@@ -27,7 +27,7 @@ class GraphDBConfig:
 
 class MongoDBConfig:
     host = '10.0.46.53'
-    port = '27017'
+    port = 27017
     user = 'admin'
     pwd = 'Bmzt2016_admin'
     db = 'data_db_govern'
@@ -37,7 +37,6 @@ class MongoDBConfig:
 class RedisConfig:
     host = '10.0.46.130'
     port = 46379
-    db = 15
     pwd = 'Bmzt2016_redis'
 
 
@@ -58,7 +57,7 @@ class LoggingConfig:
 
 
 class GunicornConfig:
-    bind = '0.0.0.0:'+ProjectConfig.port
+    bind = '0.0.0.0:'+ProjectConfig.port+ProjectConfig.port
     debug = True
     daemon = True
     workers = 2

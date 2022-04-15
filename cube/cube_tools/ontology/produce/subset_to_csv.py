@@ -60,7 +60,11 @@ class GetSubset(GraPhBase):
         """
         id_list1 = self.get_node_all_related_min(node_name)
         id_list2 = self.get_node_all_related_min('井设计')
-        id_list = list(set(id_list1+id_list2))
+        if node_name == '钻井.工程':
+            id_list3 = self.get_node_all_related_min('地质.录井')
+        else:
+            id_list3 = []
+        id_list = list(set(id_list1+id_list2+id_list3))
         # 插入
         mongo_obj = MongoDBOP()
         data = mongo_obj.get_to_dataframe(self.co_label_name, co_head)

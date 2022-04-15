@@ -32,7 +32,7 @@ class Initialization(object):
             if '__' not in key and os.path.exists(own_path) == 0:
                 os.mkdir(own_path)
 
-    def nacos_initialization(self):
+    def nacos_initialization(self, *args):
         """配置文件初始化
         :return:
         """
@@ -40,17 +40,13 @@ class Initialization(object):
         if os.path.exists('nacos_conf.json'):
             get_obj = GetNacosYaml()
             config_text = self.client.get_config(self.data_id, self.group)
-            if os.path.exists('manage'):
-                conf_path = 'manage/config.py'
-            else:
-                conf_path = 'config.py'
-            get_obj.get_nacos_yaml(conf_path, config_text)
+            get_obj.get_nacos_yaml(config_text)
 
     def nacos_add_watcher(self):
         """nacos观察者
         :return:
         """
-        self.client.add_config_watcher(self.data_id, self.group, self.nacos_initialization)
+        self.client.add_config_watchers(self.data_id, self.group, [self.nacos_initialization])
 
     @staticmethod
     def words_dict_initialization():

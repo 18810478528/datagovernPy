@@ -35,8 +35,8 @@ def docx_pretreatment_table():
         pretreatment_file_obj.write_word()
         result = pretreatment_file_obj.write_word()
         # 使用完移除文件
-        os.remove(pretreatment_file_path)
-
+        if os.path.exists(pretreatment_file_path):
+            os.remove(pretreatment_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

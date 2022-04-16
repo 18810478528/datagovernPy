@@ -37,7 +37,7 @@ class MongoDBConfig:
 class RedisConfig:
     host = '10.0.46.130'
     port = 46379
-    db = 5
+    db = 15
     pwd = 'Bmzt2016_redis'
 
 

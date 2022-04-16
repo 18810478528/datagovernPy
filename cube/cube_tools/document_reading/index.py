@@ -44,15 +44,14 @@ class IndexLabel(object):
         # 循环每个段落 每句话
         title_obj = ''
         for para in document.paragraphs:
-            # print(para.style.name)
-            # if para.style.name == 'Title':
-            #     title_object = self.get_title_object(para.text)
-            #     if '井史' in para.text:
-            #         title_obj = '钻井井史'
-            #     else:
-            #         title_obj = '完井报告'
-            #     if title_object is None:
-            #         continue
+            if para.style.name == 'Title':
+                title_object = self.get_title_object(para.text)
+                if '井史' in para.text:
+                    title_obj = '钻井井史'
+                else:
+                    title_obj = '完井报告'
+                if title_object is None:
+                    continue
                 # first_dict = {'base_message': self.remove_punctuation(para.text),
                 #               'date_source': '盆地==构造带==构造.单元==区块==井==井号',
                 #               'date': self.get_title_object(para.text),
@@ -60,6 +59,7 @@ class IndexLabel(object):
                 # result_list.append(first_dict)
             text = para.text.replace(" ", "").replace("\n", "")
             # 遇到标题重新积累original_words
+            title_str = ''
             if 'Title' in para.style.name:
                 # print(para.text)
                 if heading_dict:
@@ -80,9 +80,9 @@ class IndexLabel(object):
                 else:
                     heading_dict[para.style.name] = self.get_original(text)
                 source = '=='.join(heading_dict.values())
-                prefix = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程=='
+                prefix = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
                 first_dict = {
-                              'date_source': prefix + title_obj + '=='+ source,
+                              'date_source': prefix + '==' + title_obj + '==' + source,
                               'date': '##',
                               'index': '##'}
                 result_list.append(first_dict)
@@ -120,12 +120,12 @@ class IndexLabel(object):
         columns_map = {'bass_message': '基本信息', 'date_source': '数据元', 'date': '数据', 'index': '位置'}
         res.rename(columns=columns_map, inplace=True)
         store_path = BasePathConfig.upload_path
-        # file_path = 'index77.csv'
-        # res.to_csv(file_path, encoding='utf-8-sig', index=False)
-        file_path = store_path + 'index.csv'
+        file_path = 'index88.csv'
         res.to_csv(file_path, encoding='utf-8-sig', index=False)
-        res_path = self.fast_obj.upload_filename(file_path)
-        return res_path
+        # file_path = store_path + 'index.csv'
+        # res.to_csv(file_path, encoding='utf-8-sig', index=False)
+        # res_path = self.fast_obj.upload_filename(file_path)
+        # return res_path
 
     def get_data(self, sentence, source):
         data_list = sentence.split('||')

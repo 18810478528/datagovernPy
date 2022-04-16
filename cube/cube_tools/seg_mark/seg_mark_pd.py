@@ -19,7 +19,7 @@ class SegMarkPD(object):
         sentence_words = [i.replace(special_split, '') for i in sentence.split(word_split) if i]
         if 'pp' in sentence and (re.search(r'[(].*[)]\.\/pd', sentence) or 'pd' not in sentence):
             if 2 <= len(sentence_words) <= 3:
-                if sentence_words[-1].split(type_code_split)[-1] == 'pp' or \
+                if sentence_words[-1].split(type_code_split)[-1] == 'pp' or\
                         sentence_words[-2].split(type_code_split)[-1] == 'pp':
                     return True
             elif len(sentence_words) == 1:
@@ -84,11 +84,11 @@ class SegMarkPD(object):
         """mark文档标注数据
         :return: 保存标注文件
         """
-        suffix = 'docx'
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        content_buffer = fast_obj.download_buffer(mark_file)
-        content = BytesIO(content_buffer)
-        document = Document(content)
+        # suffix = 'docx'
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # content_buffer = fast_obj.download_buffer(mark_file)
+        # content = BytesIO(content_buffer)
+        document = Document(mark_file)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
             if 'Heading' in style_name or 'Title' in style_name:
@@ -101,17 +101,29 @@ class SegMarkPD(object):
             else:
                 text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
                 cx_text = self.paragraph_seg_mark_pd(text)
+            # paragraph.text = cx_text
+            # 解决参数独占一小句问题
+            if ':' in cx_text and './pp' not in cx_text:
+                my_list = []
+                my_str = ''
+                cx_sp = cx_text.split('||')
+                for sp in cx_sp:
+                    sp_2 = sp.split('./')[0]
+                    my_list.append(sp_2)
+                cx_text = ''.join(my_list)
+                cx_text = cx_text.replace(':', './pp.||').replace('，', './pd.||，./fh.||')
             paragraph.text = cx_text
+            print(paragraph.text)
         output = BytesIO()
-        document.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
-        return remote_file_id
+        document.save('456.docx')
+        # document.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        # return remote_file_id
 
 
 if __name__ == '__main__':
-    mark_file = r'C:\Users\huzhe\Downloads\mark.docx'
-    pd_file = r'C:\Users\huzhe\Downloads\mark_pd.docx'
+    mark_file = '123.docx'
     seg_obj = SegMarkPD()
     seg_obj.docx_seg_mark_pd(mark_file)

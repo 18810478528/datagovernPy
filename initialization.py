@@ -55,3 +55,4 @@ class Initialization(object):
         words_obj = WordsToRedis('none', data_path=BasePathConfig.root_path+r'/data/data1.csv')
         words_obj.words_to_redis(['type_code', 'measure_unit'])
 
+

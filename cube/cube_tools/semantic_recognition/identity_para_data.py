@@ -5,6 +5,7 @@ import re
 from docx import Document
 
 from config import MongoDBConfig
+from cube.cube_tools.semantic_recognition.func import SemanticPara
 from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
@@ -34,7 +35,7 @@ class IdentifyParaData(object):
                     # 组合词中的基础词没有词性，所以特殊处理
                     if combine_split in word:
                         combine_words.append(word)
-                    elif type_code in ['b_', 'o_', 'po', 'v_', 'pm']:
+                    elif type_code in SemanticPara.type_code_list:
                         important_words.append(word)
         combine_words = '.'.join(combine_words)
         important_words = set(important_words)

@@ -46,7 +46,7 @@ class StandaloneApplication(BaseApplication):
 
 
 if __name__ == "__main__":
-    init_obj.nacos_add_watcher()
+    # init_obj.nacos_add_watcher()
     StandaloneApplication(app).run()
 
 

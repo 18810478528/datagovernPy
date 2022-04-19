@@ -43,8 +43,8 @@ class SemanticWebRelated(object):
             major = self.major_dict.get(word, None)
             # 重度>0,重度<0但词性是pp
             if major:
-                if ((major > 0) and self.base_dict.get(word, '') not in ['pd', 'a_']) \
-                        or (self.base_dict.get(word, '') in ['pp', 't_'] and len(word) > 1):
+                if len(word) > 1 and ((self.base_dict.get(word, '') not in ['pd', 'a_'])
+                                      or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
         # 必须有至少4个词去
         if len(real_words) <= SemanticPara.array_combination_len:
@@ -132,8 +132,6 @@ class SemanticWebRelated(object):
             cql_str = self.related_cql(words_array)
             data = graph.run(cql_str).data()[0]
             data = data['name']
-            if '单井' in data:
-                a = 1
             # 关联出的点，按关联度排序
             for word in data:
                 major = self.major_dict.get(word, 0)
@@ -142,8 +140,8 @@ class SemanticWebRelated(object):
                 if (word in SemanticPara.not_center_words) or (major < 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
-                # if (word not in important_words) and (word not in combine_words):
-                #     continue
+                if (word not in important_words) and (word not in combine_words):
+                    continue
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in SemanticPara.type_code_list:
                     continue

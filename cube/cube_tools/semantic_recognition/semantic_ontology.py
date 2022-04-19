@@ -44,7 +44,7 @@ class SemanticWebRelated(object):
             # 重度>0,重度<0但词性是pp
             if major:
                 if ((major > 0) and self.base_dict.get(word, '') not in ['pd', 'a_']) \
-                        or self.base_dict.get(word, '') == 'pp':
+                        or (self.base_dict.get(word, '') in ['pp', 't_'] and len(word) > 1):
                     real_words[word] = major
         # 必须有至少4个词去
         if len(real_words) <= SemanticPara.array_combination_len:
@@ -132,6 +132,8 @@ class SemanticWebRelated(object):
             cql_str = self.related_cql(words_array)
             data = graph.run(cql_str).data()[0]
             data = data['name']
+            if '单井' in data:
+                a = 1
             # 关联出的点，按关联度排序
             for word in data:
                 major = self.major_dict.get(word, 0)

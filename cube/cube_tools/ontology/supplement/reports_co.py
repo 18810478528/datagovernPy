@@ -1,4 +1,5 @@
 from datetime import datetime
+import random
 
 import pandas as pd
 
@@ -14,11 +15,14 @@ class ReportsSupplementCO(object):
         self.co_label_name = co_label_name   # 要补充的本体
         self.identify_collection = identify_collection  # 识别结果
         self.now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        self.random_num = random.randint(0, 50)
 
     def get_co_row(self,  para_words, name):
         """拼接一行本体
         """
         row_id = datetime.now().strftime('%Y%m%d%H%M%S%f')
+        row_id = row_id+str(self.random_num)
+        self.random_num += 1
         concept, condition = [name], []
         # 获取概念
         para_words_len = len(para_words)

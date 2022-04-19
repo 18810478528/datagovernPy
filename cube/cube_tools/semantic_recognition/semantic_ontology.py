@@ -43,8 +43,8 @@ class SemanticWebRelated(object):
             major = self.major_dict.get(word, None)
             # 重度>0,重度<0但词性是pp
             if major:
-                if ((major > 0) and self.base_dict.get(word, '') not in ['pd', 'a_']) \
-                        or self.base_dict.get(word, '') == 'pp':
+                if len(word) > 1 and ((self.base_dict.get(word, '') not in ['pd', 'a_'])
+                                      or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
         # 必须有至少4个词去
         if len(real_words) <= SemanticPara.array_combination_len:

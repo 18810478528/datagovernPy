@@ -1,56 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-import re
 
 from docx import Document
 
 from config import MongoDBConfig
-from cube.cube_tools.semantic_recognition.func import SemanticPara
+from cube.cube_tools.semantic_recognition.func import IdentifyBase
 from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.base_func1 import TypeJudgment
-from cube.utils.para import word_split, type_code_split, combine_split, special_split
-from cube.utils.re_expression import word_combine_split_re
+from cube.utils.para import word_split
 
 
-class IdentifyKnowledge(object):
+class IdentifyKnowledge(IdentifyBase):
     """语义识别
     """
     def __init__(self, semantic, co_label_name):
         self.semantic = semantic
         self.co_label_name = co_label_name
-
-    @staticmethod
-    def get_document_important_words(document):
-        """获取文档中所有重要词
-           在后面的步骤中，找出中心点后要判断在文中有没有出现过
-        """
-        combine_words, important_words = [], []
-        for paragraph in document.paragraphs:
-            text = paragraph.text.replace(" ", "").replace("\n", "").replace(special_split, '')
-            for value in text.split(word_split):
-                if type_code_split in value:
-                    word, type_code = value.split(type_code_split)[0], value.split(type_code_split)[1]
-                    # 组合词中的基础词没有词性，所以特殊处理
-                    if combine_split in word:
-                        combine_words.append(word)
-                    elif type_code in SemanticPara.type_code_list:
-                        important_words.append(word)
-        combine_words = '.'.join(combine_words)
-        important_words = set(important_words)
-        return important_words, combine_words
-
-    @staticmethod
-    def get_text_words(text):
-        """获取文本基础词
-        """
-        words = []
-        for value in re.split(word_combine_split_re, text):
-            word = value.split(type_code_split)[0]
-            if (len(word) == 1) or TypeJudgment.is_chinese(word) == 0 or word == '':
-                continue
-            words.append(word)
-        return words
 
     def docx_handle(self, docx_path, file_id):
         """识别word文档

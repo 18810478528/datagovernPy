@@ -64,43 +64,43 @@ class GunicornConfig:
     timeout = 1000
     loglevel = 'error'
     worker_class = 'gevent'
-    logconfig_dict = {'version': 1,
-                      'disable_existing_loggers': False,
-                      'root':
-                          {'level': 'INFO',
-                           'handlers': ['console']},
-                      'loggers':
-                          {'gunicorn.error':
-                               {'level': 'ERROR',
-                                'handlers': ['error_file'],
-                                'propagate': 1,'qualname': 'gunicorn.error'},
-                           'gunicorn.access':
-                               {'level': 'INFO',
-                                'handlers': ['access_file'],
-                                'propagate': 0,'qualname':
-                                    'gunicorn.access'}},
-                      'handlers':
-                          {'error_file':
-                               {'class': 'logging.handlers.RotatingFileHandler',
-                                'maxBytes': LoggingConfig.maxBytes,
-                                'backupCount': LoggingConfig.backup_count,
-                                'encoding': 'utf8',
-                                'formatter': 'generic',
-                                'filename': BasePathConfig.logs_path + 'error.log'},
-                           'access_file':
-                               {'class': 'logging.handlers.RotatingFileHandler',
-                                'maxBytes': LoggingConfig.maxBytes,
-                                'backupCount': LoggingConfig.backup_count,
-                                'encoding': 'utf8',
-                                'formatter': 'generic',
-                                'filename': BasePathConfig.logs_path + 'access.log'},
-                           'console':
-                               {'class': 'logging.StreamHandler','level': 'INFO','formatter': 'generic'}
-                           },
-                      'formatters': {
-                          'generic': {'format': '[%(process)d] [%(asctime)s] %(levelname)s [%(filename)s:%(lineno)s] %(message)s',
-                                      'datefmt': '[%Y-%m-%d %H:%M:%S %z]',
-                                      'class': 'logging.Formatter'}
-                          }
-                      }
+    # logconfig_dict = {'version': 1,
+    #                   'disable_existing_loggers': False,
+    #                   'root':
+    #                       {'level': 'INFO',
+    #                        'handlers': ['console']},
+    #                   'loggers':
+    #                       {'gunicorn.error':
+    #                            {'level': 'ERROR',
+    #                             'handlers': ['error_file'],
+    #                             'propagate': 1,'qualname': 'gunicorn.error'},
+    #                        'gunicorn.access':
+    #                            {'level': 'INFO',
+    #                             'handlers': ['access_file'],
+    #                             'propagate': 0,'qualname':
+    #                                 'gunicorn.access'}},
+    #                   'handlers':
+    #                       {'error_file':
+    #                            {'class': 'logging.handlers.RotatingFileHandler',
+    #                             'maxBytes': LoggingConfig.maxBytes,
+    #                             'backupCount': LoggingConfig.backup_count,
+    #                             'encoding': 'utf8',
+    #                             'formatter': 'generic',
+    #                             'filename': BasePathConfig.logs_path + 'error.log'},
+    #                        'access_file':
+    #                            {'class': 'logging.handlers.RotatingFileHandler',
+    #                             'maxBytes': LoggingConfig.maxBytes,
+    #                             'backupCount': LoggingConfig.backup_count,
+    #                             'encoding': 'utf8',
+    #                             'formatter': 'generic',
+    #                             'filename': BasePathConfig.logs_path + 'access.log'},
+    #                        'console':
+    #                            {'class': 'logging.StreamHandler','level': 'INFO','formatter': 'generic'}
+    #                        },
+    #                   'formatters': {
+    #                       'generic': {'format': '[%(process)d] [%(asctime)s] %(levelname)s [%(filename)s:%(lineno)s] %(message)s',
+    #                                   'datefmt': '[%Y-%m-%d %H:%M:%S %z]',
+    #                                   'class': 'logging.Formatter'}
+    #                       }
+    #                   }
 

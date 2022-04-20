@@ -33,7 +33,7 @@ def test():
 
 
 @admin_blue.route('/health/live')
-def test():
+def health_live():
     return 'UP'
 
 

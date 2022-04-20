@@ -32,7 +32,7 @@ class GetNodeRelatedSum(object):
         #     json_str = json.dumps(node_score_dict, ensure_ascii=False)
         #     f.write(json_str)
         mongo_obj = MongoDBOP()
-        # mongo_obj.insert_json_list(self.semantic+'_node_relate', [node_score_dict])
+        mongo_obj.insert_json_list(self.semantic+'_node_relate', [node_score_dict])
         print(node_score_dict)
 
 

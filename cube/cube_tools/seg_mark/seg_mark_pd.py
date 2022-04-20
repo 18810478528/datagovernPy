@@ -88,7 +88,7 @@ class SegMarkPD(object):
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         content_buffer = fast_obj.download_buffer(mark_file)
         content = BytesIO(content_buffer)
-        document = Document(mark_file)
+        document = Document(content)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
             if 'Heading' in style_name or 'Title' in style_name:

@@ -16,7 +16,7 @@ class WordsToRedis(object):
         # 是否是初始化过程传入了数据地址
         data_path = kwargs.get('data_path', None)
         if data_path:
-            self.co_label_name = 'CO_dict'
+            self.co_label_name = 'co_dict'
             data = pd.read_csv(data_path, usecols=['concept', 'type_code', 'special', 'category',
                                                    'importance', 'synonym', 'frequency', 'part_speech'])
         else:
@@ -145,5 +145,5 @@ class WordsToRedis(object):
 
 if __name__ == '__main__':
     words_tool = RedisBaseOP()
-    words = words_tool.get_hash('words_dict_test', 'base_special_words')
-    print(words)
+    words = words_tool.get_hash('words_dict', 'unit_words')
+    print(words['米'])

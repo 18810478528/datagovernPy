@@ -58,3 +58,4 @@ class IdentifyBase(object):
                 continue
             words.append(word)
         return words
+

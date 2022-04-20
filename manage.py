@@ -14,7 +14,6 @@ app = create_app(mode_name=ProjectConfig.mode_name)
 # 实例化Manager
 # manage = Manager(app)
 
-
 if __name__ == '__main__':
     app.run(host=ProjectConfig.host, port=ProjectConfig.port)
 

@@ -11,8 +11,8 @@ class GetNacosYaml(object):
         yaml_config_dict = yaml.load(content, yaml.FullLoader)
         # base_path
         base_path_dict = yaml_config_dict['base_path']
-        BasePathConfig.logs_path = base_path_dict['logs_path']
-        BasePathConfig.upload_path = base_path_dict['upload_path']
+        BasePathConfig.logs_path = BasePathConfig.root_path+base_path_dict['logs_path']
+        BasePathConfig.upload_path = BasePathConfig.root_path+base_path_dict['upload_path']
         # mysql
         mysql_dict = yaml_config_dict['mysql']
         MysqlConfig.host = mysql_dict['host']

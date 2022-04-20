@@ -32,6 +32,11 @@ def test():
     return render_template('test.html')
 
 
+@admin_blue.route('/health/live')
+def test():
+    return 'UP'
+
+
 @admin_blue.route('/business', methods=['GET', 'POST', 'PUT'])
 def business_admin():
     """业务管理

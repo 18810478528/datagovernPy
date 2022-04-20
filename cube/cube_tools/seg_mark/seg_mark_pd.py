@@ -84,10 +84,10 @@ class SegMarkPD(object):
         """mark文档标注数据
         :return: 保存标注文件
         """
-        # suffix = 'docx'
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # content_buffer = fast_obj.download_buffer(mark_file)
-        # content = BytesIO(content_buffer)
+        suffix = 'docx'
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        content_buffer = fast_obj.download_buffer(mark_file)
+        content = BytesIO(content_buffer)
         document = Document(mark_file)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
@@ -118,14 +118,14 @@ class SegMarkPD(object):
                 paragraph.text = self.fix_date(paragraph.text)
             else:
                 paragraph.text = cx_text
-            print(paragraph.text)
+            # print(paragraph.text)
         output = BytesIO()
         # document.save('456.docx')
-        # document.save(output)
-        # output.seek(0)
-        # save_bytes = output.getvalue()
-        # remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
-        # return remote_file_id
+        document.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        return remote_file_id
 
     def fix_date(self,text):
         # 非贪婪模式匹配
@@ -160,7 +160,7 @@ class SegMarkPD(object):
         matches__ = pattern__.findall(text)
         # 特殊情况替换处理
         if matches__:
-            print(matches__)
+            # print(matches__)
             res = text
             for item in matches__:
                 if './' not in item.replace('./pd', ''):

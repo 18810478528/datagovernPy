@@ -150,26 +150,26 @@ class SegMark(object):
         word文档分词主函数
         :return: 保存标注文件
         """
-        # suffix = 'docx'
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # content_buffer = fast_obj.download_buffer(raw_file)
-        # content = BytesIO(content_buffer)
-        # document = Document(content)
-        document = Document(raw_file)
+        suffix = 'docx'
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        content_buffer = fast_obj.download_buffer(raw_file)
+        content = BytesIO(content_buffer)
+        document = Document(content)
+        # document = Document(raw_file)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             cx_text = self.paragraph_seg_mark(text)
             paragraph.text = cx_text
-            print(paragraph.text)
+            # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
-        document.save('123.docx')
-        # output = BytesIO()
-        # document.save(output)
-        # output.seek(0)
-        # save_bytes = output.getvalue()
-        # remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
-        # return remote_file_id
+        # document.save('123.docx')
+        output = BytesIO()
+        document.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        return remote_file_id
 
 
 class COSegMark(object):

@@ -120,12 +120,12 @@ class IndexLabel(object):
         columns_map = {'bass_message': '基本信息', 'date_source': '数据元', 'date': '数据', 'index': '位置'}
         res.rename(columns=columns_map, inplace=True)
         store_path = BasePathConfig.upload_path
-        file_path = 'index88.csv'
-        res.to_csv(file_path, encoding='utf-8-sig', index=False)
-        # file_path = store_path + 'index.csv'
+        # file_path = 'index88.csv'
         # res.to_csv(file_path, encoding='utf-8-sig', index=False)
-        # res_path = self.fast_obj.upload_filename(file_path)
-        # return res_path
+        file_path = store_path + 'index.csv'
+        res.to_csv(file_path, encoding='utf-8-sig', index=False)
+        res_path = self.fast_obj.upload_filename(file_path)
+        return res_path
 
     def get_data(self, sentence, source):
         data_list = sentence.split('||')

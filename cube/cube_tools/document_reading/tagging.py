@@ -267,14 +267,14 @@ class FourSignTag(object):
                         identify_res_index += 1
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        new_file.save('456.docx')
-        # output = BytesIO()
-        # new_file.save(output)
-        # output.seek(0)
-        # save_bytes = output.getvalue()
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
-        # return remote_file_id
+        # new_file.save('456.docx')
+        output = BytesIO()
+        new_file.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
+        return remote_file_id
 
     # 去除字符串的标点符号
     def remove_punctuation(self, text):

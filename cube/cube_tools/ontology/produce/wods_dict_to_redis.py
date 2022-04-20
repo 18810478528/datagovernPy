@@ -16,7 +16,7 @@ class WordsToRedis(object):
         # 是否是初始化过程传入了数据地址
         data_path = kwargs.get('data_path', None)
         if data_path:
-            self.co_label_name = 'CO_dict'
+            self.co_label_name = 'co_dict'
             data = pd.read_csv(data_path, usecols=['concept', 'type_code', 'special', 'category',
                                                    'importance', 'synonym', 'frequency', 'part_speech'])
         else:

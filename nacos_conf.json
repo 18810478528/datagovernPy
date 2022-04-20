@@ -1,0 +1,6 @@
+{
+  "server_address": "http://10.66.1.90:8848",
+  "name_space": "public",
+  "data_id": "data-govern-python.yaml",
+  "group": "DEFAULT_GROUP"
+}

@@ -267,7 +267,10 @@ class Pretreatment(object):
                                 # print(table_output[i][j][0])
                                 if j-1 != -1:
                                     if(set(table_output[i][j][3])<set(table_output[i][j-1][3])) and (table_output[i][j-1][1]==0):
-                                         table_output[i][j][5] = table_output[i][j-1][6]
+                                         if table_output[i][j][6] == '':
+                                             table_output[i][j][5]=table_output[i][j-1][0]
+                                         else:
+                                             table_output[i][j][5]=table_output[i][j-1][6]
                                     elif(table_output[i][j][3] ==table_output[i][j-1][3]) and (table_output[i][j][0] ==table_output[i][j-1][0]):
                                          table_output[i][j][5] = table_output[i][j-1][5]
 

@@ -3,6 +3,7 @@ import json
 from py2neo import Graph
 
 from config import GraphDBConfig
+from cube.cube_tools.semantic_recognition.func import SemanticPara
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
 
@@ -22,7 +23,7 @@ class GetNodeRelatedSum(object):
         words_dict_obj = RedisBaseOP()
         base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
         for name in names:
-            if base_dict.get(name, '') not in ['b_', 'o_', 'po', 'v_', 'pm']:
+            if base_dict.get(name, '') not in SemanticPara.type_code_list:
                 continue
             cql_str = "match (s:{0}{{name:'{1}'}})-[r]-(e:{0}) return sum(r.sum) as score".format(self.semantic, name)
             score = self.graph.run(cql_str).data()[0]['score']
@@ -34,6 +35,7 @@ class GetNodeRelatedSum(object):
         mongo_obj.insert_json_list(self.semantic+'_node_relate', [node_score_dict])
 
 
+
 if __name__ == '__main__':
-    r_obj = GetNodeRelatedSum('COJT_SGN_10_3_1')
+    r_obj = GetNodeRelatedSum('COZJ_SGN_10_9_1')
     r_obj.get_main()

@@ -6,6 +6,7 @@ from initialization import Initialization
 init_obj = Initialization()
 init_obj.nacos_initialization()
 init_obj.dir_initialization()
+init_obj.words_dict_initialization()
 
 import gevent.monkey
 gevent.monkey.patch_all()
@@ -45,6 +46,7 @@ class StandaloneApplication(BaseApplication):
 
 
 if __name__ == "__main__":
+    # init_obj.nacos_add_watcher()
     StandaloneApplication(app).run()
 
 

@@ -34,6 +34,8 @@ class SegMark(object):
         """
         # 去掉段落序号，如（1）
         text = re.sub(pattern3, '', text)
+        # 解决单边括号问题
+        text = re.sub(re.compile(r'^[0-9].*?[）,》,),]'), '', text)
         # 设置长词最大长度
         max_length = 30
         cx_text = ''
@@ -48,6 +50,7 @@ class SegMark(object):
                 try_word = try_word[0:len(try_word) - 1]
             # 截取剩余文本
             text = text[len(try_word):]
+            # print(text)
             len_now = len(text)
             # 如果词库里有词性则加标注
             cx = self.combine_words_dict.get(try_word, "")
@@ -71,6 +74,7 @@ class SegMark(object):
         if other_text:
             other_cx_text = self.double_seg_mark(other_text, word_split, 1)
             cx_text += other_cx_text
+        # print(cx_text)
         return cx_text
 
     def double_seg_mark(self, text, split_fh, seg_type):
@@ -85,7 +89,7 @@ class SegMark(object):
         max_length = 30
         cx_text = ''
         len_now = len(text)
-        # 为解决类似 钻井工.程 的问题
+        # 类似 钻井工.程 的问题
         if len_now == 4 and type_judgment.is_chinese2(text) and self.words_dict.get(text[0:3], None):
             max_length = 2
         r_text = text  # 记录不存在词
@@ -151,12 +155,15 @@ class SegMark(object):
         content_buffer = fast_obj.download_buffer(raw_file)
         content = BytesIO(content_buffer)
         document = Document(content)
+        # document = Document(raw_file)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             cx_text = self.paragraph_seg_mark(text)
             paragraph.text = cx_text
+            # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
+        # document.save('123.docx')
         output = BytesIO()
         document.save(output)
         output.seek(0)
@@ -234,7 +241,7 @@ class COSegMarkDG(object):
             try_word = text[0:max_length]
             # 正向缩短匹配长度，直到只剩一个字符，或全是非中文，结束该轮匹配
             while self.words_dict.get(try_word, "") == '':
-                if len(try_word) == 1 or type_judgment.is_chinese2(try_word) == 0:
+                if len(try_word) == 2 or type_judgment.is_chinese2(try_word) == 0:
                     break
                 try_word = try_word[0:len(try_word) - 1]
             # 截取剩余文本
@@ -295,10 +302,7 @@ class COSegMarkDG(object):
 
 
 if __name__ == "__main__":
+    raw_filename = '钻井井史test_数据预处理.docx'
+    seg_obj = SegMark()
+    seg_obj.word_file_seg_mark(raw_filename)
 
-    raw_path = '../../raw/'
-    raw_filename = '新冠原文.docx'
-    res_path = '../../res/mark/'
-    res_filename = '新冠标注.docx'
-    seg_obj = SegMark(raw_path+raw_filename, res_path+res_filename)
-    seg_obj.word_fen_ci()

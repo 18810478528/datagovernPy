@@ -5,40 +5,20 @@ import re
 from docx import Document
 
 from config import MongoDBConfig
+from cube.cube_tools.semantic_recognition.func import IdentifyBase
 from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
-from cube.utils.para import word_split, type_code_split, combine_split, special_split
+from cube.utils.para import word_split, type_code_split
 from cube.utils.re_expression import word_combine_split_re
 
 
-class IdentifyParaData(object):
+class IdentifyParaData(IdentifyBase):
     """语义识别
     """
     def __init__(self, semantic, co_label_name):
         self.semantic = semantic
         self.co_label_name = co_label_name
-
-    @staticmethod
-    def get_document_important_words(document):
-        """获取文档中所有重要词
-           在后面的步骤中，找出中心点后要判断在文中有没有出现过
-        """
-        combine_words, important_words = [], []
-        for paragraph in document.paragraphs:
-            text = paragraph.text.replace(" ", "").replace("\n", "").replace(special_split, '')
-            text = re.sub(r'--.*?\./pd', '--./pp.||', text)
-            for value in text.split(word_split):
-                if type_code_split in value:
-                    word, type_code = value.split(type_code_split)[0], value.split(type_code_split)[1]
-                    # 组合词中的基础词没有词性，所以特殊处理
-                    if combine_split in word:
-                        combine_words.append(word)
-                    elif type_code in ['b_', 'o_', 'po', 'v_', 'pm']:
-                        important_words.append(word)
-        combine_words = '.'.join(combine_words)
-        important_words = set(important_words)
-        return important_words, combine_words
 
     @staticmethod
     def get_text_words(text):
@@ -57,7 +37,7 @@ class IdentifyParaData(object):
         """
         # 准备工作
         document = Document(docx_path)
-        important_words, combine_words = self.get_document_important_words(document)
+        important_words, combine_words = self.get_document_important_words(document, 1)
         relate_obj = SemanticWebRelated(self.semantic)
         word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)

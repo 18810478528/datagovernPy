@@ -31,6 +31,7 @@ class IdentifyKnowledge(IdentifyBase):
         # 每段
         identify_res = []
         table_mark = 0
+        title_modify = {'name': 'title'}  # 标题
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -121,6 +122,12 @@ class IdentifyKnowledge(IdentifyBase):
                 # 表格结束
                 if text.startswith('$$$$'):
                     normal_words, normal_list = [], []
+            elif paragraph_style == 'Title':
+                if ('钻井' in text) and ('井史' in text):
+                    title_modify['s_words'] = ['钻井.井史']
+                elif ('完井' in text) and ('报告' in text):
+                    title_modify['s_words'] = ['完井.报告']
+        identify_res.append(title_modify)
         # 保存到mongo
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         if identify_res:
@@ -132,9 +139,3 @@ class IdentifyKnowledge(IdentifyBase):
 if __name__ == '__main__':
     recognition_obj = IdentifyKnowledge('COJT_SGN_10_3_1', 'COJT_10_3')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\test.docx', 'first')
-
-
-
-
-
-

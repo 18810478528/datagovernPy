@@ -45,5 +45,5 @@ class RedisBaseOP(object):
 
 if __name__ == '__main__':
     redis_obj = RedisBaseOP()
-    words_dict = redis_obj.get_hash('words_dict', 'base_words')
-    print(words_dict.get('。'))
+    words_dict = redis_obj.get_hash('words_dict', 'combine_words')
+    print(words_dict.get('油层组名称'))

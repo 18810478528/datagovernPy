@@ -56,3 +56,6 @@ class Initialization(object):
         words_obj.words_to_redis(['type_code', 'measure_unit'])
 
 
+if __name__ == '__main__':
+    init_obj = Initialization()
+    init_obj.words_dict_initialization()

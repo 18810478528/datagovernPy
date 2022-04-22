@@ -6,7 +6,7 @@ combine_split_re = r'\.%'
 word_combine_split_re = r'\.%|\.\|\|'
 type_code_split_re = r'\.\/'
 # 正则表达式
-pattern1 = "，|。|？|！|；|："
+pattern1 = "，|。|？|！|；|：|,"
 pattern2 = re.compile(r'[(,（,《].*?[）,》,)]')   # 括号
 # 去掉段落序号
 pattern3 = re.compile(r'^[(（]?([一二三四五六七八九十0-9a-zA-Z]+[、.]?[一二三四五六七八九十0-9a-zA-Z]*\.?)*[)）]?[、.\s．]|'

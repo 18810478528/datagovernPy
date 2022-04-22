@@ -1,3 +1,4 @@
+import time
 from datetime import datetime
 import random
 
@@ -22,10 +23,10 @@ class ReportsSupplementCO(object):
     def get_row_id(self):
         """获取rowid
         """
-        row_id = datetime.now().strftime('%Y%m%d%H%M%S%f')
-        row_id = row_id + str(self.random_num)
+        row_id = int(time.time())
+        row_id = row_id + self.random_num
         self.random_num += 1
-        return row_id
+        return str(row_id)
 
     def co_row_val(self, row_id, concept, type_code, inherit, condition, special_val):
         """拼接一行本体

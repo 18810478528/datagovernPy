@@ -1,5 +1,3 @@
-import json
-
 from py2neo import Graph
 
 from config import GraphDBConfig
@@ -33,7 +31,6 @@ class GetNodeRelatedSum(object):
         #     f.write(json_str)
         mongo_obj = MongoDBOP()
         mongo_obj.insert_json_list(self.semantic+'_node_relate', [node_score_dict])
-
 
 
 if __name__ == '__main__':

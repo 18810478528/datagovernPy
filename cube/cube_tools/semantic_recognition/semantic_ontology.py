@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-import json
 import re
 from itertools import combinations
 
@@ -140,8 +139,8 @@ class SemanticWebRelated(object):
                 if (word in SemanticPara.not_center_words) or (major < 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
-                # if (word not in important_words) and (word not in combine_words):
-                #     continue
+                if (word not in important_words) and (word not in combine_words):
+                    continue
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in SemanticPara.type_code_list:
                     continue

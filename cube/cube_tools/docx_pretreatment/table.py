@@ -24,6 +24,8 @@ class Pretreatment(object):
     def __init__(self):
         # self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
 
+        self.file = '样例井1钻井井史.docx'
+        self.file = 'C:/Users/l/Desktop/文档处理/输入2022.4.7/完井地质总结报告--docx/完井地质总结报告--docx/垦92-斜36井完井地质总结报告.docx'#滨404-斜1.docx 样例井1钻井井史.docx
 
         self.file = 'C:/Users/l/Desktop/文档处理/输入2022.4.7/完井地质总结报告--docx/完井地质总结报告--docx/垦92-斜36井完井地质总结报告.docx'#滨404-斜1.docx 样例井1钻井井史.docx
 

@@ -1,5 +1,3 @@
-import json
-
 from py2neo import Graph
 
 from config import GraphDBConfig

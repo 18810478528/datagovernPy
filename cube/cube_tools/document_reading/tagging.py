@@ -324,6 +324,30 @@ class FourSignTag(object):
                     data = re.sub(r'[【](.*?)[】]', '', data)
         return data
 
+    # 去除字符串的标点符号
+    def remove_punctuation(self, text):
+        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
+        text = re.sub(r'[{}]+'.format(punctuation), '', text)
+        # print(text.strip())
+        return text.strip()
+
+    def get_data(self, sentence, source):
+        data_list = sentence.split('||')
+        # print(date_list)
+        source_index = 0
+        pd_index = 0
+        data = ''
+        for element in data_list:
+            if source in element:
+                source_index = data_list.index(element)
+            if './pd' in element:
+                pd_index = data_list.index(element)
+                if abs(source_index - pd_index) <= 3:
+                    data = element.split('./pd')[0]
+                    # print(date)
+                    data = re.sub(r'[【](.*?)[】]', '', data)
+        return data
+
     def get_identity(self, sentence, data_elem, word):
         date_list = []
         date = ''

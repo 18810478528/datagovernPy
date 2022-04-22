@@ -16,24 +16,55 @@ class ReportsSupplementCO(object):
         self.identify_collection = identify_collection  # 识别结果
         self.now_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         self.random_num = random.randint(0, 50)
+        self.type_code_cn = {v: k for k, v in type_code_dict.items()}
+        self.co_mongo_obj = MongoDBOP()
 
-    def get_co_row(self,  para_words, name):
-        """拼接一行本体
+    def get_row_id(self):
+        """获取rowid
         """
         row_id = datetime.now().strftime('%Y%m%d%H%M%S%f')
-        row_id = row_id+str(self.random_num)
+        row_id = row_id + str(self.random_num)
         self.random_num += 1
+        return row_id
+
+    def co_row_val(self, row_id, concept, type_code, inherit, condition, special_val):
+        """拼接一行本体
+        """
+        co_row = {i: '' for i in co_head}
+        co_row['rowID'] = row_id
+        co_row['concept'] = '--' + concept
+        co_row['co_type'] = self.type_code_cn[type_code]
+        co_row['inherit'] = inherit
+        co_row['condition'] = condition
+        co_row["source"] = '报告补充'
+        co_row["special"] = special_val
+        co_row['type_code'] = type_code
+        co_row['update_time'] = self.now_time
+        return co_row
+
+    def get_co_row(self,  para_words, name):
+        """获取一行本体的值
+        """
+        row_id = self.get_row_id()
         concept, condition = [name], []
         # 获取概念
         para_words_len = len(para_words)
+        # 如果para_words是1个词， concept为本体name该词
         if para_words_len == 1 and ontology_word_split not in para_words[-1].split(type_code_split)[0]:
             concept.extend([word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                             para_words])
             concept = ontology_word_split.join(concept)
+            special_val = 'Y'
+        # 如果para_words是多个词，concept为name
         else:
             concept = ontology_word_split.join(
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
+            # 是否专用
+            if special_split in '.'.join(para_words):
+                special_val = 'Y'
+            else:
+                special_val = 'N'
         # 获取条件
         condition = ''
         if para_words_len > 1:
@@ -43,21 +74,14 @@ class ReportsSupplementCO(object):
             if para_pre_code[-2:] == special_split and para_pre_code[:2] in ['o_', 'po', 'v_', 'pm']:
                 condition = para_pre_word.replace(combine_split, ontology_word_split)
         # 一行本体
-        co_row = {i: '' for i in co_head}
-        co_row['rowID'] = row_id
-        co_row['concept'] = '--'+concept
-        co_row['co_type'] = '参数类'
-        co_row['inherit'] = name
-        co_row['condition'] = condition
-        co_row["source"] = '报告补充'
-        co_row["special"] = 'Y'
-        co_row['type_code'] = 'pp'
-        co_row['update_time'] = self.now_time
+        type_code = 'pp'
+        co_row = self.co_row_val(row_id, concept, type_code, name, condition, special_val)
         return co_row
 
-    def have_name_supplement(self, name, normal_context, s_words):
-        """有识别结果补充
+    def normal_supplement(self, name, normal_context, s_words):
+        """正文补充本体
         """
+        # 是否是表格
         is_table = 0
         if '$$$' in normal_context:
             is_table = 1
@@ -97,48 +121,85 @@ class ReportsSupplementCO(object):
                 pre_word = original_word
         return co_data
 
-    def report_supplement_co(self):
+    def heading_supplement(self, title_name, s_context):
+        """补充标题
+        """
+        co_data = []
+        # # 循环标题
+        as_name = ''   # 标题作为识别结果
+        for head_name, head_context in s_context.items():
+            # 如果是标题
+            if head_name.startswith('Heading'):
+                # word_split切割标题
+                head_context_split = [i for i in head_context.split(word_split) if i]
+                last_type_code = head_context_split[-1].split(type_code_split)[-1].replace(special_split, '')
+                type_code = 'po' if last_type_code in ['pp'] else last_type_code
+                # 将识别结果设置为 标题
+                name = ontology_word_split.join(
+                    [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
+                     for word in head_context_split])
+                # 看在本体中是否已经存在
+                exist_co = self.co_mongo_obj.get_some(self.co_label_name,
+                                                      {'concept': name, 'inherit': title_name},
+                                                      {'id_': 1}, 1)
+                if exist_co:
+                    title_name = name
+                    continue
+                special_val = 'Y' if special_split in head_context else 'N'
+                # 一行本体
+                row_id = self.get_row_id()
+                co_row = self.co_row_val(row_id, name, type_code, title_name, '', special_val)
+                co_data.append(co_row)
+                title_name = name
+                # 如果是短标题, 可以作为识别结果：标题切割小于等于2，且最后的词的词类型为['o_', 'po', 'v_', 'pm']
+                if (len(head_context_split) <= 2) and last_type_code in ['o_', 'po', 'v_', 'pm']:
+                    as_name = name
+        return co_data, as_name
+
+    def report_supplement_co(self, file_id):
         """报告补充主函数
         :return:
         """
         # 获取识别到的知识点和 本体
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         identify_data = mongo_obj.get_to_dataframe(self.identify_collection, ['name', 's_context', 's_words'])
+        # # 获取文章标题
+        title_name = mongo_obj.get_one(self.identify_collection, {"name": "title"}, {'_id': 0, 's_words': 1})
+        if title_name:
+            title_name = title_name['s_words'][0]
         # 循环知识点
         supplement_co = []
         for index, row in identify_data.iterrows():
             name, s_context, s_words = row['name'], row['s_context'], row['s_words']
-            # 如果有识别结果
+            if name == 'title':
+                continue
+            # 标题处理
+            as_name = ''   # 标题可以作为识别结果
+            if title_name:
+                co_data, as_name = self.heading_supplement(title_name, s_context)
+                supplement_co.extend(co_data)
+            # 段落处理
+            # 如果没有识别结果
             if name == '无':
-                # 最短标题作为本体
-                name = ''
-                for head_name, head_context in s_context.items():
-                    if head_name.startswith('Heading'):
-                        head_context_split = [i for i in head_context.split(word_split) if i]
-                        # 如果是短标题
-                        if (len(head_context_split) <= 2) and \
-                                head_context_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'pm']:
-                            name = ontology_word_split.join(
-                                [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
-                                 for word in head_context_split])
-                if name:
-                    co_data = self.have_name_supplement(name, s_context["Normal"], s_words)
+                # 如果标题作为了本体，补充参数
+                if as_name:
+                    co_data = self.normal_supplement(as_name, s_context["Normal"], s_words)
                     if co_data:
                         supplement_co.extend(co_data)
+            # 如果有识别结果，补充参数
             else:
-                co_data = self.have_name_supplement(name, s_context["Normal"], s_words)
+                co_data = self.normal_supplement(name, s_context["Normal"], s_words)
                 if co_data:
                     supplement_co.extend(co_data)
         # 插入mongo
         data = pd.DataFrame(supplement_co)
         data.drop_duplicates(['concept', 'inherit'], keep='first', inplace=True)
-        collection_name = self.co_label_name+'_report'
-        mongo_obj = MongoDBOP()
+        collection_name = file_id+'_supplement'
         mongo_obj.insert_dataframe(collection_name, data)
         return collection_name
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COJT_10_3', 'abcde_knowledge')
-    n_obj.report_supplement_co()
+    n_obj = ReportsSupplementCO('COJZ_10_9', 'abcde_knowledge')
+    n_obj.report_supplement_co('abcde')
 

@@ -18,7 +18,7 @@ class SemanticPara:
     max_related_score = 0.009  # 最小关联度
     origin_special_score = 1.2  # 查找本体专业词分数
     origin_general_score = 0.8  # 查找本体通用词分数
-    min_contain_num = 3  # 本体需要满足最少包含几个词
+    min_contain_num = 4  # 本体需要满足最少包含几个词
     origin_is_head_score = 1.2  # 原文是标题加分
 
 

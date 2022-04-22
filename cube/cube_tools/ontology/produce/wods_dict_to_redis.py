@@ -147,3 +147,4 @@ if __name__ == '__main__':
     words_tool = RedisBaseOP()
     words = words_tool.get_hash('words_dict_test', 'base_special_words')
     print(words)
+

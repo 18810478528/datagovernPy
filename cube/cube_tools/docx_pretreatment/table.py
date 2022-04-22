@@ -24,11 +24,11 @@ class Pretreatment(object):
     def __init__(self):
         # self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
 
-<<<<<<< HEAD
         self.file = '样例井1钻井井史.docx'
-=======
         self.file = 'C:/Users/l/Desktop/文档处理/输入2022.4.7/完井地质总结报告--docx/完井地质总结报告--docx/垦92-斜36井完井地质总结报告.docx'#滨404-斜1.docx 样例井1钻井井史.docx
->>>>>>> origin/dev_lx
+
+        self.file = 'C:/Users/l/Desktop/文档处理/输入2022.4.7/完井地质总结报告--docx/完井地质总结报告--docx/垦92-斜36井完井地质总结报告.docx'#滨404-斜1.docx 样例井1钻井井史.docx
+
         # redis
         redis_obj = RedisBaseOP()
         # 基础词
@@ -291,7 +291,6 @@ class Pretreatment(object):
             # 其他 类型  直接跳过
             else:
                 continue
-<<<<<<< HEAD
         for paragraph in input_file.paragraphs:
             print(paragraph.style.name)
         # for block in self.iter_block_items(input_file):
@@ -381,12 +380,10 @@ class Pretreatment(object):
         output_file_data.save('./data.docx')
         output_file_knowledge.save('./knowledge.docx')
         print(article_list)
-=======
         # for paragraph in input_file.paragraphs:
         #     print(paragraph.style.name)
         #
         # print(article_list)
->>>>>>> origin/dev_lx
 
     def get_type_list(self):
         type_list = []

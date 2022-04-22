@@ -85,7 +85,6 @@ def get_node_relate_sum():
         # 获取参数
         request_json = request.get_data()
         request_dict = json.loads(request_json)
-        co_uuid = request_dict.get('co_uuid')
         semantic = request_dict.get('semantic')
         # 调用函数
         get_obj = GetNodeRelatedSum(semantic)

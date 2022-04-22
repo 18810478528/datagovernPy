@@ -152,8 +152,9 @@ def reports_supplement_co():
         request_dict = json.loads(request_json)
         co_uuid = request_dict.get('co_uuid')
         identify = request_dict.get('identify')
+        file_id = request_dict.get('file_id')
         report_obj = ReportsSupplementCO(co_uuid, identify)
-        collection_name = report_obj.report_supplement_co()
+        collection_name = report_obj.report_supplement_co(file_id)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage()

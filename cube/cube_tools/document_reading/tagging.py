@@ -267,14 +267,62 @@ class FourSignTag(object):
                         identify_res_index += 1
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('456.docx')
-        output = BytesIO()
-        new_file.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
-        return remote_file_id
+        new_file.save('456.docx')
+        # output = BytesIO()
+        # new_file.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, 'docx')
+        # return remote_file_id
+
+    # 去除字符串的标点符号
+    def remove_punctuation(self, text):
+        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
+        text = re.sub(r'[{}]+'.format(punctuation), '', text)
+        # print(text.strip())
+        return text.strip()
+
+    def get_data(self, sentence, source):
+        data_list = sentence.split('||')
+        # print(date_list)
+        source_index = 0
+        pd_index = 0
+        data = ''
+        for element in data_list:
+            if source in element:
+                source_index = data_list.index(element)
+            if './pd' in element:
+                pd_index = data_list.index(element)
+                if abs(source_index - pd_index) <= 3:
+                    data = element.split('./pd')[0]
+                    # print(date)
+                    data = re.sub(r'[【](.*?)[】]', '', data)
+        return data
+
+    # 去除字符串的标点符号
+    def remove_punctuation(self, text):
+        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
+        text = re.sub(r'[{}]+'.format(punctuation), '', text)
+        # print(text.strip())
+        return text.strip()
+
+    def get_data(self, sentence, source):
+        data_list = sentence.split('||')
+        # print(date_list)
+        source_index = 0
+        pd_index = 0
+        data = ''
+        for element in data_list:
+            if source in element:
+                source_index = data_list.index(element)
+            if './pd' in element:
+                pd_index = data_list.index(element)
+                if abs(source_index - pd_index) <= 3:
+                    data = element.split('./pd')[0]
+                    # print(date)
+                    data = re.sub(r'[【](.*?)[】]', '', data)
+        return data
 
     # 去除字符串的标点符号
     def remove_punctuation(self, text):

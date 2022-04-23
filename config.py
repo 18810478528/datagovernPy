@@ -9,6 +9,7 @@ class BasePathConfig:
     static_path = root_path + '/static/'
     logs_path = root_path+'/logs/'
     upload_path = root_path+'/../ontology_data/'
+    data_path = root_path+'/data/'
 
 
 class MysqlConfig:

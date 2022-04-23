@@ -6,6 +6,7 @@ import pandas as pd
 
 from config import MongoDBConfig
 from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import co_head, word_split, type_code_split, combine_split, special_split, type_code_dict, ontology_word_split
 
 
@@ -19,6 +20,8 @@ class ReportsSupplementCO(object):
         self.random_num = random.randint(0, 50)
         self.type_code_cn = {v: k for k, v in type_code_dict.items()}
         self.co_mongo_obj = MongoDBOP()
+        self.para_code = type_code_dict["参数类"]
+        self.time_code = type_code_dict["时间类"]
 
     def get_row_id(self):
         """获取rowid
@@ -47,25 +50,20 @@ class ReportsSupplementCO(object):
         """获取一行本体的值
         """
         row_id = self.get_row_id()
-        concept, condition = [name], []
+        condition = []
         # 获取概念
         para_words_len = len(para_words)
         # 如果para_words是1个词， concept为本体name该词
-        if para_words_len == 1 and ontology_word_split not in para_words[-1].split(type_code_split)[0]:
-            concept.extend([word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
-                            para_words])
-            concept = ontology_word_split.join(concept)
-            special_val = 'Y'
+        para_words_str = '.'.join(para_words)
+        para_words_name = ontology_word_split.join([word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
+                                                    for word in para_words])
+        if special_split not in para_words_str:
+            concept = ontology_word_split.join([name, para_words_name])
         # 如果para_words是多个词，concept为name
         else:
             concept = ontology_word_split.join(
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
-            # 是否专用
-            if special_split in '.'.join(para_words):
-                special_val = 'Y'
-            else:
-                special_val = 'N'
         # 获取条件
         condition = ''
         if para_words_len > 1:
@@ -75,18 +73,14 @@ class ReportsSupplementCO(object):
             if para_pre_code[-2:] == special_split and para_pre_code[:2] in ['o_', 'po', 'v_', 'pm']:
                 condition = para_pre_word.replace(combine_split, ontology_word_split)
         # 一行本体
-        type_code = 'pp'
-        co_row = self.co_row_val(row_id, concept, type_code, name, condition, special_val)
+        type_code = self.para_code
+        co_row = self.co_row_val(row_id, concept, type_code, name, condition, 'Y')
         return co_row
 
-    def normal_supplement(self, name, normal_context, s_words):
+    def normal_supplement(self, name, normal_context, s_words, is_table):
         """正文补充本体
         """
-        # 是否是表格
-        is_table = 0
-        if '$$$' in normal_context:
-            is_table = 1
-        is_para = type_code_dict["参数类"]
+        is_para = [type_code_dict["参数类"], type_code_dict["时间类"]]
         normal_context = normal_context.replace('-&-', '，'+word_split)
         co_data = []
         # 表格，不需要判断参数整体是什么
@@ -102,16 +96,22 @@ class ReportsSupplementCO(object):
                 last_name, last_type_code = last_word.split(type_code_split)[0], last_word.split(type_code_split)[
                     -1].replace(special_split, '')
                 # 遇到pp，判断是否已经存在
-                if last_type_code == is_para and last_name.split(combine_split)[-1] not in s_words:
+                if last_type_code == is_para:
                     co_row = self.get_co_row(table_col_name, name)
                     co_data.append(co_row)
         else:
             # 非表格，循环查找pp
             pre_word, pre_type_code = '', ''
+            # 循环分隔组合词
             for original_word in normal_context.split(word_split):
+                # 组合词、词类型
                 word_code = original_word.split(type_code_split)
                 word, type_code = word_code[0], word_code[-1].replace(special_split, '')
-                if type_code == is_para and word.split(combine_split)[-1] not in s_words:
+                # # 如果是pp，且最后一个词不在s_words中
+                # if type_code == is_para and word.split(combine_split)[-1] not in s_words:
+                # 如果是pp，或者是t_且是多个字的汉字
+                if type_code == self.para_code or \
+                        (type_code == self.time_code and len(word) >= 2 and TypeJudgment.is_chinese(word)):
                     # 如果前一个词是专业词
                     if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
                         para_words = [pre_word, original_word]
@@ -120,25 +120,36 @@ class ReportsSupplementCO(object):
                     co_row = self.get_co_row(para_words, name)
                     co_data.append(co_row)
                 pre_word = original_word
+                pre_type_code = type_code
         return co_data
 
-    def heading_supplement(self, title_name, s_context):
+    def heading_supplement(self, title_name, s_context, is_table):
         """补充标题
         """
         co_data = []
         # # 循环标题
         as_name = ''   # 标题作为识别结果
         for head_name, head_context in s_context.items():
-            # 如果是标题
             if head_name.startswith('Heading'):
                 # word_split切割标题
                 head_context_split = [i for i in head_context.split(word_split) if i]
-                last_type_code = head_context_split[-1].split(type_code_split)[-1].replace(special_split, '')
+                last_word = head_context_split[-1]
+                if last_word.endswith('fh') or last_word.endswith('jh'):
+                    last_word = head_context_split[-2]
+                last_type_code = last_word.split(type_code_split)[-1].replace(special_split, '')
                 type_code = 'po' if last_type_code in ['pp'] else last_type_code
                 # 将识别结果设置为 标题
                 name = ontology_word_split.join(
                     [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
                      for word in head_context_split])
+                # 如果是短标题, 可以作为识别结果：标题切割小于等于2，且最后的词的词类型为['o_', 'po', 'v_', 'pm']
+                # 或者是表格的标题
+                if ((len(head_context_split) <= 2) and last_type_code in ['o_', 'po', 'v_', 'pm']) or is_table:
+                    # 如果标题中有专业词
+                    if special_split in head_context:
+                        as_name = name
+                    else:
+                        as_name = ontology_word_split.join([title_name, name])
                 # 看在本体中是否已经存在
                 exist_co = self.co_mongo_obj.get_some(self.co_label_name,
                                                       {'concept': name, 'inherit': title_name},
@@ -152,9 +163,6 @@ class ReportsSupplementCO(object):
                 co_row = self.co_row_val(row_id, name, type_code, title_name, '', special_val)
                 co_data.append(co_row)
                 title_name = name
-                # 如果是短标题, 可以作为识别结果：标题切割小于等于2，且最后的词的词类型为['o_', 'po', 'v_', 'pm']
-                if (len(head_context_split) <= 2) and last_type_code in ['o_', 'po', 'v_', 'pm']:
-                    as_name = name
         return co_data, as_name
 
     def report_supplement_co(self, file_id):
@@ -174,22 +182,27 @@ class ReportsSupplementCO(object):
             name, s_context, s_words = row['name'], row['s_context'], row['s_words']
             if name == 'title':
                 continue
+            # 看是不是表格的标题
+            is_table = 0
+            normal_context = s_context.get('Normal', '')
+            if '$$$' in normal_context:
+                is_table = 1
             # 标题处理
             as_name = ''   # 标题可以作为识别结果
             if title_name:
-                co_data, as_name = self.heading_supplement(title_name, s_context)
+                co_data, as_name = self.heading_supplement(title_name, s_context, is_table)
                 supplement_co.extend(co_data)
             # 段落处理
             # 如果没有识别结果
             if name == '无':
                 # 如果标题作为了本体，补充参数
                 if as_name:
-                    co_data = self.normal_supplement(as_name, s_context["Normal"], s_words)
+                    co_data = self.normal_supplement(as_name, normal_context, s_words, is_table)
                     if co_data:
                         supplement_co.extend(co_data)
             # 如果有识别结果，补充参数
             else:
-                co_data = self.normal_supplement(name, s_context["Normal"], s_words)
+                co_data = self.normal_supplement(name, normal_context, s_words, is_table)
                 if co_data:
                     supplement_co.extend(co_data)
         # 插入mongo

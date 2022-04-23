@@ -171,3 +171,6 @@ nacos_conf.json
 
 # config
 config.py
+
+# data
+data/thesaurus.csv

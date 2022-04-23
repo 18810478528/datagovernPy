@@ -130,7 +130,7 @@ class SemanticWebRelated(object):
         for words_array in real_words_array:
             cql_str = self.related_cql(words_array)
             data = graph.run(cql_str).data()[0]
-            data = data['name']
+            data = list(set(data['name']))
             # 关联出的点，按关联度排序
             for word in data:
                 major = self.major_dict.get(word, 0)

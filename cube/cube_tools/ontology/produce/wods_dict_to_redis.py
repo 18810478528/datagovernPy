@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -16,6 +18,8 @@ class WordsToRedis(object):
         # 是否是初始化过程传入了数据地址
         data_path = kwargs.get('data_path', None)
         if data_path:
+            if os.path.exists(data_path) == 0:
+                print('没有词库文件')
             self.co_label_name = 'co_dict'
             data = pd.read_csv(data_path, usecols=['concept', 'type_code', 'special', 'category',
                                                    'importance', 'synonym', 'frequency', 'part_speech'])

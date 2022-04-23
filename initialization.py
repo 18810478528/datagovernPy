@@ -52,7 +52,7 @@ class Initialization(object):
     def words_dict_initialization():
         """初始化词典
         """
-        words_obj = WordsToRedis('none', data_path=BasePathConfig.root_path+r'/data/data1.csv')
+        words_obj = WordsToRedis('none', data_path=BasePathConfig.data_path+'thesaurus.csv')
         words_obj.words_to_redis(['type_code', 'measure_unit'])
 
 

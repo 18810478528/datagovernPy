@@ -121,6 +121,9 @@ class Pretreatment(object):
                     continue
 
             # 有标题等级按照标题等级写入文件
+            elif 'Title' in item.keys():
+                output_file_data.add_heading(item.get('Heading 1'), level=0)
+                output_file_knowledge.add_heading(item.get('Heading 1'), level=0)
             elif 'Heading 1' in item.keys():
                 output_file_data.add_heading(item.get('Heading 1'), level=1)
                 output_file_knowledge.add_heading(item.get('Heading 1'), level=1)

@@ -35,7 +35,7 @@ class IndexLabel(object):
             .replace('地质', '').replace('总结', '').replace('报告', '')
         if res.endswith('井'):
             res = res[:-1]
-            print(res)
+            # print(res)
         return res
 
     def read_label(self):

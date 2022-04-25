@@ -30,8 +30,13 @@ class IndexLabel(object):
         my_list = []
         f = text.split('||')
         for i in f:
-            my_list.append(i.split('./')[0])
-        return ''.join(my_list)
+            my_list.append(i.split('./')[0].replace('\n', '').replace('\t', ''))
+        res = ''.join(my_list).replace('钻井', '').replace('井史', '').replace('完井', '')\
+            .replace('地质', '').replace('总结', '').replace('报告', '')
+        if res.endswith('井'):
+            res = res[:-1]
+            print(res)
+        return res
 
     def read_label(self):
         # 标签标引
@@ -168,6 +173,7 @@ class IndexLabel(object):
 
 if __name__ == '__main__':
     handler = IndexLabel('4.25bb.docx')
-    handler.read_label()
+    # handler.read_label()
+    handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 
 

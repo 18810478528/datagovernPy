@@ -18,8 +18,6 @@ class IndexLabel(object):
         # 文件输入
         self.file_path = file_path
         # self.file_path = self.fast_obj.download_file(file_path)
-        # 文章元数据
-        self.base_message_list = ['施工单位', '地质监督', '编写人', '审核人', '设计人', '批准人']
 
     # 去除字符串的标点符号
     def remove_punctuation(self, text):
@@ -41,9 +39,14 @@ class IndexLabel(object):
         document = Document(self.file_path)
         # 记录位置字典
         heading_dict = {}
-        # 循环每个段落 每句话
-        title_obj = ''
+        # 标题字符串
+        title_str = ''
+        # 文章元数据
+        base_message = ''
+        my_list = []
         for para in document.paragraphs:
+            text = para.text.replace(" ", "").replace("\n", "")
+            # 文章标题处理
             if para.style.name == 'Title':
                 title_object = self.get_title_object(para.text)
                 if '井史' in para.text:
@@ -52,76 +55,67 @@ class IndexLabel(object):
                     title_obj = '完井报告'
                 if title_object is None:
                     continue
-                # first_dict = {'base_message': self.remove_punctuation(para.text),
-                #               'date_source': '盆地==构造带==构造.单元==区块==井==井号',
-                #               'date': self.get_title_object(para.text),
-                #               'index': self.remove_punctuation(para.text)}
-                # result_list.append(first_dict)
-            text = para.text.replace(" ", "").replace("\n", "")
-            # 遇到标题重新积累original_words
-            title_str = ''
-            if 'Title' in para.style.name:
-                # print(para.text)
+
+                # 位置字典累计
+                title_str = self.get_original(text)
                 if heading_dict:
                     heading_dict[para.style.name] = self.get_original(text)
-                    heading_copy = heading_dict.copy()
-                    for heading in heading_copy:
-                        if heading > para.style.name:
-                            del heading_dict[heading]
                 else:
                     heading_dict[para.style.name] = self.get_original(text)
+
+            # 各级标题处理
             if 'Heading' in para.style.name:
                 if heading_dict:
                     heading_dict[para.style.name] = self.get_original(text)
                     heading_copy = heading_dict.copy()
                     for heading in heading_copy:
+                        if heading == 'Title':
+                            continue
                         if heading > para.style.name:
                             del heading_dict[heading]
                 else:
                     heading_dict[para.style.name] = self.get_original(text)
-                source = '=='.join(heading_dict.values())
-                prefix = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
-                first_dict = {
-                              'date_source': prefix + '==' + title_obj + '==' + source,
-                              'date': '##',
-                              'index': '##'}
-                result_list.append(first_dict)
 
             # 获取每句话的标识
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
+            # print(result_data_source)
+            # heading_dict = heading_dict
             if result_data_source:
-                # print(result_data_source)
-                for data_source in result_data_source:
-                    if '井号' in data_source:
-                        res_dict = {}
-                        res_dict['bass_message'] = str([heading_dict.values()][0])
-                        res_dict['date_source'] = data_source.split('【')[0]
-                        # print(data_source)
-                        res_dict['date'] = self.get_data(para.text, data_source)
-                        none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)
-                        res_dict['index'] = str(heading_dict)
-                        result_list.append(res_dict)
+                #print(123,result_data_source[0])
+                if result_data_source[0] == '盆地==构造带==构造.单元==区块==井==井号':
+                    base_message = self.get_data(para.text, result_data_source[0])
+                    #print(111111,base_message)
+                for index, data_source in enumerate(result_data_source):
+                    my_list.append(data_source)
+                    # print(my_list)
+                    res_dict = {}
+                    # 元数据获取基本信息
+                    if '盆地==构造带==构造.单元==区块==井==井号' in my_list:
+                        base_message = base_message
+                        res_dict['基本信息'] = base_message
+                    # title获取基本信息
+                    elif title_str:
+                        res_dict['基本信息'] = title_str
+                    # 特殊文章
                     else:
-                        res_dict = {}
-                        res_dict['date_source'] = data_source.split('【')[0]
-                        # print(data_source)
-                        res_dict['date'] = self.get_data(para.text, data_source)
-                        none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)
-                        res_dict['index'] = str(heading_dict)
-                        result_list.append(res_dict)
-                    # 第一列特殊处理
-                    # if len(result_list) == 1:
-                    #     result_list[0]['base_message'] = '钻井井史'
-                    #     result_list[0]['base_message'] = '钻井井史'
+                        res_dict['基本信息'] = 'error井'
+                    res_dict['数据源'] = data_source.split('【')[0]
+                    # print(data_source)
+                    res_dict['数据'] = self.get_data(para.text, data_source)
+                    none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)
+                    heading_dict1 = heading_dict.copy()
+                    res_dict['位置'] = heading_dict1
+                    result_list.append(res_dict)
+                    # print(res_dict)
+                    # print('==============')
+                    # print(result_list)
+
+        # 输出结果
         # print(result_list)
         res = pd.DataFrame(result_list)
-        order = ['bass_message', 'date_source', 'date', 'index']
-        res = res[order]
-        columns_map = {'bass_message': '基本信息', 'date_source': '数据元', 'date': '数据', 'index': '位置'}
-        res.rename(columns=columns_map, inplace=True)
         store_path = BasePathConfig.upload_path
-        # file_path = 'index88.csv'
-        # res.to_csv(file_path, encoding='utf-8-sig', index=False)
+        # file_path = 'index4.25.csv'
+        # res.to_csv(file_path, encoding='utf-8-sig', index=False, na_rep='无')
         file_path = store_path + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', index=False)
         res_path = self.fast_obj.upload_filename(file_path)
@@ -173,15 +167,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('11.docx')
-    # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-    # res = fast_obj.upload_filename('标识标注.docx')
-    # print(res)
+    handler = IndexLabel('4.25bb.docx')
     handler.read_label()
-    # handler.get_index()
-    # handler.remove_punctuation('钻井./b_.+.||井史./pp.+.||样例井./o_.+.||1./pd.||井./o_.+.||')
-    # handler.get_title_object('钻井./b_.+.||井史./pp.+.||样例井./o_.+.||1./pd.||井./o_.+.||')
-    # a = '井别【盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程==交井==单井.基础.信息==钻井.地质.信息==设计.井别】./pp.+.||--./pp.||，./fh.||注气井./pd，./fh.||'
-    # b = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程==交井==单井.基础.信息==钻井.地质.信息==设计.井别'
-    # handler.get_date(a, b)
+
 

@@ -78,9 +78,10 @@ class Pretreatment(object):
                 block_type_name = {'table': block}
                 article_list.append(block_type_name)
         count = 0
+        print(article_list)
         for item in article_list:
             # 如果没有标题等级全部是正文
-            if 'Heading 1' and 'Heading 2' and 'Heading 3' not in self.get_type_list():
+            if 'Heading 1' and 'Heading 2' and 'Heading 3' and 'Title' not in self.get_type_list():
                 # 获取value   进行标题等级判断
                 part = str(item.get('Normal'))
                 pattern = re.compile(u'[^\u4e00-\u9fa5]')
@@ -98,6 +99,9 @@ class Pretreatment(object):
                 elif any(list_element in part for list_element in self.level_3) and len(part) < 38:
                     output_file_data.add_heading(part, level=3)
                     output_file_knowledge.add_heading(part, level=3)
+                elif any(list_element in part for list_element in self.level_4) and len(part) < 38:
+                    output_file_data.add_heading(part, level=4)
+                    output_file_knowledge.add_heading(part, level=4)
                 elif 'table' in item.keys():
                     extraction_obj = FormExtraction()
                     table_list = extraction_obj.data_processing(item)
@@ -117,6 +121,8 @@ class Pretreatment(object):
                 elif 'List Paragraph' in item.keys():
                     output_file_data.add_paragraph(item.get('List Paragraph'))
                     output_file_knowledge.add_paragraph(item.get('List Paragraph'))
+                elif 'toc' in item.keys():
+                    continue
                 else:
                     continue
 
@@ -204,5 +210,5 @@ class Pretreatment(object):
 
 
 if __name__ == '__main__':
-    handler = Pretreatment('滨404-斜1【表格转换】.docx')
+    handler = Pretreatment('3-8-斜更164_3.docx')
     handler.main_function()

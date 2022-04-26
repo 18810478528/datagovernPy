@@ -30,9 +30,9 @@ class IndexLabel(object):
         my_list = []
         f = text.split('||')
         for i in f:
-            my_list.append(i.split('./')[0].replace('\n', '').replace('\t', ''))
+            my_list.append(i.split('./')[0].replace('\n', '').replace('\t', '').replace('.%', ''))
         res = ''.join(my_list).replace('钻井', '').replace('井史', '').replace('完井', '')\
-            .replace('地质', '').replace('总结', '').replace('报告', '')
+            .replace('地质', '').replace('总结', '').replace('报告', '').replace('技术', '')
         if res.endswith('井'):
             res = res[:-1]
             # print(res)
@@ -53,16 +53,17 @@ class IndexLabel(object):
             text = para.text.replace(" ", "").replace("\n", "")
             # 文章标题处理
             if para.style.name == 'Title':
+                #print(para.text)
                 title_object = self.get_title_object(para.text)
+                title_str = self.get_original(para.text)
+                #print(title_str)
                 if '井史' in para.text:
                     title_obj = '钻井井史'
                 else:
                     title_obj = '完井报告'
                 if title_object is None:
                     continue
-
                 # 位置字典累计
-                title_str = self.get_original(text)
                 if heading_dict:
                     heading_dict[para.style.name] = self.get_original(text)
                 else:
@@ -99,7 +100,9 @@ class IndexLabel(object):
                         base_message = base_message
                         res_dict['基本信息'] = base_message
                     # title获取基本信息
-                    elif title_str:
+                    #print(title_str)
+                    if title_str:
+                        #print(title_str)
                         res_dict['基本信息'] = title_str
                     # 特殊文章
                     else:
@@ -119,7 +122,7 @@ class IndexLabel(object):
         # print(result_list)
         res = pd.DataFrame(result_list)
         store_path = BasePathConfig.upload_path
-        # file_path = 'index4.25.csv'
+        # file_path = 'index4.26.csv'
         # res.to_csv(file_path, encoding='utf-8-sig', index=False, na_rep='无')
         file_path = store_path + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', index=False)
@@ -172,8 +175,8 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('4.25bb.docx')
-    # handler.read_label()
-    handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
+    handler = IndexLabel('测试.docx')
+    handler.read_label()
+    # handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 
 

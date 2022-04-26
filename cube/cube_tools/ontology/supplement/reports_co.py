@@ -64,6 +64,12 @@ class ReportsSupplementCO(object):
             concept = ontology_word_split.join(
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
+        # 判断再本体中是否存在
+        exist_co = self.co_mongo_obj.get_some(self.co_label_name,
+                                              {'concept': concept, 'inherit': name},
+                                              {'_id': 1}, 1)
+        if exist_co:
+            return []
         # 获取条件
         condition = ''
         if para_words_len > 1:
@@ -99,7 +105,8 @@ class ReportsSupplementCO(object):
                 if last_type_code == self.para_code or \
                         (last_type_code == self.time_code and len(last_name) >= 2 and TypeJudgment.is_chinese(last_name)):
                     co_row = self.get_co_row(table_col_name, name)
-                    co_data.append(co_row)
+                    if co_row:
+                        co_data.append(co_row)
         else:
             # 非表格，循环查找pp
             pre_word, pre_type_code = '', ''
@@ -120,7 +127,8 @@ class ReportsSupplementCO(object):
                     else:
                         para_words = [original_word]
                     co_row = self.get_co_row(para_words, name)
-                    co_data.append(co_row)
+                    if co_row:
+                        co_data.append(co_row)
                 pre_word = original_word
         return co_data
 
@@ -154,7 +162,7 @@ class ReportsSupplementCO(object):
                 # 看在本体中是否已经存在
                 exist_co = self.co_mongo_obj.get_some(self.co_label_name,
                                                       {'concept': name, 'inherit': title_name},
-                                                      {'id_': 1}, 1)
+                                                      {'_id': 1}, 1)
                 if exist_co:
                     title_name = name
                     continue
@@ -162,7 +170,8 @@ class ReportsSupplementCO(object):
                 # 一行本体
                 row_id = self.get_row_id()
                 co_row = self.co_row_val(row_id, name, type_code, title_name, '', special_val)
-                co_data.append(co_row)
+                if co_row:
+                    co_data.append(co_row)
                 title_name = name
         return co_data, as_name
 

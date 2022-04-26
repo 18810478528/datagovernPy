@@ -173,7 +173,7 @@ class IndexLabel(object):
 
 if __name__ == '__main__':
     handler = IndexLabel('4.25bb.docx')
-    # handler.read_label()
-    handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
+    handler.read_label()
+    # handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 
 

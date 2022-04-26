@@ -292,4 +292,4 @@ class FormExtraction(object):
         data_all_str = '\n'.join(data_all)
         key_data ='，'.join(set(key_data))
 
-        return [str(set(data_all_str)), str(set(key_data))]
+        return [data_all_str, key_data]

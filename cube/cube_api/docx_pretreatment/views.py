@@ -6,7 +6,7 @@ import os
 from flask import request
 from config import BasePathConfig, FastDfsConfig
 from . import docx_pretreatment_blue
-from ...cube_tools.docx_pretreatment.pretreatment_table import ReadFile
+from ...cube_tools.docx_pretreatment.table import Pretreatment
 from cube.utils.base_func import InvalidUsage, ResponseJson
 from ...database.fast_dfs.dfs_base_func import FastDfsBase
 
@@ -31,9 +31,9 @@ def docx_pretreatment_table():
         pretreatment_file_path = store_path + pretreatment_file.split('/')[-1]
         fast_obj.download_file(first_special_file, pretreatment_file_path)
         # 调用预处理功能函数
-        pretreatment_file_obj = ReadFile(pretreatment_file_path)
-        pretreatment_file_obj.write_word()
-        result = pretreatment_file_obj.write_word()
+        pretreatment_file_obj = Pretreatment(pretreatment_file_path)
+        pretreatment_file_obj.main_function()
+        result = pretreatment_file_obj.main_function()
         # 使用完移除文件
         if os.path.exists(pretreatment_file_path):
             os.remove(pretreatment_file_path)

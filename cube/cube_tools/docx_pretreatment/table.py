@@ -88,12 +88,16 @@ class Pretreatment(object):
                 # print(part)
                 if title == part and item == article_list[0]:
                     output_file_data.add_heading(part, level=0)
+                    output_file_knowledge.add_heading(part, level=0)
                 elif any(list_element in part for list_element in self.level_1) and len(part) < 38:
                     output_file_data.add_heading(part, level=1)
+                    output_file_knowledge.add_heading(part, level=1)
                 elif any(list_element in part for list_element in self.level_2) and len(part) < 38:
                     output_file_data.add_heading(part, level=2)
+                    output_file_knowledge.add_heading(part, level=2)
                 elif any(list_element in part for list_element in self.level_3) and len(part) < 38:
                     output_file_data.add_heading(part, level=3)
+                    output_file_knowledge.add_heading(part, level=3)
                 elif 'table' in item.keys():
                     extraction_obj = FormExtraction()
                     table_list = extraction_obj.data_processing(item)
@@ -104,9 +108,21 @@ class Pretreatment(object):
                     output_file_knowledge.add_paragraph('$$$')
                     output_file_knowledge.add_paragraph(table_list[1])
                     output_file_knowledge.add_paragraph('$$$$')
+                elif 'Normal' in item.keys():
+                    output_file_data.add_paragraph(item.get('Normal'))
+                    output_file_knowledge.add_paragraph(item.get('Normal'))
+                elif 'Body Text' in item.keys():
+                    output_file_data.add_paragraph(item.get('Body Text'))
+                    output_file_knowledge.add_paragraph(item.get('Body Text'))
+                elif 'List Paragraph' in item.keys():
+                    output_file_data.add_paragraph(item.get('List Paragraph'))
+                    output_file_knowledge.add_paragraph(item.get('List Paragraph'))
                 else:
                     continue
             # 有标题等级按照标题等级写入文件
+            elif 'Title' in item.keys():
+                output_file_data.add_heading(item.get('Heading 1'), level=0)
+                output_file_knowledge.add_heading(item.get('Heading 1'), level=0)
             elif 'Heading 1' in item.keys():
                 output_file_data.add_heading(item.get('Heading 1'), level=1)
                 output_file_knowledge.add_heading(item.get('Heading 1'), level=1)
@@ -150,20 +166,20 @@ class Pretreatment(object):
                 continue
             # 保存.docx文档
 
-            # output_file_data.save(store_path + './result_data.docx')
-            # output_file_knowledge.save(store_path + './result_knowledge.docx')
-            output_file_data.save('./result_data555.docx')
-            output_file_knowledge.save('./result_knowledge555.docx')
+            output_file_data.save(store_path + './result_data.docx')
+            output_file_knowledge.save(store_path + './result_knowledge.docx')
+            # output_file_data.save('./result_data555.docx')
+            # output_file_knowledge.save('./result_knowledge555.docx')
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
-        # res_data = self.fast_obj.upload_filename(store_path + './result_data.docx')
-        # res_knowledge = self.fast_obj.upload_filename(store_path + './result_knowledge.docx')
+        res_data = self.fast_obj.upload_filename(store_path + './result_data.docx')
+        res_knowledge = self.fast_obj.upload_filename(store_path + './result_knowledge.docx')
         # 上传完成后删除本地文件
-        # os.remove(store_path + './result_data.docx')
-        # os.remove(store_path + './result_knowledge.docx')
-        # res_list.append(res_data)
-        # res_list.append(res_knowledge)
-        # return res_list
+        os.remove(store_path + './result_data.docx')
+        os.remove(store_path + './result_knowledge.docx')
+        res_list.append(res_data)
+        res_list.append(res_knowledge)
+        return res_list
 
     def get_type_list(self):
         type_list = []

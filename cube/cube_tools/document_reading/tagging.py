@@ -196,7 +196,7 @@ class FourSignTag(object):
                         sentence_list.append(sentence)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('11.docx')
+        # new_file.save('4.25bb.docx')
         output = BytesIO()
         new_file.save(output)
         output.seek(0)
@@ -382,14 +382,6 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'456.docx'
-    major = FourSignTag(docx_path, 'COJT_10_5_Project_1_0_tagging', '88c98242a07640298a050451ef85683c_para')
+    docx_path = r'./金2-平25_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', '1458ca0ce5e54f338ff3b989696d4110_para')
     major.tagging()
-    # a = '阻流环.%深度./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 句子
-    # 传入整句话 返回距离数据源 最近的pd  str
-    # b = '盆地==构造带==构造.单元==局部.构造.名称'    # 标注
-    # c = '深度'    # pp
-    # e = '阻流环.%深度+./pp.+.||--./pp.||，./fh.||403m./pd，./fh.||'  # 距离最近的pd
-    # major.get_para_pp(a)
-    # major.sentence_special(a, c)v
-    # major.identify_res()

@@ -108,15 +108,20 @@ class IndexLabel(object):
                     else:
                         res_dict['基本信息'] = 'error井'
                     res_dict['数据源'] = data_source.split('【')[0]
-                    # print(data_source)
                     res_dict['数据'] = self.get_data(para.text, data_source)
-                    none = none_pd_sentence = re.sub(r'[【](.*?)[】]', '', para.text)
                     heading_dict1 = heading_dict.copy()
                     res_dict['位置'] = heading_dict1
                     result_list.append(res_dict)
-                    # print(res_dict)
-                    # print('==============')
-                    # print(result_list)
+        # print(result_list)
+        if len(result_list)>0:
+            first_list = {}
+            first_list['基本信息'] = result_list[0].get('基本信息')
+            first_list['数据源'] = '盆地==构造带==构造.单元==区块==井==井号'
+            first_list['数据'] = result_list[0].get('基本信息')
+            first_list['位置'] = result_list[0].get('位置')
+
+            if first_list not in result_list:
+                result_list.insert(0, first_list)
 
         # 输出结果
         # print(result_list)
@@ -175,7 +180,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('测试.docx')
+    handler = IndexLabel('测试_Y_04211_0_四标 (10).docx')
     handler.read_label()
     # handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 

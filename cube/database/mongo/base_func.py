@@ -28,12 +28,13 @@ class MongoDBOP(object):
         :param json_list: dataFrame
         :return:
         """
-        collection = self.db[collection_name]
-        if args:
-            pass
-        else:
-            collection.delete_many({})
-        collection.insert_many(json_list)
+        if json_list:
+            collection = self.db[collection_name]
+            if args:
+                pass
+            else:
+                collection.delete_many({})
+            collection.insert_many(json_list)
 
     def get_json_list(self, collection_name, use_cols):
         """获取json列表

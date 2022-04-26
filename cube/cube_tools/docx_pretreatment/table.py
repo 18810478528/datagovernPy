@@ -78,7 +78,7 @@ class Pretreatment(object):
                 block_type_name = {'table': block}
                 article_list.append(block_type_name)
         count = 0
-        print(article_list)
+        # print(article_list)
         for item in article_list:
             # 如果没有标题等级全部是正文
             if 'Heading 1' and 'Heading 2' and 'Heading 3' and 'Title' not in self.get_type_list():

@@ -80,7 +80,6 @@ class ReportsSupplementCO(object):
     def normal_supplement(self, name, normal_context, s_words, is_table):
         """正文补充本体
         """
-        is_para = [type_code_dict["参数类"], type_code_dict["时间类"]]
         normal_context = normal_context.replace('-&-', '，'+word_split)
         co_data = []
         # 表格，不需要判断参数整体是什么
@@ -96,7 +95,9 @@ class ReportsSupplementCO(object):
                 last_name, last_type_code = last_word.split(type_code_split)[0], last_word.split(type_code_split)[
                     -1].replace(special_split, '')
                 # 遇到pp，判断是否已经存在
-                if last_type_code == is_para:
+                # 如果是pp，或者是t_且是多个字的汉字
+                if last_type_code == self.para_code or \
+                        (last_type_code == self.time_code and len(last_name) >= 2 and TypeJudgment.is_chinese(last_name)):
                     co_row = self.get_co_row(table_col_name, name)
                     co_data.append(co_row)
         else:
@@ -113,14 +114,14 @@ class ReportsSupplementCO(object):
                 if type_code == self.para_code or \
                         (type_code == self.time_code and len(word) >= 2 and TypeJudgment.is_chinese(word)):
                     # 如果前一个词是专业词
-                    if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
+                    # if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
+                    if pre_word and (special_split in pre_word):
                         para_words = [pre_word, original_word]
                     else:
                         para_words = [original_word]
                     co_row = self.get_co_row(para_words, name)
                     co_data.append(co_row)
                 pre_word = original_word
-                pre_type_code = type_code
         return co_data
 
     def heading_supplement(self, title_name, s_context, is_table):

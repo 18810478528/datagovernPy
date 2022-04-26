@@ -26,6 +26,14 @@ class IndexLabel(object):
         # print(text.strip())
         return text.strip()
 
+    def get_title(self, text):
+        g = []
+        f = text.replace('.%', '').split('||')
+        for i in f:
+            g.append(i.split('./')[0])
+        res = ''.join(g)
+        return res
+
     def get_original(self, text):
         my_list = []
         f = text.split('||')
@@ -55,6 +63,7 @@ class IndexLabel(object):
             if para.style.name == 'Title':
                 #print(para.text)
                 title_object = self.get_title_object(para.text)
+                # print(title_object)
                 title_str = self.get_original(para.text)
                 #print(title_str)
                 if '井史' in para.text:
@@ -65,14 +74,14 @@ class IndexLabel(object):
                     continue
                 # 位置字典累计
                 if heading_dict:
-                    heading_dict[para.style.name] = self.get_original(text)
+                    heading_dict[para.style.name] = self.get_title(text)
                 else:
-                    heading_dict[para.style.name] = self.get_original(text)
+                    heading_dict[para.style.name] = self.get_title(text)
 
             # 各级标题处理
             if 'Heading' in para.style.name:
                 if heading_dict:
-                    heading_dict[para.style.name] = self.get_original(text)
+                    heading_dict[para.style.name] = self.get_title(text)
                     heading_copy = heading_dict.copy()
                     for heading in heading_copy:
                         if heading == 'Title':
@@ -80,7 +89,7 @@ class IndexLabel(object):
                         if heading > para.style.name:
                             del heading_dict[heading]
                 else:
-                    heading_dict[para.style.name] = self.get_original(text)
+                    heading_dict[para.style.name] = self.get_title(text)
 
             # 获取每句话的标识
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)

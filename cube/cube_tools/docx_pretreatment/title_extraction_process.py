@@ -1,9 +1,9 @@
 import os
 import re
+
 from docx import Document as Doc
-from config import BasePathConfig, FastDfsConfig
-from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from docx.document import Document
+from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Emu
 
 
@@ -14,6 +14,7 @@ class TitleExtraction(object):
         # 输入文件路径
         self.in_file_path = in_file_path
         self.doc_obj = None
+        self.content_position = None
 
     def preprocessing(self):
         """
@@ -55,6 +56,7 @@ class TitleExtraction(object):
             # 判断存不存在目录
             if not is_content and ("".join(text.split()) == "目录" or "".join(text.split()) == "目次"):
                 is_content = 1
+                self.content_position = position
                 continue
             # 有标题并且当前段落有数据
             if is_content and text:
@@ -65,13 +67,19 @@ class TitleExtraction(object):
                     content_title_list.append(title[0])
                     content_position_list.append(position)
 
+        # 根据目录修改样式
         for position, paragraph in enumerate(self.doc_obj.paragraphs):
             if position in content_position_list:
                 continue
             text = paragraph.text
             for content_title in content_title_list:
                 if text.find(content_title) != -1:
-                    paragraph.style = "Heading 1"
+                    try:
+                        paragraph.style = "Heading 1"
+                    except:
+                        paragraph.style = self.doc_obj.styles.add_style(name="Heading 1",
+                                                                        style_type=WD_STYLE_TYPE.PARAGRAPH,
+                                                                        builtin=True)
                     break
 
     def doc_title_format_extract(self):
@@ -110,6 +118,7 @@ class TitleExtraction(object):
         :return:
         """
 
+        title_position = None
         self.doc_obj: Document
         font_style_list = []
 
@@ -135,6 +144,39 @@ class TitleExtraction(object):
 
         min_font_size = font_style_list[-1]["size"]
         max_font_size = font_style_list[0]["size"]
+
+        # 字体大小一样
+        if min_font_size == max_font_size:
+            for position, paragraph in enumerate(self.doc_obj.paragraphs):
+                if not paragraph.text and len(paragraph.text) > 35:
+
+                    # 添加Title
+                    if re.search(r"^(?![\u4e00-\u9fa5|\d]、)[\u4e00-\u9fa5| |\t|\w|-]*(?<![\?\:,\./;’，。、‘：“《》？~！])$",
+                                 paragraph.text):
+                        try:
+                            paragraph.style = "Title"
+                        except:
+                            paragraph.style = self.doc_obj.styles.add_style(name="Title",
+                                                                            style_type=WD_STYLE_TYPE.PARAGRAPH,
+                                                                            builtin=True)
+                        title_position = position
+                    # 判断当前段落位置是不是在目录上
+                    if self.content_position is not None and self.content_position < position:
+                        continue
+                    # 添加Heading 1
+                    if re.search(r"^([\u4e00-\u9fa5|\d]、)[\u4e00-\u9fa5| |\t|\w|-]*(?<![\?\:,\./;’，。、‘“《》？~！])$",
+                                 paragraph.text):
+
+                        if title_position is not None:
+                            try:
+                                paragraph.style = "Heading 1"
+                            except:
+                                paragraph.style = self.doc_obj.styles.add_style(name="Heading 1",
+                                                                                style_type=WD_STYLE_TYPE.PARAGRAPH,
+                                                                                builtin=True)
+
+            return
+
         for font_style in font_style_list:
             size = font_style["size"]
             position = font_style["position"]
@@ -145,13 +187,33 @@ class TitleExtraction(object):
                 continue
             # 最大标题判断
             if size >= max_font_size:
+                # 添加Title
                 if re.search(r"^(?![\u4e00-\u9fa5|\d]、)[\u4e00-\u9fa5|\w|-]*", paragraph.text):
-                    paragraph.style.name = "Title"
+                    if title_position is None or title_position > position:
+                        try:
+                            paragraph.style = "Title"
+                        except:
+                            paragraph.style = self.doc_obj.styles.add_style(name="Title",
+                                                                            style_type=WD_STYLE_TYPE.PARAGRAPH,
+                                                                            builtin=True)
+                        title_position = position
                 continue
 
             if max_font_size > size > min_font_size:
-                if re.search(r"[\u4e00-\u9fa5|\w|-]*(?<![\?\:,\./;’，。、‘：“《》？~！])$", paragraph.text):
-                    paragraph.style = "Heading 1"
+
+                # 判断当前段落位置是不是在目录上
+                if self.content_position is not None and self.content_position > position:
+                    continue
+
+                # 添加Heading 1
+                if re.search(r"[\u4e00-\u9fa5|\w|-]*(?<![\?\:,\./;’，。、‘“《》？~！])$", paragraph.text):
+                    if title_position is not None and title_position < position:
+                        try:
+                            paragraph.style = "Heading 1"
+                        except:
+                            paragraph.style = self.doc_obj.styles.add_style(name="Heading 1",
+                                                                            style_type=WD_STYLE_TYPE.PARAGRAPH,
+                                                                            builtin=True)
 
     def working_with_doc_content(self):
         """
@@ -169,10 +231,8 @@ class TitleExtraction(object):
 
         # 根据字体样式抽取标题
         self.doc_child_title_extract()
-        res = "./out123456.docx"
-        self.doc_obj.save(res)
-        res = self.doc_obj
-        return res
+
+        # self.doc_obj.save(f"{os.path.splitext(self.in_file_path)[0]}_out.docx")
 
     def extract_process(self):
         """
@@ -187,15 +247,14 @@ class TitleExtraction(object):
                 # txt
                 pass
             else:
-                self.doc_obj = Doc(docx=self.in_file_path)
+                self.doc_obj: Document = Doc(docx=self.in_file_path)
                 self.working_with_doc_content()
-                res = self.working_with_doc_content()
-                return res
+
         except Exception as e:
             print({"returnFlg": 1, "returnStr": str(e)})
 
 
 if __name__ == '__main__':
-    in_file_path = "./滨404-斜1【表格转换】.docx"
+    in_file_path = "/Users/liwenru/Downloads/完井地质总结报告--docx/垦92-斜45井完井地质总结报告_out.docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()

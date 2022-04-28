@@ -238,7 +238,7 @@ class FormExtraction(object):
             size2_1 = pandas.DataFrame(table_output).shape[0]
             # 列
             size2_2 = pandas.DataFrame(table_output).shape[1]
-            print(size2_1,size2_2)
+            # print(size2_1,size2_2)
             count_all = 0
             count_1=0
             for i in range(len(table_output)):
@@ -289,7 +289,7 @@ class FormExtraction(object):
                         count_hang+=1
                         if i[1] == 0:
                             count_0+=1
-                    if count_0/count_hang <0.5: # 前面
+                    if count_0/count_hang <= 0.5: # 前面
                         for i in range(len(table_output)):
                             if table_output[i][0][0] != '':
                                 table_output[i][0][1] = 0
@@ -333,7 +333,7 @@ class FormExtraction(object):
                                                     break
                                                 else:
                                                     table_output[i][j][6] = table_output[i][j][4] + table_output[i][j][0]
-                                        print(table_output[i][j])
+                                        # print(table_output[i][j])
 
 
                                     except IndexError:

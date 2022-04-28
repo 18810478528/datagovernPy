@@ -127,7 +127,7 @@ class TitleExtraction(object):
         for position, paragraph in enumerate(self.doc_obj.paragraphs):
             if not paragraph.text and len(paragraph.text) > 35:
                 continue
-            if paragraph.style.name[:7] == 'Heading':
+            if paragraph.style.name[:7] == 'Heading' or paragraph.style.name[:5] == 'Title':
                 continue
             for r in paragraph.runs:
                 if not r.font.size:

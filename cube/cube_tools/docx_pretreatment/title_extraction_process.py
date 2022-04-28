@@ -1,0 +1,201 @@
+import os
+import re
+from docx import Document as Doc
+from config import BasePathConfig, FastDfsConfig
+from cube.database.fast_dfs.dfs_base_func import FastDfsBase
+from docx.document import Document
+from docx.shared import Emu
+
+
+class TitleExtraction(object):
+    __doc__ = "word/txt 标题抽取并加工处理"
+
+    def __init__(self, in_file_path):
+        # 输入文件路径
+        self.in_file_path = in_file_path
+        self.doc_obj = None
+
+    def preprocessing(self):
+        """
+        前处理
+        :return:
+        """
+        if not os.path.isfile(self.in_file_path):
+            raise Exception(f"{self.in_file_path}:文件不存在或不是文件")
+
+    def file_type_discern(self):
+        """
+        输入文件类型辨别
+        :return:
+        """
+        if self.in_file_path.endswith(".doc") or self.in_file_path.endswith(".docx"):
+            return 0
+        elif self.in_file_path.endswith(".txt"):
+            return 1
+        else:
+            raise Exception("文件类型不正确")
+
+    def doc_content_title_extract(self):
+        """
+        word 根据文档目录抽取标题
+        :return:
+        """
+        self.doc_obj: Document
+
+        content_title_list = []
+        content_position_list = []
+
+        is_content = 0
+        # 正则
+        pattern = re.compile(r"^[\u4e00-\u9fa5|\d]、[\u4e00-\u9fa5|\-\w|（|）|(|)|\t]*[…|\t]*.*\d$")
+
+        # 遍历判断是否存住目录
+        for position, paragraph in enumerate(self.doc_obj.paragraphs):
+            text = paragraph.text
+            # 判断存不存在目录
+            if not is_content and ("".join(text.split()) == "目录" or "".join(text.split()) == "目次"):
+                is_content = 1
+                continue
+            # 有标题并且当前段落有数据
+            if is_content and text:
+                if not pattern.search(text):
+                    continue
+                title = re.findall(r"^[\u4e00-\u9fa5|\d]、([\u4e00-\u9fa5|\-\w|（|）|(|)|\t]*)[…|\t]*.*\d$", text)
+                if title:
+                    content_title_list.append(title[0])
+                    content_position_list.append(position)
+
+        for position, paragraph in enumerate(self.doc_obj.paragraphs):
+            if position in content_position_list:
+                continue
+            text = paragraph.text
+            for content_title in content_title_list:
+                if text.find(content_title) != -1:
+                    paragraph.style = "Heading 1"
+                    break
+
+    def doc_title_format_extract(self):
+        """
+        word根据文档标题格式抽取
+        :return:
+        """
+        self.doc_obj: Document
+
+        latest_heading = 0  # 层级
+        record = ['1']  # 记录结构
+        # 遍历段落
+        for position, paragraph in enumerate(self.doc_obj.paragraphs):
+
+            if paragraph.style.name[:7] == 'Heading':
+                this_heading = int(paragraph.style.name[-1])
+
+                if this_heading == 1 and latest_heading == 0:
+                    heading = record[0]
+                else:
+                    if this_heading > latest_heading:
+                        record.append('1')
+                    elif this_heading == latest_heading:
+                        record[-1] = str(int(record[-1]) + 1)
+                    else:
+                        record[this_heading - 1] = str(int(record[this_heading - 1]) + 1)
+                        record[this_heading:] = []
+                    heading = '.'.join(record)
+                latest_heading = this_heading
+
+                print(heading, paragraph.text, position, sep='   ')
+
+    def doc_child_title_extract(self):
+        """
+        子级标题抽取
+        :return:
+        """
+
+        self.doc_obj: Document
+        font_style_list = []
+
+        # pattern = re.compile(r'^[\u4e00-\u9fa5|\d]、[\u4e00-\u9fa5|\-\w|（|）|(|)|\t]*')
+        # 遍历段落
+        for position, paragraph in enumerate(self.doc_obj.paragraphs):
+            if not paragraph.text and len(paragraph.text) > 35:
+                continue
+            if paragraph.style.name[:7] == 'Heading':
+                continue
+            for r in paragraph.runs:
+                if not r.font.size:
+                    continue
+                font_style_list.append({
+                    "position": position,
+                    "size": Emu(r.font.size).pt,
+                    "bold": r.font.bold,
+                    "italic": r.font.italic,
+                    "left_indent": paragraph.paragraph_format.left_indent
+                })
+                break
+        font_style_list = sorted(font_style_list, key=lambda x: x['size'], reverse=True)
+
+        min_font_size = font_style_list[-1]["size"]
+        max_font_size = font_style_list[0]["size"]
+        for font_style in font_style_list:
+            size = font_style["size"]
+            position = font_style["position"]
+            paragraph = self.doc_obj.paragraphs[position]
+            if not paragraph.text:
+                continue
+            if size <= min_font_size:
+                continue
+            # 最大标题判断
+            if size >= max_font_size:
+                if re.search(r"^(?![\u4e00-\u9fa5|\d]、)[\u4e00-\u9fa5|\w|-]*", paragraph.text):
+                    paragraph.style.name = "Title"
+                continue
+
+            if max_font_size > size > min_font_size:
+                if re.search(r"[\u4e00-\u9fa5|\w|-]*(?<![\?\:,\./;’，。、‘：“《》？~！])$", paragraph.text):
+                    paragraph.style = "Heading 1"
+
+    def working_with_doc_content(self):
+        """
+        处理doc文档内容
+        :param doc_obj:
+        :return:
+        """
+        self.doc_obj: Document
+
+        # 根据文档目录抽取标题
+        self.doc_content_title_extract()
+
+        # 根据文档标题格式抽取
+        # self.doc_title_format_extract()
+
+        # 根据字体样式抽取标题
+        self.doc_child_title_extract()
+        res = "./out123456.docx"
+        self.doc_obj.save(res)
+        res = self.doc_obj
+        return res
+
+    def extract_process(self):
+        """
+        入口 提取并处理
+        :return:
+        """
+        try:
+            # 前处理
+            self.preprocessing()
+
+            if self.file_type_discern():
+                # txt
+                pass
+            else:
+                self.doc_obj = Doc(docx=self.in_file_path)
+                self.working_with_doc_content()
+                res = self.working_with_doc_content()
+                return res
+        except Exception as e:
+            print({"returnFlg": 1, "returnStr": str(e)})
+
+
+if __name__ == '__main__':
+    in_file_path = "./滨404-斜1【表格转换】.docx"
+    t_extra = TitleExtraction(in_file_path=in_file_path)
+    t_extra.extract_process()

@@ -23,7 +23,6 @@ def identify_docx_four_sign():
         request_dict = json.loads(request_json)
         para_data = request_dict.get('para_data')
         co_uuid = request_dict.get('co_uuid')
-        projection_name = request_dict.get('projection_name')
         projection_version = request_dict.get('projection_version')
         file_path = request_dict.get('file_path')
         # # 文件

@@ -103,7 +103,7 @@ class SegMarkPD(object):
                 cx_text = self.paragraph_seg_mark_pd(text)
             # paragraph.text = cx_text
             # 解决参数独占一小句问题
-            if ':' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
+            if ':' or '：' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
                 my_list = []
                 my_str = ''
                 cx_sp = cx_text.split('||')
@@ -127,7 +127,11 @@ class SegMarkPD(object):
         remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
         return remote_file_id
 
-    def fix_date(self,text):
+    def fix_date(self, text):
+        """
+        :param text:
+        :return:
+        """
         # 非贪婪模式匹配
         pattern = re.compile(r'../pd.\|\|../t_.\|\|')
         matches = pattern.findall(text)

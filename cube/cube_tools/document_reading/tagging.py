@@ -47,7 +47,7 @@ class FourSignTag(object):
         word_list = sentence.split('.||')
         res_str = ''
         for word in word_list:
-            ## # print(word)
+            # print(word)
             if word.split('./')[0] == para:
                 if '+' in word_list[word_list.index(word) - 1]:
                     res_str = word_list[word_list.index(word) - 1].split('./')[0].replace('%', '') + '.' + para

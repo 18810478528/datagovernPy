@@ -143,8 +143,10 @@ class ReportsSupplementCO(object):
                 # word_split切割标题
                 head_context_split = [i for i in head_context.split(word_split) if i]
                 last_word = head_context_split[-1]
+                # 如果标题最后有标点符号
                 if last_word.endswith('fh') or last_word.endswith('jh'):
                     last_word = head_context_split[-2]
+                    head_context_split = head_context_split[:-1]
                 last_type_code = last_word.split(type_code_split)[-1].replace(special_split, '')
                 type_code = 'po' if last_type_code in ['pp'] else last_type_code
                 # 将识别结果设置为 标题
@@ -224,6 +226,6 @@ class ReportsSupplementCO(object):
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COJZ_10_9', 'abcde_knowledge')
+    n_obj = ReportsSupplementCO('COJZ_10_9', 'abc_knowledge')
     n_obj.report_supplement_co('abcde')
 

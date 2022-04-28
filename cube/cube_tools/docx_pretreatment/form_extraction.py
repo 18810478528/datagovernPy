@@ -638,3 +638,4 @@ class FormExtraction(object):
                     key_data ='，'.join(set(key_data))
 
         return [data_all_str, key_data]
+

@@ -185,11 +185,14 @@ class FourSignTag(object):
                                             res = '【' + para_s + '==' + para_source + '==' + bass + '】'
                                             result = result.replace(bass, bass + res)
                                     bass_message = result
+                            else:
+                                if sentence not in sentence_list:
+                                    sentence_list.append(sentence)
                     sentence_list.append(bass_message)
                     # print(sentence_list)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('4.28bb.docx')
+        # new_file.save('4.29bb.docx')
         output = BytesIO()
         new_file.save(output)
         output.seek(0)

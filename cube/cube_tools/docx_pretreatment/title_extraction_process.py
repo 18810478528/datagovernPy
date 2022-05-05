@@ -141,9 +141,12 @@ class TitleExtraction(object):
                 })
                 break
         font_style_list = sorted(font_style_list, key=lambda x: x['size'], reverse=True)
-
-        min_font_size = font_style_list[-1]["size"]
-        max_font_size = font_style_list[0]["size"]
+        if font_style_list:
+            min_font_size = font_style_list[-1]["size"]
+            max_font_size = font_style_list[0]["size"]
+        else:
+            min_font_size = 1
+            max_font_size = 2
 
         # 字体大小一样
         if min_font_size == max_font_size:

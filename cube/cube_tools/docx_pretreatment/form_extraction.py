@@ -105,10 +105,13 @@ class FormExtraction(object):
                         table_output[7] = pd
                         table_output[0] = table_output[0].rstrip(pd)
         # 开头是 1、 || 1. || 1空格 为表头
-        elif(pattern.match(table_output[0])) and (zhmodel.search(table_output[0])) and (pattern1.match(table_output[0])) :
+        elif(pattern.match(table_output[0])) and (zhmodel.search(table_output[0])):
             table_output[1] = 0
             table_output[0] = table_output[0].replace(" ", "")
         elif ('t_' in pp_other) and (table_output[1] == 1) and (not num.search(table_output[0])):
+            table_output[1] = 0
+            table_output[0] = table_output[0].replace(" ", "")
+        elif(pattern1.match(table_output[0])) and (zhmodel.search(table_output[0])) :
             table_output[1] = 0
             table_output[0] = table_output[0].replace(" ", "")
 
@@ -437,7 +440,6 @@ class FormExtraction(object):
                     # 第一列为表头
                     if count_0_lie>count_0_hang:
                         # 列都为表头  为空 没有汉字的除外
-                        print("列是表头的")
                         zhmodel = re.compile(u'[\u4e00-\u9fa5]')
                         for i in range(len(table_output)):
                             for j in range(len(table_output[i])):
@@ -456,7 +458,6 @@ class FormExtraction(object):
                         return result
 
                     elif count_0_lie < count_0_hang:
-                        print("行是表头的")
                         zhmodel = re.compile(u'[\u4e00-\u9fa5]')
                         for i in range(len(table_output)):
                             count = 0
@@ -482,15 +483,18 @@ class FormExtraction(object):
                         result = self.output_result(table_output)
                         return result
                     else:
-                        print("其他情况")
+
                         for i in range(len(table_output)):
                             for j in range(len(table_output[i])):
                                 self.x_header(table_output, i, j)
                                 self.y_header(table_output, i, j)
+                        # for i in table_output:
+                        #     print(i)
+                        # print("------------------")
                         result = self.output_result(table_output)
                         return result
                 else:
-                    print("复杂")
+
                     hang_true = False
                     zhmodel = re.compile(u'[\u4e00-\u9fa5]')
                     for i in range(len(table_output)):
@@ -528,7 +532,7 @@ class FormExtraction(object):
                     result = self.output_result(table_output)
                     return result
             else:
-                print("其他情况")
+
                 zhmodel = re.compile(u'[\u4e00-\u9fa5]')
                 for i in range(len(table_output)):
                     count = 0

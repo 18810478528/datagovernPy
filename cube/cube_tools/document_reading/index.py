@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import os
+
 import docx
 import itertools
 import re
@@ -17,16 +19,19 @@ class IndexLabel(object):
         self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         # 文件输入
         self.file_path = file_path
-        # self.file_path = self.fast_obj.download_file(file_path)
 
-    # 去除字符串的标点符号
-    def remove_punctuation(self, text):
+    @staticmethod
+    def remove_punctuation(text):
+        """去除字符串的标点符号
+        """
         punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】'
         text = re.sub(r'[{}]+'.format(punctuation), '', text)
-        # print(text.strip())
         return text.strip()
 
-    def get_title(self, text):
+    @staticmethod
+    def get_title(text):
+        """获取标题
+        """
         g = []
         f = text.replace('.%', '').split('||')
         for i in f:
@@ -34,7 +39,10 @@ class IndexLabel(object):
         res = ''.join(g)
         return res
 
-    def get_original(self, text):
+    @staticmethod
+    def get_original(text):
+        """获取井号
+        """
         my_list = []
         f = text.split('||')
         for i in f:
@@ -43,35 +51,27 @@ class IndexLabel(object):
             .replace('地质', '').replace('总结', '').replace('报告', '').replace('技术', '')
         if res.endswith('井'):
             res = res[:-1]
-            # print(res)
         return res
 
     def read_label(self):
-        # 标签标引
+        """
+        标引主函数
+        """
+        # 最终结果列表
         result_list = []
+        # 标题字符串
+        title_str = ''
         document = Document(self.file_path)
         # 记录位置字典
         heading_dict = {}
-        # 标题字符串
-        title_str = ''
-        # 文章元数据
-        base_message = ''
+        # 数据源列表
         my_list = []
         for para in document.paragraphs:
             text = para.text.replace(" ", "").replace("\n", "")
             # 文章标题处理
             if para.style.name == 'Title':
-                #print(para.text)
-                title_object = self.get_title_object(para.text)
-                # print(title_object)
+                # 标题中的井号
                 title_str = self.get_original(para.text)
-                #print(title_str)
-                if '井史' in para.text:
-                    title_obj = '钻井井史'
-                else:
-                    title_obj = '完井报告'
-                if title_object is None:
-                    continue
                 # 位置字典累计
                 if heading_dict:
                     heading_dict[para.style.name] = self.get_title(text)
@@ -91,63 +91,50 @@ class IndexLabel(object):
                 else:
                     heading_dict[para.style.name] = self.get_title(text)
 
-            # 获取每句话的标识
+            # 获取每段话的标注
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
-            # print(result_data_source)
-            # heading_dict = heading_dict
             if result_data_source:
-                #print(123,result_data_source[0])
-                if result_data_source[0] == '盆地==构造带==构造.单元==区块==井==井号':
-                    base_message = self.get_data(para.text, result_data_source[0])
-                    #print(111111,base_message)
-                for index, data_source in enumerate(result_data_source):
+                for data_source in result_data_source:
                     my_list.append(data_source)
-                    # print(my_list)
                     res_dict = {}
-                    # 元数据获取基本信息
-                    if '盆地==构造带==构造.单元==区块==井==井号' in my_list:
-                        base_message = base_message
-                        res_dict['基本信息'] = base_message
-                    # title获取基本信息
-                    #print(title_str)
-                    elif title_str:
-                        #print(title_str)
-                        res_dict['基本信息'] = title_str
-                    # 特殊文章
-                    else:
-                        res_dict['基本信息'] = 'error井'
                     res_dict['数据源'] = data_source.split('【')[0]
                     res_dict['数据'] = self.get_data(para.text, data_source)
                     heading_dict1 = heading_dict.copy()
                     res_dict['位置'] = heading_dict1
                     result_list.append(res_dict)
-        # print(result_list)
-        if len(result_list)>0:
-            first_list = {}
-            first_list['基本信息'] = result_list[0].get('基本信息')
-            first_list['数据源'] = '盆地==构造带==构造.单元==区块==井==井号'
-            first_list['数据'] = result_list[0].get('基本信息')
-            first_list['位置'] = result_list[0].get('位置')
-
-            if first_list not in result_list:
-                result_list.insert(0, first_list)
+        new_res = []
+        for dict in result_list:
+            #if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
+                #bass = dict.get('数据')
+            if len(title_str) > 1:
+                bass = title_str
+            elif '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
+                bass = dict.get('数据')
+            else:
+                bass = 'error'
+            # print(bass)
+            dict['基本信息'] = bass
+            new_res.append(dict)
 
         # 输出结果
-        # print(result_list)
-        res = pd.DataFrame(result_list)
+        res = pd.DataFrame(new_res)
+        out_clo = ['基本信息', '数据源', '数据', '位置']
         store_path = BasePathConfig.upload_path
-        # file_path = 'index4.29.csv'
-        # res.to_csv(file_path, encoding='utf-8-sig', index=False, na_rep='无')
+        # file_path = 'index.csv'
         file_path = store_path + 'index.csv'
-        res.to_csv(file_path, encoding='utf-8-sig', index=False)
+        res.to_csv(file_path, encoding='utf-8-sig', columns=out_clo, index=False, na_rep='无')
         res_path = self.fast_obj.upload_filename(file_path)
+        # 上传完成后删除本地文件
+        if os.path.exists(file_path):
+            os.remove(file_path)
         return res_path
 
-    def get_data(self, sentence, source):
+    @staticmethod
+    def get_data(sentence, source):
+        """获取距离最近的数据
+        """
         data_list = sentence.split('||')
-        # print(date_list)
         source_index = 0
-        pd_index = 0
         data = ''
         for element in data_list:
             if source in element:
@@ -160,7 +147,8 @@ class IndexLabel(object):
                     data = re.sub(r'[【](.*?)[】]', '', data)
         return data
 
-    def get_title_object(self, title_text):
+    @staticmethod
+    def get_title_object(title_text):
         """获取标题对象名
         """
         title_split = title_text.split(word_split)
@@ -183,14 +171,12 @@ class IndexLabel(object):
             pre_word = word
         if words:
             words.reverse()
-            # print(''.join(words))
             return ''.join(words)
         return None
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('4.29bb.docx')
+    handler = IndexLabel('./result_tagging.docx')
     handler.read_label()
-    # handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 
 

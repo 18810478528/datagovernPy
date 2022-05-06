@@ -289,7 +289,7 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'./滨404-斜1_0429_2_数据标注.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', '550e130e6f384b7185804ba70a8cb4e8_para')
+    docx_path = r'./钻井井史样例井1井20_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', 'd2e36a4ef2a54fde8017ed71f7674a80_para')
     major.tagging()
 

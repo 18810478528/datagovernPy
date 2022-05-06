@@ -108,28 +108,29 @@ class ReportsSupplementCO(object):
                     if co_row:
                         co_data.append(co_row)
         else:
-            # 非表格，循环查找pp
-            pre_word, pre_type_code = '', ''
-            # 循环分隔组合词
-            for original_word in normal_context.split(word_split):
-                # 组合词、词类型
-                word_code = original_word.split(type_code_split)
-                word, type_code = word_code[0], word_code[-1].replace(special_split, '')
-                # # 如果是pp，且最后一个词不在s_words中
-                # if type_code == is_para and word.split(combine_split)[-1] not in s_words:
-                # 如果是pp，或者是t_且是多个字的汉字
-                if type_code == self.para_code or \
-                        (type_code == self.time_code and len(word) >= 2 and TypeJudgment.is_chinese(word)):
-                    # 如果前一个词是专业词
-                    # if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
-                    if pre_word and (special_split in pre_word):
-                        para_words = [pre_word, original_word]
-                    else:
-                        para_words = [original_word]
-                    co_row = self.get_co_row(para_words, name)
-                    if co_row:
-                        co_data.append(co_row)
-                pre_word = original_word
+            # # 非表格，循环查找pp
+            # pre_word, pre_type_code = '', ''
+            # # 循环分隔组合词
+            # for original_word in normal_context.split(word_split):
+            #     # 组合词、词类型
+            #     word_code = original_word.split(type_code_split)
+            #     word, type_code = word_code[0], word_code[-1].replace(special_split, '')
+            #     # # 如果是pp，且最后一个词不在s_words中
+            #     # if type_code == is_para and word.split(combine_split)[-1] not in s_words:
+            #     # 如果是pp，或者是t_且是多个字的汉字
+            #     if type_code == self.para_code or \
+            #             (type_code == self.time_code and len(word) >= 2 and TypeJudgment.is_chinese(word)):
+            #         # 如果前一个词是专业词
+            #         # if pre_word and (special_split in pre_word) and (pre_type_code in ['o_', 'po', 'v_', 'pm']):
+            #         if pre_word and (special_split in pre_word):
+            #             para_words = [pre_word, original_word]
+            #         else:
+            #             para_words = [original_word]
+            #         co_row = self.get_co_row(para_words, name)
+            #         if co_row:
+            #             co_data.append(co_row)
+            #     pre_word = original_word
+            pass
         return co_data
 
     def heading_supplement(self, title_name, s_context, is_table):

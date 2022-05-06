@@ -42,7 +42,7 @@ class SemanticWebRelated(object):
             major = self.major_dict.get(word, None)
             # 重度>0,重度<0但词性是pp
             if major:
-                if len(word) > 1 and ((self.base_dict.get(word, '') not in ['pd', 'a_'])
+                if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['pd', 'a_'])
                                       or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
         # 必须有至少4个词去
@@ -154,9 +154,21 @@ class SemanticWebRelated(object):
         # 计算相关点的相关度
         center_words = {}
         for center_word, words_set in center_words_dict.items():
-            cql_str = self.related_score_cql(center_word, words_set)
-            data = graph.run(cql_str).data()[0]
-            relate_rate = round(data['f']/self.node_relate_score[center_word], 5)
+            # 为了加快查询速度，分两次查
+            words_set_len = len(words_set)
+            if len(words_set) > 5:
+                words_set = list(words_set)
+                index = int(words_set_len / 2)
+                words_set1, words_set2 = words_set[:index], words_set[index:]
+                cql_score = 0
+                for words_set_min in (words_set1, words_set2):
+                    cql_str = self.related_score_cql(center_word, words_set_min)
+                    cql_score += graph.run(cql_str).data()[0]['f']
+            else:
+                cql_str = self.related_score_cql(center_word, words_set)
+                cql_score = graph.run(cql_str).data()[0]['f']
+            # 计算最终得分：(关联得分/节点总关联分)*(词数/总词数)
+            relate_rate = round(cql_score/self.node_relate_score[center_word], 5)
             set_len = round(len(words_set)/semantic_words_len, 3)
             score = round(set_len*relate_rate, 5)
             if score >= SemanticPara.max_related_score:

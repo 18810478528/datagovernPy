@@ -41,9 +41,9 @@ class Pretreatment(object):
         """
         store_path = BasePathConfig.upload_path
         # 标题类实例化
-        title_obj = TitleExtraction(self.file)
-        title_obj.extract_process()
-        new_input_file = title_obj.doc_obj
+        # title_obj = TitleExtraction(self.file)
+        # title_obj.extract_process()
+        # new_input_file = title_obj.doc_obj
         from docx import Document
         # 输出数据对象，包含所有内容
         output_file_data = Document()
@@ -51,7 +51,7 @@ class Pretreatment(object):
         output_file_knowledge = Document()
         # 所有part得类型和数据   {类型：文本内容/文本对象}
         article_list = []
-        for block in self.iter_block_items(new_input_file):
+        for block in self.iter_block_items(self.file):
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 block_type_name = {block.style.name: block.text}

@@ -1,3 +1,4 @@
+import re
 def data_handle(merge_list):
     table_output = []
     for i in range(len(merge_list)):

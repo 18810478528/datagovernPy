@@ -6,7 +6,6 @@ import os
 from flask import request
 from config import BasePathConfig, FastDfsConfig
 from . import docx_pretreatment_blue
-
 from cube.utils.base_func import InvalidUsage, ResponseJson
 from ...cube_tools.docx_pretreatment.authority_file import Pretreatment
 from ...database.fast_dfs.dfs_base_func import FastDfsBase

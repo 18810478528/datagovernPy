@@ -47,6 +47,7 @@ class FourSignTag(object):
         word_list = sentence.split('.||')
         res_str = ''
         for word in word_list:
+            ## # print(word)
             # print(word)
             if word.split('./')[0] == para:
                 if '+' in word_list[word_list.index(word) - 1]:
@@ -196,7 +197,7 @@ class FourSignTag(object):
                         sentence_list.append(sentence)
                 # 写入新文件
                 new_file.add_paragraph('。'.join(sentence_list))
-        # new_file.save('4.25bb.docx')
+        # new_file.save('4.29bb.docx')
         output = BytesIO()
         new_file.save(output)
         output.seek(0)
@@ -382,6 +383,7 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'./金2-平25_数据标注.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', '1458ca0ce5e54f338ff3b989696d4110_para')
+    docx_path = r'./滨404-斜1_0428_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', 'cdb227a5eb2b467ebec7c4884fc7f61b_para')
     major.tagging()
+

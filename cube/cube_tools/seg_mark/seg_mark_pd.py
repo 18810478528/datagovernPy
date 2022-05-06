@@ -1,8 +1,6 @@
 import re
 from io import BytesIO
-
 from docx import Document
-
 from config import FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.utils.para import special_split, word_split, type_code_split
@@ -78,6 +76,7 @@ class SegMarkPD(object):
             new_pd_str = new_pd_str.replace('--，', '--，./fh.||')
             paragraph = paragraph.replace(pd_str, new_pd_str)
         paragraph = paragraph.replace('--', '--./pp.||')
+        # print(paragraph)
         return paragraph
 
     def docx_seg_mark_pd(self, mark_file):
@@ -89,6 +88,7 @@ class SegMarkPD(object):
         content_buffer = fast_obj.download_buffer(mark_file)
         content = BytesIO(content_buffer)
         document = Document(content)
+        # document = Document(mark_file)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
             if 'Heading' in style_name or 'Title' in style_name:
@@ -172,6 +172,7 @@ class SegMarkPD(object):
                     res = res.replace(item, item_res)
             # print(res)
             return res
+
 
 if __name__ == '__main__':
     mark_file = '123.docx'

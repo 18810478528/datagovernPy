@@ -136,7 +136,7 @@ class IndexLabel(object):
         # print(result_list)
         res = pd.DataFrame(result_list)
         store_path = BasePathConfig.upload_path
-        # file_path = 'index4.26.csv'
+        # file_path = 'index4.29.csv'
         # res.to_csv(file_path, encoding='utf-8-sig', index=False, na_rep='无')
         file_path = store_path + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', index=False)
@@ -189,7 +189,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('测试_Y_04211_0_四标 (10).docx')
+    handler = IndexLabel('4.29bb.docx')
     handler.read_label()
     # handler.get_original('钻\t井./b_.+.||井\n史./pp.+.||样\t例\n井./o_.+.||1./pd.||井./o_.+.||')
 

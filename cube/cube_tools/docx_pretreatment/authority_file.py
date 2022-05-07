@@ -70,7 +70,9 @@ class Pretreatment(object):
                 extraction_obj = FormExtraction()
                 table_list = extraction_obj.data_processing(item)
                 output_file_data.add_paragraph('$$$')
-                output_file_data.add_paragraph(table_list[0])
+                res = table_list[0].split('\r\n')
+                for para in res:
+                    output_file_data.add_paragraph(para)
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
                 output_file_knowledge.add_paragraph(table_list[1])
@@ -145,5 +147,5 @@ class Pretreatment(object):
 
 
 if __name__ == '__main__':
-    handler = Pretreatment('滨404-斜1【表格转换】.docx')
+    handler = Pretreatment('钻井井史样例井1井5.6.docx')
     handler.main_function()

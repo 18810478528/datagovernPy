@@ -120,7 +120,7 @@ class IndexLabel(object):
         res = pd.DataFrame(new_res)
         out_clo = ['基本信息', '数据源', '数据', '位置']
         store_path = BasePathConfig.upload_path
-        # file_path = 'index.csv'
+        # file_path = 'index4.csv'
         file_path = store_path + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', columns=out_clo, index=False, na_rep='无')
         res_path = self.fast_obj.upload_filename(file_path)
@@ -136,16 +136,20 @@ class IndexLabel(object):
         data_list = sentence.split('||')
         source_index = 0
         data = ''
+        # 找数据源的位置
         for element in data_list:
             if source in element:
                 source_index = data_list.index(element)
-            if './pd' in element:
-                pd_index = data_list.index(element)
-                if abs(source_index - pd_index) <= 3:
-                    data = element.split('./pd')[0]
+                break
+        # 找数据的位置
+        for data_data in data_list:
+            if './pd' in data_data:
+                pd_index = data_list.index(data_data)
+                if 0 < (pd_index - source_index) <= 4:
+                    data = data_data.split('./pd')[0]
                     # print(date)
                     data = re.sub(r'[【](.*?)[】]', '', data)
-        return data
+                    return data
 
     @staticmethod
     def get_title_object(title_text):
@@ -176,7 +180,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('./result_tagging.docx')
+    handler = IndexLabel('./钻井工程_11_11_0_四标.docx')
     handler.read_label()
 
 

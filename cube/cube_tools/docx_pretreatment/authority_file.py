@@ -72,6 +72,7 @@ class Pretreatment(object):
                 output_file_data.add_paragraph('$$$')
                 res = table_list[0].split('\n')
                 for para in res:
+                    print(para)
                     output_file_data.add_paragraph(para)
                     output_file_data.add_paragraph()
 

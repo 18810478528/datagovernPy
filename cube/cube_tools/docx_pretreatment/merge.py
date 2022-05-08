@@ -5,10 +5,6 @@ import pandas as pd
 import re
 
 """
-<<<<<<< HEAD
-
-=======
->>>>>>> dev_msj
 通过输出的内容用panads工具变成矩阵的形式，再用itertools按行、列输入可以把他们连续相同
 的元素放进一个列表，再进行[x方向下标列表]、[y方向下标列表]处理。
 """

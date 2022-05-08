@@ -70,7 +70,7 @@ class Pretreatment(object):
                 extraction_obj = FormExtraction()
                 table_list = extraction_obj.data_processing(item)
                 output_file_data.add_paragraph('$$$')
-                res = table_list[0].split('\r\n')
+                res = table_list[0].split('\n')
                 for para in res:
                     output_file_data.add_paragraph(para)
                 output_file_data.add_paragraph('$$$$')

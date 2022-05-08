@@ -41,9 +41,9 @@ class Pretreatment(object):
         """
         store_path = BasePathConfig.upload_path
         # 标题类实例化
-        # title_obj = TitleExtraction(self.file)
-        # title_obj.extract_process()
-        # new_input_file = title_obj.doc_obj
+        title_obj = TitleExtraction(self.file)
+        title_obj.extract_process()
+        new_input_file = title_obj.doc_obj
         from docx import Document
         # 输出数据对象，包含所有内容
         output_file_data = Document()
@@ -51,7 +51,7 @@ class Pretreatment(object):
         output_file_knowledge = Document()
         # 所有part得类型和数据   {类型：文本内容/文本对象}
         article_list = []
-        for block in self.iter_block_items(self.file):
+        for block in self.iter_block_items(new_input_file):
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 block_type_name = {block.style.name: block.text}
@@ -70,9 +70,7 @@ class Pretreatment(object):
                 extraction_obj = FormExtraction()
                 table_list = extraction_obj.data_processing(item)
                 output_file_data.add_paragraph('$$$')
-                res = table_list[0].split('\n')
-                for para in res:
-                    output_file_data.add_paragraph(para)
+                output_file_data.add_paragraph(table_list[0])
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
                 output_file_knowledge.add_paragraph(table_list[1])
@@ -147,5 +145,5 @@ class Pretreatment(object):
 
 
 if __name__ == '__main__':
-    handler = Pretreatment('钻井井史样例井1井5.6.docx')
+    handler = Pretreatment('滨404-斜1【表格转换】.docx')
     handler.main_function()

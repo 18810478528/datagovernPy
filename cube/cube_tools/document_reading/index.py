@@ -103,15 +103,16 @@ class IndexLabel(object):
                     res_dict['位置'] = heading_dict1
                     result_list.append(res_dict)
         new_res = []
+        bass = 'error'
         for dict in result_list:
             #if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
                 #bass = dict.get('数据')
             if len(title_str) > 1:
                 bass = title_str
-            elif '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
+            if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
                 bass = dict.get('数据')
             else:
-                bass = 'error'
+                bass = bass
             # print(bass)
             dict['基本信息'] = bass
             new_res.append(dict)
@@ -180,7 +181,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('./钻井工程_11_11_0_四标.docx')
+    handler = IndexLabel('./result_tagging.docx')
     handler.read_label()
 
 

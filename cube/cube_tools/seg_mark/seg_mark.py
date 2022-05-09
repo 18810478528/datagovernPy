@@ -302,7 +302,7 @@ class COSegMarkDG(object):
 
 
 if __name__ == "__main__":
-    raw_filename = './M测试_数据预处理.docx'
+    raw_filename = './钻井井史样例井1井5.9_数据预处理.docx'
     seg_obj = SegMark()
     seg_obj.word_file_seg_mark(raw_filename)
 

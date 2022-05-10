@@ -18,15 +18,17 @@ def lianxu(HangOrLie):
     index_list = []
     res = itertools.groupby(HangOrLie)
     for k, v in res:
-        if k.replace('.', '').isdigit() or k == '':
-            for min_k in v:
+        if type(k) == str:
+            if k.replace('.', '').isdigit() or k == '':
+                for min_k in v:
+                    content = dict()
+                    content[min_k] = [min_k]
+                    index_list.append(content)
+            else:
                 content = dict()
-                content[min_k] = [min_k]
+                content[k] = list(v)
                 index_list.append(content)
-        else:
-            content = dict()
-            content[k] = list(v)
-            index_list.append(content)
+
 
     count = 0
     #通过count计数给列表中的元素赋值索引
@@ -86,7 +88,10 @@ def merge(table_list):
     # 去掉内容中空格
     for i in range(len(all1)):
         for j in range(len(all1[i])):
-             all1[i][j][0] = re.sub('[\\u3000\n]', '', all1[i][j][0])
+            try:
+                all1[i][j][0] = re.sub('[\\u3000\n]', '', all1[i][j][0])
+            except IndexError:
+                pass
 
     return all1
 

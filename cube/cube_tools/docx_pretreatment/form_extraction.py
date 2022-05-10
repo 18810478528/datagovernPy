@@ -171,37 +171,37 @@ class FormExtraction(object):
         :return:
         """
         # 判断第一行第二个是 数据,第一列是表头
-
-        if table_output_new[0][1][1] == 1:
-            for i in range(len(table_output_new)):
-                # 提高表头精度
-                try:
-                    table_output_new[i][0][1] = 0
+        try:
+            if table_output_new[0][1][1] == 1:
+                for i in range(len(table_output_new)):
+                    # 提高表头精度
+                    try:
+                        table_output_new[i][0][1] = 0
+                        for j in range(len(table_output_new[i])):
+                            # x表头
+                            if table_output_new[i][j][1] == 1:
+                                table_output_new[i][j][4] = table_output_new[i][j - 1][0]
+                                table_output_new[i][j][7] = table_output_new[i][j - 1][7]
+                            self.output_format(table_output_new, i, j)
+                    except IndexError:
+                        pass
+            # 否则第一行是表头
+            else:
+                for i in range(len(table_output_new)):
                     for j in range(len(table_output_new[i])):
-                        # x表头
+                        table_output_new[0][j][1] = 0
+                        # y表头
                         if table_output_new[i][j][1] == 1:
-                            table_output_new[i][j][4] = table_output_new[i][j - 1][0]
-                            table_output_new[i][j][7] = table_output_new[i][j - 1][7]
+                            for k in table_output_new[i - 1]:
+                                if k[1] == 0 and k[2] == table_output_new[i][j][2]:
+                                    table_output_new[i][j][5] = k[0]
+                                    table_output_new[i][j][7] = k[7]
+                                elif k[1] == 1 and k[2] == table_output_new[i][j][2]:
+                                    table_output_new[i][j][5] = k[5]
+                                    table_output_new[i][j][7] = k[7]
                         self.output_format(table_output_new, i, j)
-                except IndexError:
-                    pass
-
-
-        # 否则第一行是表头
-        else:
-            for i in range(len(table_output_new)):
-                for j in range(len(table_output_new[i])):
-                    table_output_new[0][j][1] = 0
-                    # y表头
-                    if table_output_new[i][j][1] == 1:
-                        for k in table_output_new[i - 1]:
-                            if k[1] == 0 and k[2] == table_output_new[i][j][2]:
-                                table_output_new[i][j][5] = k[0]
-                                table_output_new[i][j][7] = k[7]
-                            elif k[1] == 1 and k[2] == table_output_new[i][j][2]:
-                                table_output_new[i][j][5] = k[5]
-                                table_output_new[i][j][7] = k[7]
-                    self.output_format(table_output_new, i, j)
+        except IndexError:
+            pass
         return table_output_new
 
     def one_table(self,table_output):
@@ -384,7 +384,7 @@ class FormExtraction(object):
             data_all.append(row_data_str)
         data_str = ' '.join(set(data))
         data_all.append(data_str)
-        data_all_str = '\r\n'.join(data_all)
+        data_all_str = '\n'.join(data_all)
         key_data = '，'.join(set(key_data))
         # print(data_all_str)
         # print("====")
@@ -394,7 +394,7 @@ class FormExtraction(object):
     def data_processing(self,item):
         """
         表格处理main函数
-        :param item:
+        :param item:、
         :return:
         """
         pp_other = self.paragraph_seg_mark.paragraph_seg_mark('备注（说明目的）')
@@ -494,7 +494,7 @@ class FormExtraction(object):
                         for i in range(len(table_output)):
                             for j in range(len(table_output[i])):
                                 match = zhmodel.search(table_output[i][j][0])
-                                if (set(table_output[0][0][2]) >= set(table_output[i][j][2])) and (table_output[i][j][0]!= ""):
+                                if (set(table_output[0][0][2]) >= set(table_output[i][j][2])) and (table_output[i][j][0] != ""):
                                     table_output[i][j][1] = 0
                                     table_output[i][j][0] = table_output[i][j][0].replace(" ", "")
                                     self.measuring_unit_small(table_output, i, j)
@@ -586,7 +586,7 @@ class FormExtraction(object):
                     result = self.output_result(table_output)
                     return result
             else:
-                # print("其他2")
+                # print("其他")
                 zhmodel = re.compile(u'[\u4e00-\u9fa5]')
                 for i in range(len(table_output)):
                     count = 0

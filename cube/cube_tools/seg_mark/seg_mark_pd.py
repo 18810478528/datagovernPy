@@ -101,17 +101,17 @@ class SegMarkPD(object):
             else:
                 text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
                 cx_text = self.paragraph_seg_mark_pd(text)
-            # paragraph.text = cx_text
-            # 解决参数独占一小句问题
-            if ':' or '：' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
-                my_list = []
-                my_str = ''
-                cx_sp = cx_text.split('||')
-                for sp in cx_sp:
-                    sp_2 = sp.split('./')[0]
-                    my_list.append(sp_2)
-                cx_text = ''.join(my_list)
-                cx_text = cx_text.replace(':', './pp.||').replace('，', './pd.||，./fh.||')
+                # paragraph.text = cx_text
+                # 解决参数独占一小句问题
+                if ':' or '：' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
+                    my_list = []
+                    my_str = ''
+                    cx_sp = cx_text.split('||')
+                    for sp in cx_sp:
+                        sp_2 = sp.split('./')[0]
+                        my_list.append(sp_2)
+                    cx_text = ''.join(my_list)
+                    cx_text = cx_text.replace(':', './pp.||').replace('，', './pd.||，./fh.||')
             paragraph.text = cx_text
             # paragraph.text = self.fix_date(paragraph.text)
             if self.fix_date(paragraph.text):
@@ -120,7 +120,7 @@ class SegMarkPD(object):
                 paragraph.text = cx_text
             # print(paragraph.text)
         output = BytesIO()
-        # document.save('456.docx')
+        # document.save('4565.docx')
         document.save(output)
         output.seek(0)
         save_bytes = output.getvalue()

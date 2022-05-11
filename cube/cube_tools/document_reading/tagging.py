@@ -158,9 +158,9 @@ class FourSignTag(object):
             elif paragraph.style.name == "Normal":
                 # print(art_type)
                 text = paragraph.text.replace(" ", "").replace("\n", "")
-                if text == '$$$./pd.||':
+                if text == '$$$':
                     continue
-                if text == '$$$$./pd.||':
+                if text == '$$$$':
                     continue
                 sentence_str = ''
                 # 判断是否源数据
@@ -183,7 +183,7 @@ class FourSignTag(object):
                                 sentence_str = res.replace(base_item, base_item + '【' + fix + '】')
                     new_file.add_paragraph(sentence_str)
                 else:
-                    sentence = ''
+                    sentence = text
                     none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
                     for item in self.identify_dict_list:
                         normal = item['s_context']['Normal']
@@ -204,6 +204,8 @@ class FourSignTag(object):
                                     continue
                             for replace_word, replace_val in replace_dict.items():
                                 sentence = text.replace(replace_word, replace_val)
+                                if len(sentence) == 0:
+                                    sentence = text
                     new_file.add_paragraph(sentence)
 
             else:
@@ -289,7 +291,7 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'./4565.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', 'c04f1a1ceb2e4e64b4e5d9bf5ea18c21_para')
+    docx_path = r'./钻井井史罗6-斜10井_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', 'ff9cbee5f17b4752a5683959e7ae4b69_para')
     major.tagging()
 

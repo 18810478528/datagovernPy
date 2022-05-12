@@ -19,4 +19,3 @@ def data_handle(merge_list):
         table_output.append(table_hang)
     return table_output
 
-

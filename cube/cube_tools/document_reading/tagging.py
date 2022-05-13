@@ -18,6 +18,7 @@ from docx import Document
 from config import MongoDBConfig, FastDfsConfig, BasePathConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.mongo.base_func import MongoDBOP
+from cube.utils.base_func import get_short_uuid
 
 
 class FourSignTag(object):
@@ -40,10 +41,63 @@ class FourSignTag(object):
         self.identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
         # print(self.identify_dict_list)
         # 文章元数据
-        self.js_base_message_list = ['钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '公司']
-        self.wj_base_message_list = ['施工单位', '负责人', '地质监督', '编写人', '审核人', '公司']
+        self.base_message_list = ['钻机.编号', '钻井.队长', '技术.负责人', '审查人', '公司',
+                                  '施工.单位', '负责人', '地质.监督', '编写人', '审核人',]
+        # self.base_message_list = ['施工.单位', '负责人', '地质.监督', '编写人', '审核人', '公司']
         # 最终结果列表
         self.result_list = []
+        # uuid
+        self.uuid = get_short_uuid()
+
+    def get_date(self):
+        """对文章源数据进行处理
+        """
+        document = Document(self.file_path)
+        # 新文件实例化
+        new_file = docx.Document()
+        # 文章类型 即拼接数据源继承，钻井井史or完井报告
+        art_type = ''
+        # 文章原数据前边数据源
+        para_source = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+        # 获取文章类型
+        for paragraph in document.paragraphs:
+            if paragraph.style.name == "Title":
+                # 移除标点符号
+                title = self.remove_punctuation(paragraph.text)
+                new_file.add_heading(paragraph.text, level=0)
+                if '井史' in title:
+                    art_type = '钻井.井史'
+                elif '完井' in title:
+                    art_type = '完井.总结'
+                else:
+                    art_type = '其他'
+
+            if 'Heading' in paragraph.style.name:
+                break
+
+            if paragraph.style.name == 'Normal':
+                text = paragraph.text.replace(" ", "").replace("\n", "")
+                if '$$$' in text:
+                    continue
+                # 判断文章是否有井号唯一标识
+                if '井号' in text:
+                    val_source = '【盆地==构造带==构造.单元==区块==井==井号】'
+                    sentence_str = text.replace('井号', '井号' + val_source)
+                    # new_file.add_paragraph(sentence_str)
+                    self.result_list.append(sentence_str)
+                # 根据文章类型获取文章源数据
+                for word in self.base_message_list:
+                    fix = para_source + '==' + art_type + '==' + word
+                    # 判断该段落是否包含文章源数据
+                    if word in self.base_message_list:
+                        sentence_str = text.replace(word, word + '【' + fix + '】')
+                        if sentence_str not in self.result_list:
+                            self.result_list.append(sentence_str)
+                        # new_file.add_paragraph(sentence_str)
+                    else:
+                        continue
+
+        return self.result_list
 
     @staticmethod
     def sentence_special(sentence, para):
@@ -59,8 +113,6 @@ class FourSignTag(object):
                     res_str = para
             if '%' in para:
                 res_str = para.split('./')[0].replace('%', '')
-            # # print(res_str)
-            # # print(1)
             return res_str
 
     def get_data_elem(self, center, para, sentence):
@@ -122,98 +174,65 @@ class FourSignTag(object):
         document = Document(self.file_path)
         # 新文件实例化
         new_file = docx.Document()
-        # 文章基本信息，即文章唯一标识 即井号或者文章标题
-        base_message = ''
-        # 文章类型 即拼接数据源继承，钻井井史or完井报告
-        art_type = ''
-        # 文章原数据前边数据源
-        para_source = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+        for item in self.get_date():
+            if '【' in item:
+                new_file.add_paragraph(item)
 
         # 循环标注文档中得每一部分
         for paragraph in document.paragraphs:
-            # 按照标题和正文处理
+            # 标题获取文章类型
             if paragraph.style.name == "Title":
                 # 移除标点符号
                 title = self.remove_punctuation(paragraph.text)
-                new_file.add_heading(paragraph.text, level=0)
-                if '井史' in title:
-                    art_type = '钻井.井史'
-                    base_message = title.replace('钻井', '').replace('井史', '')
-                    if base_message.endswith('井'):
-                        base_message = base_message[:len(base_message)-1]
-                elif '完井' in title:
-                    art_type = '完井.总结'
-                    base_message = title.replace('完井', '').replace('总结', '').replace('地质', '').replace('报告', '')
-                    if base_message.endswith('井'):
-                        base_message = base_message[:len(base_message)-1]
-                else:
-                    art_type = ''
-                    base_message = ''
+                new_file.add_heading(title, level=0)
 
+            # 等级标题去出标点符号，方便标引时位置列的书写
             elif paragraph.style.name.startswith("Heading"):
                 level = int(paragraph.style.name.split(' ')[1])
                 remote = self.remove_punctuation(paragraph.text)
                 new_file.add_heading(remote, level=level)
 
+            # 正文打标注
             elif paragraph.style.name == "Normal":
-                # print(art_type)
+                if '$$$' in paragraph.text:
+                    continue
                 text = paragraph.text.replace(" ", "").replace("\n", "")
-                if text == '$$$':
-                    continue
-                if text == '$$$$':
-                    continue
-                sentence_str = ''
-                # 判断是否源数据
-                if '井号' in text:
-                    val_source = '【盆地==构造带==构造.单元==区块==井==井号】'
-                    sentence_str = paragraph.text.replace('井号', '井号' + val_source)
-                    # self.result_list.append(result)
-                    if art_type == '钻井.井史':
-                        sentence_str = sentence_str
-                        for base_item in self.js_base_message_list:
-                            fix = para_source + '==' + art_type + '==' + base_item.replace('.%', '')
-                            if base_item in sentence_str:
-                                sentence_str = sentence_str.replace(base_item, base_item + '【' + fix + '】')
-                                # self.result_list.append(result)
-                    if art_type == '完井.总结':
-                        res = sentence_str
-                        for base_item in self.wj_base_message_list:
-                            fix = para_source + '==' + art_type + '==' + base_item
-                            if base_item in res:
-                                sentence_str = res.replace(base_item, base_item + '【' + fix + '】')
-                    new_file.add_paragraph(sentence_str)
-                else:
-                    sentence = text
-                    none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
+                none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
+                # 获取这句话得pp
+                pp_list = self.get_para_pp(text)
+                # 为防止识别结果为空的判断
+                if len(self.identify_dict_list) > 1:
                     for item in self.identify_dict_list:
+                        # 识别结果中的正文
                         normal = item['s_context']['Normal']
                         none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
+                        # 识别结果中的pp
+                        pp_identify = item['s_words']
+                        # 识别结果中的中心词
+                        name_identify = item['name']
                         # 如果匹配到这句话
                         if none_pd_sentence in none_pd_res_normal:
-                            # 获取这句话得pp
-                            pp_list = self.get_para_pp(text)
                             # 循环这句话中的pp
-                            replace_dict = {}
-                            for word in pp_list:
+                            mid_sentence = text
+                            data_elem = ''
+                            for item_word in pp_list:
+                                item_word: str
                                 # 如果pp在 res['s_word']
-                                if word.split('.')[-1] in item['s_words']:
-                                    data_elem = self.get_data_elem(item['name'], word, text)
-                                    if data_elem:
-                                        replace_dict[word.split('.')[-1]] = word.split('.')[-1] + '【' + data_elem + '】'
-                                else:
-                                    continue
-                            for replace_word, replace_val in replace_dict.items():
-                                sentence = text.replace(replace_word, replace_val)
-                                if len(sentence) == 0:
-                                    sentence = text
-                    new_file.add_paragraph(sentence)
+                                if item_word.split('.')[-1] in pp_identify:
+                                    data_elem = self.get_data_elem(name_identify, item_word, text)
+                                if data_elem:
+                                    sentence = mid_sentence.replace(item_word, item_word + '【' + data_elem + '】')
+                                    mid_sentence = sentence
+                            new_file.add_paragraph(mid_sentence)
 
+                else:
+                    continue
             else:
                 continue
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         store_path = BasePathConfig.upload_path
-        # res_tag = 'result_tagging.docx'
-        res_tag = store_path + 'result_tagging.docx'
+        # res_tag = 'result_tagging2.docx'
+        res_tag = store_path + self.uuid +'result_tagging.docx'
         new_file.save(res_tag)
         res = fast_obj.upload_filename(res_tag)
         # print(res)
@@ -221,6 +240,22 @@ class FourSignTag(object):
         if os.path.exists(res_tag):
             os.remove(res_tag)
         return res
+
+    @staticmethod
+    def get_word(text):
+        res_list = []
+        my_list = text.split('||')
+        for item in my_list:
+            if './pp' or './m' in item:
+                if '--' in item:
+                    continue
+                if '，' in item:
+                    continue
+                if item == '':
+                    continue
+                res_list.append(item.split('./')[0].replace('%', ''))
+        return res_list
+
 
     @staticmethod
     def remove_punctuation(text):
@@ -231,31 +266,6 @@ class FourSignTag(object):
         text = re.sub(r'[{}]+'.format(punctuation), '', text)
         # print(text.strip())
         return text.strip()
-
-    @staticmethod
-    def get_data(sentence, source):
-        """
-        获取最近的数据
-        """
-        data_list = sentence.split('||')
-        # print(date_list)
-        source_index = 0
-        pd_index = 0
-        data = ''
-        for element in data_list:
-            if source in element:
-                source_index = data_list.index(element)
-            if './pd' in element:
-                pd_index = data_list.index(element)
-                if abs(source_index - pd_index) <= 3:
-                    data = element.split('./pd')[0]
-                    # print(date)
-                    data = re.sub(r'[【](.*?)[】]', '', data)
-        return data
-
-    @staticmethod
-    def get_message(sentence):
-        result = sentence
 
     def get_identity(self, sentence, data_elem, word):
         date_list = []
@@ -285,13 +295,13 @@ class FourSignTag(object):
         for item in self.b_identify_dict_list:
             if data_elem.split('==')[-1] in item['paramName']:
                 res = item['dataMeta'].replace(data_elem.split('==')[-1], date)
-                # # # print(res + '==' + b.split('==')[-1])
                 sentence = sentence.replace(word, word + '【' + res + '==' + data_elem.split('==')[-1] + '】')
         return sentence
 
 
 if __name__ == '__main__':
-    docx_path = r'./钻井井史罗6-斜10井_数据标注.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Y_Project_1_1_tagging', 'ff9cbee5f17b4752a5683959e7ae4b69_para')
+    docx_path = r'./滨425-131_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_11_1_Project_1_0_tagging', 'b0a20075654f4143ada460e3e588b590_para')
     major.tagging()
+    # major.get_date()
 

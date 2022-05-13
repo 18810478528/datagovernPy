@@ -10,6 +10,7 @@ from docx import Document
 from config import BasePathConfig, FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.utils.para import word_split, type_code_split
+from cube.utils.base_func import get_short_uuid
 
 
 class IndexLabel(object):
@@ -19,6 +20,8 @@ class IndexLabel(object):
         self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         # 文件输入
         self.file_path = file_path
+        # uuid
+        self.uuid = get_short_uuid()
 
     @staticmethod
     def remove_punctuation(text):
@@ -105,8 +108,6 @@ class IndexLabel(object):
         new_res = []
         bass = 'error'
         for dict in result_list:
-            #if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
-                #bass = dict.get('数据')
             if len(title_str) > 1:
                 bass = title_str
             if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
@@ -118,11 +119,20 @@ class IndexLabel(object):
             new_res.append(dict)
 
         # 输出结果
+        fix_dict = {}
+        # 为防止识别结果为空添加的井号标引
+        if len(new_res) < 1:
+            fix_dict['基本信息'] = title_str
+            fix_dict['数据源'] = '盆地==构造带==构造.单元==区块==井==井号'
+            fix_dict['数据'] = title_str
+            fix_dict['位置'] = heading_dict
+            new_res.append(fix_dict)
         res = pd.DataFrame(new_res)
+
         out_clo = ['基本信息', '数据源', '数据', '位置']
         store_path = BasePathConfig.upload_path
-        # file_path = 'index4.csv'
-        file_path = store_path + 'index.csv'
+        # file_path = 'index2.csv'
+        file_path = store_path + self.uuid + 'index.csv'
         res.to_csv(file_path, encoding='utf-8-sig', columns=out_clo, index=False, na_rep='无')
         res_path = self.fast_obj.upload_filename(file_path)
         # 上传完成后删除本地文件
@@ -181,7 +191,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('./result_tagging.docx')
+    handler = IndexLabel('./result_tagging2.docx')
     handler.read_label()
 
 

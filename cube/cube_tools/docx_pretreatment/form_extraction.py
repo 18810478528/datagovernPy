@@ -383,13 +383,56 @@ class FormExtraction(object):
             row_data_str = ''.join(row_data)
             data_all.append(row_data_str)
         data_str = ' '.join(set(data))
-        data_all.append(data_str)
+        # data_all.append(data_str)
         data_all_str = '\n'.join(data_all)
         key_data = '，'.join(set(key_data))
         # print(data_all_str)
         # print("====")
         # print(key_data)
         return [data_all_str, key_data]
+
+    def output_result_col(self,table_output):
+        """
+        输出最后结果
+        :param table_output:
+        :return:
+        """
+        data = []
+        data_all = []
+        key_data = []
+        table_output_ = []
+        for col in range(len(table_output[0])):
+            c = []
+            try:
+                for r in table_output:
+                    c.append(r[col])
+            except IndexError:
+                pass
+            table_output_.append(c)
+        table_output = table_output_
+        # print(b)
+        for i in range(len(table_output)):
+            row_data = []
+            for j in range(len(table_output[i])):
+                if table_output[i][j][1] == 0:
+                    key_data.append(table_output[i][j][0])
+                if table_output[i][j][1] == 1:
+                    if '--，' in table_output[i][j][6]:
+                        row_data.append(table_output[i][j][6])
+                    else:
+                        data.append(table_output[i][j][6])
+            row_data_str = ''.join(row_data)
+            data_all.append(row_data_str)
+        data_str = ' '.join(set(data))
+        # data_all.append(data_str)
+
+        data_all_str = '\n'.join(data_all)
+        key_data = '，'.join(set(key_data))
+        # print(data_all_str)
+        # print("====")
+        # print(key_data)
+        return [data_all_str, key_data]
+
 
     def data_processing(self,item):
         """
@@ -506,7 +549,7 @@ class FormExtraction(object):
                         for i in range(len(table_output)):
                             for j in range(len(table_output[i])):
                                 self.x_header(table_output, i, j)
-                        result = self.output_result(table_output)
+                        result = self.output_result_col(table_output)
                         return result
 
                     elif (count_0_lie/count_lie) <= (count_0_hang/count_hang):

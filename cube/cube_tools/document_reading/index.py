@@ -191,7 +191,7 @@ class IndexLabel(object):
 
 
 if __name__ == '__main__':
-    handler = IndexLabel('./result_tagging2.docx')
+    handler = IndexLabel('./result_tagging6.docx')
     handler.read_label()
 
 

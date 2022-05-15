@@ -194,45 +194,44 @@ class FourSignTag(object):
 
             # 正文打标注
             elif paragraph.style.name == "Normal":
+                text = paragraph.text.replace(" ", "").replace("\n", "")
                 if '$$$' in paragraph.text:
                     continue
-                text = paragraph.text.replace(" ", "").replace("\n", "")
-                none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
-                # 获取这句话得pp
-                pp_list = self.get_para_pp(text)
-                # 为防止识别结果为空的判断
-                if len(self.identify_dict_list) > 1:
-                    for item in self.identify_dict_list:
-                        # 识别结果中的正文
-                        normal = item['s_context']['Normal']
-                        none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
-                        # 识别结果中的pp
-                        pp_identify = item['s_words']
-                        # 识别结果中的中心词
-                        name_identify = item['name']
-                        # 如果匹配到这句话
-                        if none_pd_sentence in none_pd_res_normal:
-                            # 循环这句话中的pp
-                            mid_sentence = text
-                            data_elem = ''
-                            for item_word in pp_list:
-                                item_word: str
-                                # 如果pp在 res['s_word']
-                                if item_word.split('.')[-1] in pp_identify:
-                                    data_elem = self.get_data_elem(name_identify, item_word, text)
-                                if data_elem:
-                                    sentence = mid_sentence.replace(item_word, item_word + '【' + data_elem + '】')
-                                    mid_sentence = sentence
-                            new_file.add_paragraph(mid_sentence)
-
-                else:
+                if paragraph.text == '':
                     continue
+                else:
+                    sentence = text
+                    none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
+                    if len(self.identify_dict_list) > 1:
+                        for item in self.identify_dict_list:
+                            normal = item['s_context']['Normal']
+                            none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
+                            # 如果匹配到这句话
+                            if none_pd_sentence in none_pd_res_normal:
+                                # 获取这句话得pp
+                                pp_list = self.get_para_pp(text)
+                                # 循环这句话中的pp
+                                replace_dict = {}
+                                for word in pp_list:
+                                    # 如果pp在 res['s_word']
+                                    if word.split('.')[-1] in item['s_words']:
+                                        data_elem = self.get_data_elem(item['name'], word, text)
+                                        if data_elem:
+                                            replace_dict[word.split('.')[-1]] = word.split('.')[-1] + '【' + data_elem + '】'
+                                    else:
+                                        continue
+                                for replace_word, replace_val in replace_dict.items():
+                                    sentence = text.replace(replace_word, replace_val)
+                                    if len(sentence) == 0:
+                                        sentence = text
+                        new_file.add_paragraph(sentence)
+
             else:
                 continue
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         store_path = BasePathConfig.upload_path
-        # res_tag = 'result_tagging2.docx'
-        res_tag = store_path + self.uuid +'result_tagging.docx'
+        # res_tag = 'result_tagging6.docx'
+        res_tag = store_path + self.uuid + 'result_tagging.docx'
         new_file.save(res_tag)
         res = fast_obj.upload_filename(res_tag)
         # print(res)
@@ -300,8 +299,8 @@ class FourSignTag(object):
 
 
 if __name__ == '__main__':
-    docx_path = r'./滨425-131_数据标注.docx'
-    major = FourSignTag(docx_path, 'COZJ_11_1_Project_1_0_tagging', 'b0a20075654f4143ada460e3e588b590_para')
+    docx_path = r'./滨404-斜1_HU1_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_11_1_Project_1_0_tagging', '2e06edb99fd642649021466fb0ae442c_para')
     major.tagging()
     # major.get_date()
 

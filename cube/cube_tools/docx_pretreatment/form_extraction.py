@@ -381,9 +381,12 @@ class FormExtraction(object):
                     else:
                         data.append(table_output[i][j][6])
             row_data_str = ''.join(row_data)
-            data_all.append(row_data_str)
+            if row_data in data_all:
+                pass
+            else:
+                data_all.append(row_data_str)
         data_str = ' '.join(set(data))
-        # data_all.append(data_str)
+        data_all.append(data_str)
         data_all_str = '\n'.join(data_all)
         key_data = '，'.join(set(key_data))
         # print(data_all_str)

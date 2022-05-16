@@ -1,134 +1,72 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-
 """
-
-表格抽取：输出 [表头数据结合内容,表头]
+@author: LiXing
+update: HuZhe: 2022/05/12
 """
-
 import re
 import pandas
 import math
-from cube.cube_tools.docx_pretreatment.func import data_handle
+
+from cube.cube_tools.docx_pretreatment.func import FormExtractionBase
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.database.redis.base_func import RedisBaseOP
-from cube.cube_tools.docx_pretreatment.merge import merge
+from cube.utils.base_func1 import TypeJudgment
+
+
+serial_start = re.compile(r'^[0-9a-z]+[、. ．].*')
+match_fh = re.compile(r"[。！!?？]")
+match_num = re.compile(u"[0-9]")
+match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
 
 
 class FormExtraction(object):
     def __init__(self):
         redis_obj = RedisBaseOP()
-        # 标记函数
         self.paragraph_seg_mark = SegMark()
-        # 计量单位
         self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
 
-    def measuring_unit(self,table_output):
+    def measuring_unit(self, table_output):
         """
         判断表头，给内容去掉空格和计量单位，取出计量单位
         :param table_output: 单元格内容 table_output[i][j] [0]=内容 [1]=表头赋值（0/1） [7]=计量单位
         """
-        pattern = re.compile(r'^[0-9]+[、. ．].*')
-        pattern1 = re.compile(r'^[a-z]+[、. ．].*')
-        pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_output[0].replace(" ",""))
-        v = re.compile(r"[。！!?？]")
-        res = v.findall(table_output[0])
-        zhmodel = re.compile(u'[\u4e00-\u9fa5]')
-        match = zhmodel.search(table_output[0])
-        num = re.compile(u"[0-9]")
-        # 包含括号有/为表头， 不包含汉字为表头，括号里的内容在计量单位列表中
-        # 开头是 1、 || 1. || 1空格 为表头
-        if (('(' in table_output[0]) or ('（' in table_output[0])) and match:
-            findall = re.findall(r'[(（](.*?)[）)]', table_output[0])[-1]
-            match = zhmodel.search(findall)
-            p = re.compile(r'[(（](.*?)[）)]', re.S)
-            table_output[0] = re.sub(p, '', table_output[0])
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
-            if '/' in findall:
-                table_output[7] = findall
-                table_output[1] = 0
-                table_output[0] = table_output[0].replace(" ","")
-            elif not match:
-                table_output[7] = findall
-                table_output[1] = 0
-                table_output[0] = table_output[0].replace(" ", "")
-            else:
-                for key in self.unit_words.keys():
-                    if findall == key:
-                        table_output[7] = findall
-                        table_output[1] = 0
-                        table_output[0] = table_output[0].replace(" ", "")
-        # 包含英文逗号分隔要最后一个元素，不包含汉字为表头，在计量单位列表中为表头
-        elif ',' in table_output[0]:
-            sp = table_output[0].split(',')[-1].replace(" ","")
-            zhmodel = re.compile(u'[\u4e00-\u9fa5]')
-            match = zhmodel.search(sp)
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
-            if not match and sp != '':
-                table_output[7] = sp
-                table_output[1] = 0
-                table_output[0] = table_output[0].replace(" ", "")
-
-            else:
-                for key in self.unit_words.keys():
-                    if sp.replace(" ","") == key:
-                        table_output[7] = sp
-                        table_output[1] = 0
-                        table_output[0] = table_output[0].replace(" ", "")
-            del_ = ',' + sp
-            table_output[0] = table_output[0].replace(del_, "")
-        # 包含中文逗号分隔要最后一个元素，不包含汉字为表头，在计量单位列表中为表头
-        elif '，' in table_output[0]:
-            sp = table_output[0].split('，')[-1].replace(" ", "")
-            zhmodel = re.compile(u'[\u4e00-\u9fa5]')
-            match = zhmodel.search(sp)
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
-            if not match and sp != '':
-                table_output[7] = sp
-                table_output[1] = 0
-                table_output[0] = table_output[0].replace(" ", "")
-            else:
-                for key in self.unit_words.keys():
-                    if sp.replace(" ","") == key:
-                        table_output[7] = sp
-                        table_output[1] = 0
-                        table_output[0] = table_output[0].replace(" ", "")
-            del_ = '，' + sp
-            table_output[0] = table_output[0].replace(del_, "")
-        # 包含pp ||分隔之后长度<5 为表头，最后一个为pd的到 计量单位查找
-        elif('pp' in pp_other) and (table_output[1] == 1) and (not res) and (len(table_output[0].replace(" ", "")) <= 20):
-            pp_other_sp = pp_other.split('||')
-            pp_other_sp = [i for i in pp_other_sp if i != ""]
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
+        table_content, table_val, table_unit = table_output[0].replace(" ", ""), table_output[1], table_output[7]
+        pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_content)
+        have_fh = match_fh.findall(table_content)
+        have_chinese = TypeJudgment.is_chinese(table_content)
+        # 1. 包含t_且没有数字的为表头。2. 序号开头且有汉字的为表头
+        if (('t_' in pp_other) and (table_val == 1) and (not match_num.search(table_content))) \
+                or (serial_start.match(table_content) and TypeJudgment.is_chinese(table_content)):
+            table_content, table_val = re.sub(r'^[0-9a-z]+[、. ．]', '', table_content), 0
+        # 如果有括号，并且括号中的内容是计量单位（1.有/;2.没有英文;3.可以匹配到计量单位字典）
+        elif (('(' in table_content) or ('（' in table_content)) and have_chinese:
+            findall = re.findall(r'[(（](.*?)[）)]', table_content)[-1]
+            have_chinese = TypeJudgment.is_chinese(findall)
+            table_content = re.sub(match_brackets, '', table_content)
+            if findall and (('/' in findall) or (not have_chinese) or (self.unit_words.get(findall, None))):
+                table_unit, table_val = findall, 0
+        # 如果有逗号，并且逗号后面的内容是计量单位（1.没有英文;2.可以匹配到计量单位字典）
+        elif '，' in table_content or ',' in table_content:
+            table_content = table_content.replace(',', '，')
+            sp = table_content.split('，')[-1]
+            have_chinese = TypeJudgment.is_chinese(sp)
+            if sp and (not have_chinese or self.unit_words.get(sp, None)):
+                table_unit, table_val = sp, 0
+                table_content = table_content.replace('，' + sp, "")
+        # 包含pp ||分隔之后长度<5 且最后一个pd为计量单位的为表头
+        elif('pp' in pp_other) and (table_val == 1) and (not have_fh) and (len(table_content) <= 20):
+            pp_other_sp = [i for i in pp_other.split('||') if i != ""]
             if len(pp_other_sp) < 5:
-                table_output[1] = 0
-                table_output[0] = table_output[0].replace(" ", "")
+                table_val = 0
                 pd = pp_other_sp[-1].split('./')[0]
-                for key in self.unit_words.keys():
-                    if pd == key:
-                        table_output[7] = pd
-                        table_output[0] = table_output[0].rstrip(pd)
-
-        elif ('t_' in pp_other) and (table_output[1] == 1) and (not num.search(table_output[0])):
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
-            table_output[1] = 0
-            table_output[0] = table_output[0].replace(" ", "")
-        elif (pattern.match(table_output[0])) and (zhmodel.search(table_output[0])):
-            table_output[1] = 0
-            table_output[0] = table_output[0].replace(" ", "")
-            table_output[0] = re.sub(r'^[0-9]+[、. ．]', '', table_output[0])
-
-        elif (pattern1.match(table_output[0])) and (zhmodel.search(table_output[0])):
-            table_output[1] = 0
-            table_output[0] = table_output[0].replace(" ", "")
-            table_output[0] = re.sub(r'^[a-z]+[、. ．]', '', table_output[0])
+                if self.unit_words.get(pd):
+                    table_unit, table_content = pd, table_content.rstrip(pd)
+        table_output[0], table_output[1], table_output[7] = table_content, table_val, table_unit
 
     def measuring_unit_small(self, table_output, i, j):
+        """最后一个pd是计量单位的情况
+        """
         pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_output[i][j][0])
         pp_other_sp = pp_other.split('||')
         pp_other_sp = [i for i in pp_other_sp if i != ""]
@@ -136,18 +74,15 @@ class FormExtraction(object):
             table_output[i][j][0] = table_output[i][j][0].replace(" ", "")
             try:
                 pd = pp_other_sp[-1].split('./')[0]
-
-                for key in self.unit_words.keys():
-                    if pd == key:
-                        table_output[i][j][7] = pd
-                        table_output[i][j][0] = table_output[i][j][0].rstrip(pd)
+                if self.unit_words.get(pd, None):
+                    table_output[i][j][7] = pd
+                    table_output[i][j][0] = table_output[i][j][0].rstrip(pd)
             except IndexError:
                 pass
 
-
-    def two_true(self,table_output):
+    @staticmethod
+    def two_true(table_output):
         """
-
         :param table_output: 用于给table_output[i][j][0]==''的去掉table_output[i][j]
         :return: size 大小，table_output_new,去掉空格的 便于 两列的表格数据内容获取表头方便
         """
@@ -161,12 +96,10 @@ class FormExtraction(object):
             table_output_new.append(table_output_hang)
         # 列
         size_1 = pandas.DataFrame(table_output_new).shape[1]
+        return size_1, table_output_new
 
-        return size_1,table_output_new
-
-    def tow_table(self,table_output_new):
+    def tow_table(self, table_output_new):
         """
-
         :param table_output_new: 两列的 表进行处理
         :return:
         """
@@ -204,9 +137,8 @@ class FormExtraction(object):
             pass
         return table_output_new
 
-    def one_table(self,table_output):
+    def one_table(self, table_output):
         """
-
         :param table_output: 只有一行的表
         :return:
         """
@@ -223,19 +155,23 @@ class FormExtraction(object):
                 self.output_format(table_output, i, j)
         return table_output
 
-    def two_dimension_true(self,table_output):
+    @staticmethod
+    def two_dimension_true(table_output):
         size2_1 = pandas.DataFrame(table_output).shape[0]
         count_all = 0
         count_1 = 0
         for i in range(math.ceil(size2_1 / 2), size2_1):
             for j in range(math.ceil(len(table_output[i]) / 2), len(table_output[i])):
-                # print(table_output[i][j])
                 count_all = count_all + 1
+                a = table_output[i][j][0]
+                if a == '距井口':
+                    b = 1
                 if table_output[i][j][1] == 1:
                     count_1 += 1
-        return count_all,count_1
+        return count_all, count_1
 
-    def output_format(self,table_output,i,j):
+    @staticmethod
+    def output_format(table_output, i, j):
         """
         表头/数据分别输出的格式设置
         :param table_output:
@@ -300,6 +236,7 @@ class FormExtraction(object):
         :param j:
         :return:
         """
+        a = table_output[i][j]
         if table_output[i][j][1] == 0:
             if j - 1 != -1:
                 # 当前表头的前一个是表头且Y方向索引列表包含当前的Y方向索引列表
@@ -331,6 +268,7 @@ class FormExtraction(object):
         :param j:
         :return:
         """
+        b = table_output[i][j]
         if table_output[i][j][1] == 0:
             # y方向表头
             if i - 1 != -1:
@@ -361,7 +299,8 @@ class FormExtraction(object):
             # 合并表头
             self.output_format(table_output, i, j)
 
-    def output_result(self,table_output):
+    @staticmethod
+    def output_result(table_output):
         """
         输出最后结果
         :param table_output:
@@ -381,7 +320,10 @@ class FormExtraction(object):
                     else:
                         data.append(table_output[i][j][6])
             row_data_str = ''.join(row_data)
-            data_all.append(row_data_str)
+            if row_data_str in data_all:
+                pass
+            else:
+                data_all.append(row_data_str)
         data_str = ' '.join(set(data))
         data_all.append(data_str)
         data_all_str = '\n'.join(data_all)
@@ -391,33 +333,27 @@ class FormExtraction(object):
         # print(key_data)
         return [data_all_str, key_data]
 
-    def data_processing(self,item):
-        """
-        表格处理main函数
-        :param item:、
+    def data_processing(self, table_block):
+        """表格处理main函数
+        :param table_block:
         :return:
         """
-        pp_other = self.paragraph_seg_mark.paragraph_seg_mark('备注（说明目的）')
-        # print(pp_other)
         old_table = []
-        result = []
-        # table_output = []
         # 按行读取表格
-        for i, row in enumerate(item.get('table').rows[:]):
+        for row in table_block.rows[:]:
             row_content = []
             try:
                 for cell in row.cells[:]:  # 读一行中的所有单元格
-                    c = cell.text
-                    row_content.append(c)
+                    row_content.append(cell.text)
             except:
                 continue
             old_table.append(row_content)
 
         # 把整体的表格进行合并
-        merge_list = merge(old_table)
+        base_obj = FormExtractionBase()
+        merge_list = base_obj.table_merge_cell(old_table)
         # 统一每个内容的格式
-        table_output = data_handle(merge_list)
-
+        table_output = base_obj.data_handle(merge_list)
         # 大概判断是表头，其中有小部分可能没判断出来
         for i in range(len(table_output)):
             for j in range(len(table_output[i])):
@@ -431,7 +367,7 @@ class FormExtraction(object):
             return result
         else:
             size2_1 = pandas.DataFrame(table_output).shape[0]
-            size2_2 = pandas.DataFrame(table_output).shape[1]
+            # size2_2 = pandas.DataFrame(table_output).shape[1]
             # 列
             # print(size2_1, size2_2)
             count_all, count_1 = self.two_dimension_true(table_output)
@@ -442,7 +378,7 @@ class FormExtraction(object):
                 return result
 
             elif count_all != 0 or count_1 != 0:
-                if count_1/count_all > 0.9:
+                if count_1/count_all > 0.95:
                     for i in range(math.ceil(size2_1 / 2), size2_1):
                         for j in range(math.ceil(len(table_output[i]) / 2), len(table_output[i])):
                             table_output[i][j][1] = 1
@@ -570,7 +506,7 @@ class FormExtraction(object):
                         for j in range(len(table_output[i])):
                             if table_output[i][j][1] == 0:
                                 count += 1
-                        # 每行是表头的个数大于等于2个，这一行则全是表头
+                        # 每行是表头的个数大于等于4个，这一行则全是表头
                         if count >= 4:
                             for j in range(len(table_output[i])):
                                 match = zhmodel.search(table_output[i][j][0])

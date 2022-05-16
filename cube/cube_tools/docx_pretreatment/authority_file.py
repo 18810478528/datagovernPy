@@ -7,14 +7,12 @@
 @software: PyCharm & Python 3.7
 @file: read_word_table.py
 @time: 2022/03/11 10：54
+UPDATE: HuZhe: 2022/05/12
 """
-import re
 import os
-import docx
-from docx.document import Document
 from docx.oxml.table import CT_Tbl
 from docx.oxml.text.paragraph import CT_P
-from docx.table import Table, _Cell
+from docx.table import Table
 from config import BasePathConfig, FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from docx.text.paragraph import Paragraph
@@ -28,11 +26,21 @@ class Pretreatment(object):
     预处理主函数
     :return:知识点文件，数据文件
     """
-
     def __init__(self, file_name):
-        self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         self.file = file_name
-        self.uuid = get_short_uuid()
+
+    @staticmethod
+    def iter_block_items(parent):
+        """
+        区别表格
+        :return:docx文件文本对象
+        """
+        parent_elm = parent.element.body
+        for child in parent_elm.iterchildren():
+            if isinstance(child, CT_P):
+                yield Paragraph(child, parent)
+            elif isinstance(child, CT_Tbl):
+                yield Table(child, parent)
 
     def main_function(self):
         """
@@ -40,83 +48,63 @@ class Pretreatment(object):
         :return:
         """
         store_path = BasePathConfig.upload_path
-        # 标题类实例化
+        # 标题加工处理
         title_obj = TitleExtraction(self.file)
         title_obj.extract_process()
         new_input_file = title_obj.doc_obj
-        from docx import Document
-        # 输出数据对象，包含所有内容
-        output_file_data = Document()
-        # 输出知识点对象，表格只包含表头
-        output_file_knowledge = Document()
-        # 所有part得类型和数据   {类型：文本内容/文本对象}
-        article_list = []
+        # 读取文档所有part
+        article_dict = {}
         for block in self.iter_block_items(new_input_file):
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
-                block_type_name = {block.style.name: block.text}
-                # 去掉value为空得
                 if block.text == '':
                     continue
-                else:
-                    article_list.append(block_type_name)
+                article_dict[block.style.name] = block.text
             # 表格处理
             else:
-                block_type_name = {'table': block}
-                article_list.append(block_type_name)
-        # print(article_list)
-        for item in article_list:
-            if 'table' in item.keys():
-                extraction_obj = FormExtraction()
-                table_list = extraction_obj.data_processing(item)
+                article_dict['Table'] = block
+        # 输出知识点文档、数据文档
+        from docx import Document
+        output_file_data = Document()       # 输出数据对象，包含所有内容
+        output_file_knowledge = Document()  # 输出知识点对象，表格只包含表头
+        extraction_obj = FormExtraction()
+        for style_name, context in article_dict.items():
+            if style_name == 'Table':
+                table_list = extraction_obj.data_processing(context)
                 output_file_data.add_paragraph('$$$')
                 output_file_data.add_paragraph(table_list[0])
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
                 output_file_knowledge.add_paragraph(table_list[1])
                 output_file_knowledge.add_paragraph('$$$$')
-            elif 'Title' in item.keys():
-                output_file_data.add_heading(item.get('Title'), level=0)
-                output_file_knowledge.add_heading(item.get('Title'), level=0)
-            elif 'Heading 1' in item.keys():
-                output_file_data.add_heading(item.get('Heading 1'), level=1)
-                output_file_knowledge.add_heading(item.get('Heading 1'), level=1)
-            elif 'Heading 2' in item.keys():
-                output_file_data.add_heading(item.get('Heading 2'), level=2)
-                output_file_knowledge.add_heading(item.get('Heading 2'), level=2)
-            elif 'Heading 3' in item.keys():
-                output_file_data.add_heading(item.get('Heading 3'), level=3)
-                output_file_knowledge.add_heading(item.get('Heading 3'), level=3)
-            elif 'Heading 4' in item.keys():
-                output_file_data.add_heading(item.get('Heading 4'), level=4)
-                output_file_knowledge.add_heading(item.get('Heading 4'), level=4)
-            elif 'Heading 5' in item.keys():
-                output_file_data.add_heading(item.get('Heading 5'), level=5)
-                output_file_knowledge.add_heading(item.get('Heading 5'), level=5)
-            elif 'Normal' in item.keys():
-                output_file_data.add_paragraph(item.get('Normal'))
-                output_file_knowledge.add_paragraph(item.get('Normal'))
-            elif 'Body Text' in item.keys():
-                output_file_data.add_paragraph(item.get('Body Text'))
-                output_file_knowledge.add_paragraph(item.get('Body Text'))
-            elif 'List Paragraph' in item.keys():
-                output_file_data.add_paragraph(item.get('List Paragraph'))
-                output_file_knowledge.add_paragraph(item.get('List Paragraph'))
-            elif 'toc' in item.keys():
-                continue
+            elif style_name:
+                if style_name == 'Title':
+                    level = 0
+                elif 'Heading' in style_name:
+                    level = int(style_name.split(' ')[1])
+                else:
+                    level = None
+                if level:
+                    output_file_data.add_heading(context, level=level)
+                    output_file_knowledge.add_heading(context)
+                else:
+                    output_file_data.add_paragraph(context)
+                    output_file_knowledge.add_paragraph(context)
             else:
                 continue
             # 保存.docx文档
-        uuid_data = store_path + self.uuid + 'result_data.docx'
-        uuid_knowage = store_path + self.uuid + 'result_knowledge.docx'
+        uuid = get_short_uuid()
+        uuid_data = store_path + uuid + 'result_data.docx'
+        uuid_knowage = store_path + uuid + 'result_knowledge.docx'
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowage)
         # output_file_data.save('result_data.docx')
         # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
-        res_data = self.fast_obj.upload_filename(uuid_data)
-        res_knowledge = self.fast_obj.upload_filename(uuid_knowage)
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # res_data = fast_obj.upload_filename(uuid_data)
+        # res_knowledge = fast_obj.upload_filename(uuid_knowage)
         # 上传完成后删除本地文件
         if os.path.exists(uuid_data):
             os.remove(uuid_data)
@@ -126,24 +114,7 @@ class Pretreatment(object):
         res_list.append(res_knowledge)
         return res_list
 
-    def iter_block_items(self, parent):
-        """
-        区别表格
-        :return:docx文件文本对象
-        """
-        if isinstance(parent, Document):
-            parent_elm = parent.element.body
-        elif isinstance(parent, _Cell):
-            parent_elm = parent.tc
-        else:
-            raise ValueError("something's not right")
-        for child in parent_elm.iterchildren():
-            if isinstance(child, CT_P):
-                yield Paragraph(child, parent)
-            elif isinstance(child, CT_Tbl):
-                yield Table(child, parent)
-
 
 if __name__ == '__main__':
-    handler = Pretreatment('滨404-斜1【表格转换】.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
     handler.main_function()

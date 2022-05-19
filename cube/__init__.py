@@ -33,6 +33,8 @@ def create_app(mode_name):
     app.register_blueprint(recognition_blue)
     from cube.cube_api.document_reading import reading_blue
     app.register_blueprint(reading_blue)
+    from cube.cube_api.algorithm import algorithm_blue
+    app.register_blueprint(algorithm_blue)
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

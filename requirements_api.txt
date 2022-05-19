@@ -25,3 +25,6 @@ treelib==1.6.1
 nacos-sdk-python==0.1.6
 pyinstaller==4.8
 
+jieba==0.42.1
+FastTextRank==1.4
+

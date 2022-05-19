@@ -17,6 +17,7 @@ serial_start = re.compile(r'^[0-9a-z]+[、. ．].*')
 match_fh = re.compile(r"[。！!?？]")
 match_num = re.compile(u"[0-9]")
 match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
+default_table_head = ['设计', '实际']
 
 
 class FormExtraction(FormExtractionFunc):
@@ -34,8 +35,10 @@ class FormExtraction(FormExtractionFunc):
         pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_content)
         have_fh = match_fh.findall(table_content)
         have_chinese = TypeJudgment.is_chinese(table_content)
+        if table_content in default_table_head:
+            table_head = 0
         # 1. 包含t_且没有数字的为表头。2. 序号开头且有汉字的为表头
-        if (('t_' in pp_other) and (table_head == 1) and (not match_num.search(table_content))) \
+        elif (('t_' in pp_other) and (table_head == 1) and (not match_num.search(table_content))) \
                 or (serial_start.match(table_content) and TypeJudgment.is_chinese(table_content)):
             table_content, table_head = re.sub(r'^[0-9a-z]+[、. ．]', '', table_content), 0
         # 如果有括号，并且括号中的内容是计量单位（1.有/;2.没有英文;3.可以匹配到计量单位字典）
@@ -83,12 +86,12 @@ class FormExtraction(FormExtractionFunc):
         """
         pre_row = None
         for row in table_output:
+            # 该行表头数超过2，则该行所有单元格都赋值为表头
             row_head_len = len([i for i in row if i[1] == 0])
             for table_cell in row:
-                if row_head_len >= 2:
-                    if table_cell[0]:
-                        table_cell[1] = 0
-                        self.measuring_unit_small(table_cell)
+                if row_head_len >= 2 and table_cell[0]:
+                    table_cell[1] = 0
+                    self.measuring_unit_small(table_cell)
                 self.y_header(table_cell, pre_row)
             pre_row = row
         # # 输出
@@ -104,27 +107,29 @@ class FormExtraction(FormExtractionFunc):
             pre_cell = None
             for table_cell in row:
                 cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
-                # 利用合并单元格确定表头
-                if (set(first_cell[2]) >= set(table_cell[2])) and (cell_content != ""):
+                # 第一列为表头
+                if not pre_cell:
                     cell_head = 0
                     self.measuring_unit_small(table_cell)
-                try:
-                    if pre_row:
-                        # 循环上一行单元格
-                        for pre_row_cell in pre_row:
-                            # 遇到x方向索引相等的表头，x方向表头赋值为该单元格合并表头
-                            if (table_cell[2] == pre_row_cell[2]) and (pre_row_cell[1] == 0):
-                                table_cell[4] = pre_row_cell[6]
-                                if pre_row_cell[7]:
-                                    cell_unit = pre_row_cell[7]
-                            # 遇到x方向索引相等的数据，x方向表头赋值为该单元格x方向表头
-                            elif (set(table_cell[2]) <= set(pre_row_cell[2])) and (pre_row_cell[1] == 1):
-                                table_cell[4] = pre_row_cell[4]
-                                if pre_row_cell[7]:
-                                    cell_unit = pre_row_cell[7]
-                        table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
-                except:
-                    pass
+                # 利用合并单元格确定表头
+                elif cell_content and (set(first_cell[2]) >= set(table_cell[2])):
+                    cell_head = 0
+                    self.measuring_unit_small(table_cell)
+                # try:
+                if pre_row:
+                    # 循环上一行单元格
+                    for pre_row_cell in pre_row:
+                        # 遇到x方向索引相等的表头，x方向表头赋值为该单元格合并表头
+                        if (table_cell[2] == pre_row_cell[2]) and (pre_row_cell[1] == 0):
+                            table_cell[4] = pre_row_cell[6]
+                            cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
+                        # 遇到x方向索引相等的数据，x方向表头赋值为该单元格x方向表头
+                        elif (set(table_cell[2]) <= set(pre_row_cell[2])) and (pre_row_cell[1] == 1):
+                            table_cell[4] = pre_row_cell[4]
+                            cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
+                    table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
+                # except:
+                #     pass
                 self.x_header(table_cell, pre_cell)
                 pre_cell = table_cell
             pre_row = row
@@ -137,33 +142,22 @@ class FormExtraction(FormExtractionFunc):
         # 每行是表头的个数大于等于4个，这一行则全是表头
         for row in table_output:
             row_head_len = len([i for i in row if i[1] == 0])
-            if row_head_len >= 4:
+            head_rate = row_head_len/len(row)
+            if head_rate >= 0.5:
                 for table_cell in row:
                     cell_content = table_cell[0]
                     if cell_content and TypeJudgment.is_chinese(cell_content):
                         table_cell[1] = 0
                         self.measuring_unit_small(table_cell)
-        # 如果前两行表头个数大于6，则按二维表处理
-        pre_two_head_len = 0
-        for row in table_output[:2]:
-            row_head_len = len([i for i in row if i[1] == 0])
-            pre_two_head_len += row_head_len
-        if pre_two_head_len >= 6:
-            pre_row = None
-            for row in table_output:
-                for table_cell in row:
-                    self.y_header(table_cell, pre_row)
-                pre_row = row
         # 复杂表输出
-        else:
-            pre_row = None
-            for row in table_output:
-                pre_cell = None
-                for table_cell in row:
-                    self.x_header(table_cell, pre_cell)
-                    self.y_header(table_cell, pre_row)
-                    pre_cell = table_cell
-                pre_row = row
+        pre_row = None
+        for row in table_output:
+            pre_cell = None
+            for table_cell in row:
+                self.x_header(table_cell, pre_cell)
+                self.y_header(table_cell, pre_row)
+                pre_cell = table_cell
+            pre_row = row
         result = self.output_result(table_output)
         return result
 
@@ -197,10 +191,8 @@ class FormExtraction(FormExtractionFunc):
         old_table = []
         # 按行读取表格
         for row in table_block.rows[:]:
-            row_content = []
             try:
-                for cell in row.cells[:]:  # 读一行中的所有单元格
-                    row_content.append(cell.text)
+                row_content = [cell.text for cell in row.cells[:]]
             except:
                 continue
             old_table.append(row_content)

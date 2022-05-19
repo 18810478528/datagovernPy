@@ -108,7 +108,7 @@ class FormExtractionFunc(object):
                         for table_cell in row:
                             if table_cell[1] == 1:
                                 table_cell[4], table_cell[7] = pre_cell[0], pre_cell[7]
-                            self.output_format(table_cell)
+                            self.cell_output_format(table_cell)
                             pre_cell = table_cell
                     except IndexError:
                         pass
@@ -123,7 +123,7 @@ class FormExtractionFunc(object):
                                     table_cell[5], table_cell[7] = pre_row_cell[0], pre_row_cell[7]
                                 elif pre_row_cell[1] == 1 and pre_row_cell[2] == table_cell[2]:
                                     table_cell[5], table_cell[7] = pre_row_cell[5], pre_row_cell[7]
-                        self.output_format(table_cell)
+                        self.cell_output_format(table_cell)
                     pre_row = row
         except IndexError:
             pass
@@ -143,7 +143,7 @@ class FormExtractionFunc(object):
                         table_cell[4] = pre_cell[0]
                     if pre_cell[1] == 1 and table_cell[3] == pre_cell[3] and pre_cell[4]:
                         table_cell[4] = pre_cell[4]
-                self.output_format(table_cell)
+                self.cell_output_format(table_cell)
                 pre_cell = table_cell
         return table_output
 
@@ -160,7 +160,7 @@ class FormExtractionFunc(object):
         return count_all, count_pd
 
     @staticmethod
-    def output_format(table_cell):
+    def cell_output_format(table_cell):
         """单元格按格式输出
         :param table_cell:
         :return:
@@ -196,12 +196,10 @@ class FormExtractionFunc(object):
             # 当前表头的前一个的Y方向索引列表相等当前的Y方向索引列表 且 内容相同
         elif pre_cell:
             # x方向表头
-            if pre_cell[1] == 0:
-                table_cell[4], table_cell[7] = pre_cell[6], pre_cell[7]
-            elif table_cell[1] == 1:
-                table_cell[4], table_cell[7] = pre_cell[4], pre_cell[7]
+            table_cell[4] = pre_cell[6] if pre_cell[1] == 0 else pre_cell[4]
+            table_cell[7] = pre_cell[7]
         # 合并表头
-        self.output_format(table_cell)
+        self.cell_output_format(table_cell)
 
     def y_header(self, table_cell, pre_row):
         """
@@ -221,12 +219,10 @@ class FormExtractionFunc(object):
         elif pre_row:
             for pre_cell in pre_row:
                 if (set(table_cell[2]) <= set(pre_cell[2])) and (pre_cell[1] == 0):
-                    table_cell[5], table_cell[7] = pre_cell[6], pre_cell[7]
-                # x方向索引相等 且内容相等
-                elif (set(table_cell[2]) <= set(pre_cell[2])) and (pre_cell[1] == 1):
-                    table_cell[5], pre_cell[7] = pre_cell[5], pre_cell[7]
+                    table_cell[5] = pre_cell[6] if pre_cell[1] == 0 else pre_cell[5]
+                    table_cell[7] = pre_cell[7]
         # 合并表头
-        self.output_format(table_cell)
+        self.cell_output_format(table_cell)
 
     @staticmethod
     def output_result(table_output, *args):

@@ -21,7 +21,7 @@ def chinese_abstract(content, size):
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             if text:
-                content += text
+                content += text+'，'
     mod = FastTextRank4Sentence(use_w2v=False, tol=0.0001)
     result = mod.summarize(content, size)
     result = [str(i) for i in result]

@@ -53,24 +53,24 @@ class Pretreatment(object):
         title_obj.extract_process()
         new_input_file = title_obj.doc_obj
         # 读取文档所有part
-        article_dict = {}
+        article_list = []
         for block in self.iter_block_items(new_input_file):
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 if block.text == '':
                     continue
-                article_dict[block.style.name] = block.text
+                article_list.append((block.style.name, block.text))
             # 表格处理
             else:
-                article_dict['Table'] = block
+                article_list.append(('Table', block))
         # 输出知识点文档、数据文档
         from docx import Document
         output_file_data = Document()       # 输出数据对象，包含所有内容
         output_file_knowledge = Document()  # 输出知识点对象，表格只包含表头
         extraction_obj = FormExtraction()
-        for style_name, context in article_dict.items():
+        for style_name, context in article_list:
             if style_name == 'Table':
-                table_list = extraction_obj.data_processing(context)
+                table_list = extraction_obj.convert_table_to_text(context)
                 output_file_data.add_paragraph('$$$')
                 output_file_data.add_paragraph(table_list[0])
                 output_file_data.add_paragraph('$$$$')
@@ -93,25 +93,25 @@ class Pretreatment(object):
             else:
                 continue
             # 保存.docx文档
-        uuid = get_short_uuid()
-        uuid_data = store_path + uuid + 'result_data.docx'
-        uuid_knowage = store_path + uuid + 'result_knowledge.docx'
-        output_file_data.save(uuid_data)
-        output_file_knowledge.save(uuid_knowage)
-        # output_file_data.save('result_data.docx')
-        # output_file_knowledge.save('result_knowledge.docx')
+        # uuid = get_short_uuid()
+        # uuid_data = store_path + uuid + 'result_data.docx'
+        # uuid_knowage = store_path + uuid + 'result_knowledge.docx'
+        # output_file_data.save(uuid_data)
+        # output_file_knowledge.save(uuid_knowage)
+        output_file_data.save('result_data.docx')
+        output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
         # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         # res_data = fast_obj.upload_filename(uuid_data)
         # res_knowledge = fast_obj.upload_filename(uuid_knowage)
         # 上传完成后删除本地文件
-        if os.path.exists(uuid_data):
-            os.remove(uuid_data)
-        if os.path.exists(uuid_knowage):
-            os.remove(uuid_knowage)
-        res_list.append(res_data)
-        res_list.append(res_knowledge)
+        # if os.path.exists(uuid_data):
+        #     os.remove(uuid_data)
+        # if os.path.exists(uuid_knowage):
+        #     os.remove(uuid_knowage)
+        # res_list.append(res_data)
+        # res_list.append(res_knowledge)
         return res_list
 
 

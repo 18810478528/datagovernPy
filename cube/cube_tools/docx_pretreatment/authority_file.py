@@ -123,7 +123,7 @@ class Pretreatment(object):
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
         res_data = self.fast_obj.upload_filename(uuid_data)
-        res_knowledge = self.fast_obj.upload_filename(uuid_knowage)
+        res_knowledge = self.fast_obj.upload_filename(uuid_knowledge)
         # 上传完成后删除本地文件
         if os.path.exists(uuid_data):
             os.remove(uuid_data)

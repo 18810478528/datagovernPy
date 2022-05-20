@@ -115,8 +115,8 @@ class Pretreatment(object):
             # 保存.docx文档
         uuid_data = store_path + self.uuid + 'result_data.docx'
         uuid_knowledge = store_path + self.uuid + 'result_knowledge.docx'
-        # output_file_data.save('result_data.docx')
-        # output_file_knowledge.save('result_knowledge.docx')
+        output_file_data.save(uuid_data)
+        output_file_knowledge.save(uuid_data)
         computing = self.extract_computing(new_input_file)
         # print(computing)
         # 文档上传到 fast_dfs   返回上传的地址

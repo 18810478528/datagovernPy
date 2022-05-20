@@ -34,6 +34,7 @@ class Pretreatment(object):
         self.file = file_name
         self.uuid = get_short_uuid()
 
+
     def main_function(self):
         """
         主函数
@@ -55,11 +56,14 @@ class Pretreatment(object):
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 block_type_name = {block.style.name: block.text}
+                # if 'Title' or 'Heading' in block.style.name:
+                #     self.article_list.append({block.style.name: block.text})
                 # 去掉value为空得
                 if block.text == '':
                     continue
                 else:
                     article_list.append(block_type_name)
+
             # 表格处理
             else:
                 block_type_name = {'table': block}
@@ -110,11 +114,12 @@ class Pretreatment(object):
                 continue
             # 保存.docx文档
         uuid_data = store_path + self.uuid + 'result_data.docx'
-        uuid_knowage = store_path + self.uuid + 'result_knowledge.docx'
-        output_file_data.save(uuid_data)
-        output_file_knowledge.save(uuid_knowage)
+        uuid_knowledge = store_path + self.uuid + 'result_knowledge.docx'
         # output_file_data.save('result_data.docx')
         # output_file_knowledge.save('result_knowledge.docx')
+        computing = self.extract_computing(uuid_knowledge)
+        output_file_data.save(uuid_data)
+        output_file_knowledge.save(uuid_knowledge)
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
         res_data = self.fast_obj.upload_filename(uuid_data)
@@ -122,10 +127,11 @@ class Pretreatment(object):
         # 上传完成后删除本地文件
         if os.path.exists(uuid_data):
             os.remove(uuid_data)
-        if os.path.exists(uuid_knowage):
-            os.remove(uuid_knowage)
+        if os.path.exists(uuid_knowledge):
+            os.remove(uuid_knowledge)
         res_list.append(res_data)
         res_list.append(res_knowledge)
+        res_list.append(computing)
         return res_list
 
     def iter_block_items(self, parent):
@@ -145,7 +151,30 @@ class Pretreatment(object):
             elif isinstance(child, CT_Tbl):
                 yield Table(child, parent)
 
+    @staticmethod
+    def extract_computing(res_file):
+        """提取文章标题
+            return：dict
+        """
+        from docx import Document
+        document_ = Document(res_file)
+        res_dict = {}
+        res_list = []
+        for paragraph in document_.paragraphs:
+            # mid_dict = {}
+            # print(paragraph.style.name)
+            if 'Title' in paragraph.style.name:
+                res_list.append({paragraph.style.name: paragraph.text})
+            if 'Heading' in paragraph.style.name:
+                res_list.append({paragraph.style.name: paragraph.text})
+            else:
+                continue
+        res_dict['loc'] = res_list
+        # print(res_dict)
+        return res_dict
+
 
 if __name__ == '__main__':
-    handler = Pretreatment('滨404-斜1【表格转换】.docx')
+    handler = Pretreatment('钻井井史样例井1井5.20.docx')
     handler.main_function()
+    handler.extract_computing('result_data.docx')

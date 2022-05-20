@@ -117,9 +117,8 @@ class Pretreatment(object):
         uuid_knowledge = store_path + self.uuid + 'result_knowledge.docx'
         # output_file_data.save('result_data.docx')
         # output_file_knowledge.save('result_knowledge.docx')
-        computing = self.extract_computing(uuid_knowledge)
-        output_file_data.save(uuid_data)
-        output_file_knowledge.save(uuid_knowledge)
+        computing = self.extract_computing(new_input_file)
+        # print(computing)
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
         res_data = self.fast_obj.upload_filename(uuid_data)
@@ -156,11 +155,11 @@ class Pretreatment(object):
         """提取文章标题
             return：dict
         """
-        from docx import Document
-        document_ = Document(res_file)
+        # from docx import Document
+        # document_ = Document(res_file)
         res_dict = {}
         res_list = []
-        for paragraph in document_.paragraphs:
+        for paragraph in res_file.paragraphs:
             # mid_dict = {}
             # print(paragraph.style.name)
             if 'Title' in paragraph.style.name:
@@ -177,4 +176,4 @@ class Pretreatment(object):
 if __name__ == '__main__':
     handler = Pretreatment('钻井井史样例井1井5.20.docx')
     handler.main_function()
-    handler.extract_computing('result_data.docx')
+    # handler.extract_computing()

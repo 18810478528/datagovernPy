@@ -115,8 +115,10 @@ class Pretreatment(object):
             # 保存.docx文档
         uuid_data = store_path + self.uuid + 'result_data.docx'
         uuid_knowledge = store_path + self.uuid + 'result_knowledge.docx'
+        # uuid_data = 'result_data.docx'
+        # uuid_knowledge = 'result_knowledge.docx'
         output_file_data.save(uuid_data)
-        output_file_knowledge.save(uuid_data)
+        output_file_knowledge.save(uuid_knowledge)
         computing = self.extract_computing(new_input_file)
         # print(computing)
         # 文档上传到 fast_dfs   返回上传的地址
@@ -131,6 +133,7 @@ class Pretreatment(object):
         res_list.append(res_data)
         res_list.append(res_knowledge)
         res_list.append(computing)
+        # print(res_list)
         return res_list
 
     def iter_block_items(self, parent):

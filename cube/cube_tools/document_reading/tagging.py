@@ -194,6 +194,7 @@ class FourSignTag(object):
 
             # 正文打标注
             elif paragraph.style.name == "Normal":
+                # print(art_type)
                 text = paragraph.text.replace(" ", "").replace("\n", "")
                 if '$$$' in paragraph.text:
                     continue

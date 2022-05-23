@@ -297,7 +297,7 @@ class FormExtractionFunc(object):
                 data_all.append(row_data_str)
         # data_str = ' '.join(set(data))
         # data_all.append(data_str)
-        have_pd_str = '\n\n'.join(data_all)
+        have_pd_str = '\n'.join(data_all)
         only_head_str = '，'.join(set(key_data))
         return have_pd_str, only_head_str
 

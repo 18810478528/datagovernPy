@@ -96,6 +96,8 @@ class IndexLabel(object):
 
             # 获取每段话的标注
             result_data_source = re.findall(r'[【](.*?)[】]', para.text)
+            # print(result_data_source)
+            # heading_dict = heading_dict
             if result_data_source:
                 for data_source in result_data_source:
                     my_list.append(data_source)

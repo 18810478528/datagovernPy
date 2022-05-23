@@ -70,12 +70,12 @@ class Pretreatment(object):
         extraction_obj = FormExtraction()
         for style_name, context in article_list:
             if style_name == 'Table':
-                table_list = extraction_obj.convert_table_to_text(context)
+                have_pd_str, only_head_str = extraction_obj.convert_table_to_text(context)
                 output_file_data.add_paragraph('$$$')
-                output_file_data.add_paragraph(table_list[0])
+                output_file_data.add_paragraph(have_pd_str)
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
-                output_file_knowledge.add_paragraph(table_list[1])
+                output_file_knowledge.add_paragraph(only_head_str)
                 output_file_knowledge.add_paragraph('$$$$')
             elif style_name:
                 if style_name == 'Title':
@@ -84,7 +84,7 @@ class Pretreatment(object):
                     level = int(style_name.split(' ')[1])
                 else:
                     level = None
-                if level:
+                if level or level == 0:
                     output_file_data.add_heading(context, level=level)
                     output_file_knowledge.add_heading(context)
                 else:
@@ -92,29 +92,30 @@ class Pretreatment(object):
                     output_file_knowledge.add_paragraph(context)
             else:
                 continue
-            # 保存.docx文档
-        # uuid = get_short_uuid()
-        # uuid_data = store_path + uuid + 'result_data.docx'
-        # uuid_knowage = store_path + uuid + 'result_knowledge.docx'
-        # output_file_data.save(uuid_data)
-        # output_file_knowledge.save(uuid_knowage)
-        output_file_data.save('result_data.docx')
-        output_file_knowledge.save('result_knowledge.docx')
+        # 保存.docx文档
+        uuid = get_short_uuid()
+        uuid_data = store_path + uuid + 'result_data.docx'
+        uuid_knowledge = store_path + uuid + 'result_knowledge.docx'
+        output_file_data.save(uuid_data)
+        output_file_knowledge.save(uuid_knowledge)
+        # output_file_data.save(self.file.replace('.docx', '_data.docx'))
+        # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # res_data = fast_obj.upload_filename(uuid_data)
-        # res_knowledge = fast_obj.upload_filename(uuid_knowage)
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        res_data = fast_obj.upload_filename(uuid_data)
+        res_knowledge = fast_obj.upload_filename(uuid_knowledge)
         # 上传完成后删除本地文件
-        # if os.path.exists(uuid_data):
-        #     os.remove(uuid_data)
-        # if os.path.exists(uuid_knowage):
-        #     os.remove(uuid_knowage)
-        # res_list.append(res_data)
-        # res_list.append(res_knowledge)
+        if os.path.exists(uuid_data):
+            os.remove(uuid_data)
+        if os.path.exists(uuid_knowledge):
+            os.remove(uuid_knowledge)
+        res_list.append(res_data)
+        res_list.append(res_knowledge)
         return res_list
 
 
 if __name__ == '__main__':
+    # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
     handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
     handler.main_function()

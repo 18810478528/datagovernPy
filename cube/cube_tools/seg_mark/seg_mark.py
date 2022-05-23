@@ -35,7 +35,7 @@ class SegMark(object):
         # 去掉段落序号，如（1）
         text = re.sub(pattern3, '', text)
         # 解决单边括号问题
-        text = re.sub(re.compile(r'^[0-9].*?[）,》,),]'), '', text)
+        text = re.sub(re.compile(r'^[0-9][^（(]*?[）,》,),]'), '', text)
         # 设置长词最大长度
         max_length = 30
         cx_text = ''

@@ -5,19 +5,19 @@
 update: HuZhe: 2022/05/12
 """
 import re
-import math
 
 from cube.cube_tools.docx_pretreatment.func import FormExtractionFunc
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import TypeJudgment
-
+from cube.utils.para import word_split, special_split
 
 serial_start = re.compile(r'^[0-9a-z]+[、. ．].*')
+match_start_num = re.compile(r'^\d*[.]\d*')
 match_fh = re.compile(r"[。！!?？]")
 match_num = re.compile(u"[0-9]")
 match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
-default_table_head = ['设计', '实际']
+default_table_head = ['设计', '实际', '井底地层']
 
 
 class FormExtraction(FormExtractionFunc):
@@ -31,45 +31,65 @@ class FormExtraction(FormExtractionFunc):
         判断表头，给内容去掉空格和计量单位，取出计量单位
         :param table_cell: 单元格内容 table_cell[i][j] [0]=内容 [1]=表头赋值（0/1） [7]=计量单位
         """
-        table_content, table_head, table_unit = table_cell[0].replace(" ", ""), table_cell[1], table_cell[7]
-        pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_content)
+        table_content, table_head, table_unit = table_cell[0], table_cell[1], table_cell[7]
         have_fh = match_fh.findall(table_content)
         have_chinese = TypeJudgment.is_chinese(table_content)
+        if not table_content or have_fh or not have_chinese:
+            return
+        # 1.在默认列表中 。2. 序号开头且有汉字的为表头
         if table_content in default_table_head:
             table_head = 0
-        # 1. 包含t_且没有数字的为表头。2. 序号开头且有汉字的为表头
-        elif (('t_' in pp_other) and (table_head == 1) and (not match_num.search(table_content))) \
-                or (serial_start.match(table_content) and TypeJudgment.is_chinese(table_content)):
-            table_content, table_head = re.sub(r'^[0-9a-z]+[、. ．]', '', table_content), 0
+        elif serial_start.match(table_content):
+            if match_start_num.match(table_content) and float(match_start_num.match(table_content).group()) < 30:
+                table_head = 0
         # 如果有括号，并且括号中的内容是计量单位（1.有/;2.没有英文;3.可以匹配到计量单位字典）
-        elif (('(' in table_content) or ('（' in table_content)) and have_chinese:
-            findall = re.findall(r'[(（](.*?)[）)]', table_content)[-1]
-            have_chinese = TypeJudgment.is_chinese(findall)
-            table_content = re.sub(match_brackets, '', table_content)
-            if findall and (('/' in findall) or (not have_chinese) or (self.unit_words.get(findall, None))):
-                table_unit, table_head = findall, 0
+        elif (table_content.endswith(')') or table_content.endswith('）')) and have_chinese:
+            table_content1 = match_brackets.findall(table_content)
+            if not table_content1 or TypeJudgment.fun_isdigit(table_content[0]):
+                pass
+            else:
+                brackets_val = match_brackets.findall(table_content)[-1]
+                brackets_have_chinese = TypeJudgment.is_chinese(brackets_val)
+                table_content = re.sub(match_brackets, '', table_content)
+                if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (self.unit_words.get(brackets_val, None))):
+                    table_unit, table_head = brackets_val, 0
         # 如果有逗号，并且逗号后面的内容是计量单位（1.没有英文;2.可以匹配到计量单位字典）
         elif '，' in table_content or ',' in table_content:
             table_content = table_content.replace(',', '，')
             sp = table_content.split('，')[-1]
-            have_chinese = TypeJudgment.is_chinese(sp)
-            if sp and (not have_chinese or self.unit_words.get(sp, None)):
+            sp_have_chinese = TypeJudgment.is_chinese(sp)
+            if sp and (not sp_have_chinese or self.unit_words.get(sp, None)):
                 table_unit, table_head = sp, 0
                 table_content = table_content.replace('，' + sp, "")
-        # 包含pp ||分隔之后长度<5 且最后一个pd为计量单位的为表头
-        elif('pp' in pp_other) and (table_head == 1) and (not have_fh) and (len(table_content) <= 20):
-            pp_other_sp = [i for i in pp_other.split('||') if i != ""]
-            if len(pp_other_sp) < 5:
+        # 分词后判断
+        if table_head == 1:
+            table_content1 = re.sub(match_brackets, '', table_content)
+            content_seg_mark = self.paragraph_seg_mark.paragraph_seg_mark(table_content1)
+            if not content_seg_mark:
+                return
+            seg_mark_sp = [i for i in content_seg_mark.split(word_split) if i != ""]
+            last_word, last_type_code = seg_mark_sp[-1].split('./')[0], seg_mark_sp[-1].split('./')[-1]
+            # 包含t_且没有数字的为表头
+            if (last_type_code == 't_') and (not match_num.search(table_content)):
                 table_head = 0
-                pd = pp_other_sp[-1].split('./')[0]
-                if self.unit_words.get(pd):
-                    table_unit, table_content = pd, table_content.rstrip(pd)
+            # 包含pp ||分隔之后长度<5 且最后一个pd为计量单位的为表头
+            elif('pp' in content_seg_mark) and (not have_fh) and (len(table_content) <= 20):
+                if last_type_code.replace(special_split, '') == 'pp':
+                    table_head = 0
+                if len(seg_mark_sp) < 5 and self.unit_words.get(last_word):
+                    table_head, table_unit, table_content = 0, last_word, table_content.rstrip(last_word)
+            # 活动定为表头
+            if table_head == 1 and table_cell[2] == [0] and (not have_fh) and (len(table_content) <= 15) \
+                and special_split in content_seg_mark \
+                    and (('pm' in content_seg_mark) or ('v_' in content_seg_mark) or ('b_' in content_seg_mark)):
+                if last_type_code.replace(special_split, '') in ['pm', 'v_', 'b_'] and len(table_cell[3]) > 2:
+                    table_head = 0
         table_cell[0], table_cell[1], table_cell[7] = table_content, table_head, table_unit
 
     def measuring_unit_small(self, table_cell):
         """最后一个pd是计量单位的情况
         """
-        table_content, table_unit = table_cell[0].replace(" ", ""), table_cell[7]
+        table_content, table_unit = table_cell[0], table_cell[7]
         pp_other = self.paragraph_seg_mark.paragraph_seg_mark(table_content)
         pp_other_sp = pp_other.split('||')
         if len(pp_other_sp) <= 5:
@@ -85,56 +105,54 @@ class FormExtraction(FormExtractionFunc):
         """二维表 横向
         """
         pre_row = None
-        for row in table_output:
-            # 该行表头数超过2，则该行所有单元格都赋值为表头
+        for index, row in enumerate(table_output):
             row_head_len = len([i for i in row if i[1] == 0])
             for table_cell in row:
-                if row_head_len >= 2 and table_cell[0]:
-                    table_cell[1] = 0
-                    self.measuring_unit_small(table_cell)
-                self.y_header(table_cell, pre_row)
-            pre_row = row
-        # # 输出
-        result = self.output_result(table_output)
-        return result
-
-    def two_dimensional_portrait(self, table_output):
-        """二维表 纵向
-        """
-        # 合并表头处理
-        first_cell, pre_row = table_output[0][0], None
-        for row in table_output:
-            pre_cell = None
-            for table_cell in row:
                 cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
-                # 第一列为表头
-                if not pre_cell:
+                # 该行表头数超过2，则该行所有单元格都赋值为表头
+                if not cell_content or TypeJudgment.is_chinese(cell_content) == 0:
+                    pass
+                elif not pre_row or (row_head_len >= 2 and index <= 2):
                     cell_head = 0
                     self.measuring_unit_small(table_cell)
-                # 利用合并单元格确定表头
-                elif cell_content and (set(first_cell[2]) >= set(table_cell[2])):
-                    cell_head = 0
-                    self.measuring_unit_small(table_cell)
-                # try:
-                if pre_row:
+                # x方向索引<上一行为表头的单元格，该单元格赋值为表头
+                elif pre_row and index <= 2:
                     # 循环上一行单元格
                     for pre_row_cell in pre_row:
                         # 遇到x方向索引相等的表头，x方向表头赋值为该单元格合并表头
-                        if (table_cell[2] == pre_row_cell[2]) and (pre_row_cell[1] == 0):
-                            table_cell[4] = pre_row_cell[6]
+                        if (set(table_cell[2]) < set(pre_row_cell[2]) or cell_content == pre_row_cell[0]) and (pre_row_cell[1] == 0):
+                            cell_head, table_cell[4] = 0, pre_row_cell[6]
                             cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
-                        # 遇到x方向索引相等的数据，x方向表头赋值为该单元格x方向表头
-                        elif (set(table_cell[2]) <= set(pre_row_cell[2])) and (pre_row_cell[1] == 1):
-                            table_cell[4] = pre_row_cell[4]
-                            cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
-                    table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
-                # except:
-                #     pass
+                            break
+                table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
+                self.y_header(table_cell, pre_row)
+            pre_row = row
+        # # 输出
+        have_pd_str, only_head_str = self.output_result(table_output)
+        return have_pd_str, only_head_str
+
+    def two_dimensional_portrait(self, table_output, cols_num):
+        """二维表 纵向
+        """
+        # 合并表头处理
+        for row in table_output:
+            pre_cell = None
+            for index, table_cell in enumerate(row):
+                cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
+                if not cell_content or TypeJudgment.is_chinese(cell_content) == 0:
+                    pass
+                # 第一列为表头
+                elif not pre_cell:
+                    cell_head = 0
+                    self.measuring_unit_small(table_cell)
+                elif index <= 2 and (set(table_cell[3]) < set(pre_cell[3])) and (pre_cell[1] == 0):
+                    cell_head = 0
+                    self.measuring_unit_small(table_cell)
+                table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
                 self.x_header(table_cell, pre_cell)
                 pre_cell = table_cell
-            pre_row = row
-        result = self.output_result(table_output, 1)
-        return result
+        have_pd_str, only_head_str = self.output_result(table_output, cols_num)
+        return have_pd_str, only_head_str
 
     def no_dimensional_table(self, table_output):
         """复杂表处理
@@ -143,7 +161,7 @@ class FormExtraction(FormExtractionFunc):
         for row in table_output:
             row_head_len = len([i for i in row if i[1] == 0])
             head_rate = row_head_len/len(row)
-            if head_rate >= 0.5:
+            if head_rate > 0.5:
                 for table_cell in row:
                     cell_content = table_cell[0]
                     if cell_content and TypeJudgment.is_chinese(cell_content):
@@ -154,34 +172,14 @@ class FormExtraction(FormExtractionFunc):
         for row in table_output:
             pre_cell = None
             for table_cell in row:
+                if table_cell[0] == '套管外径':
+                    a = 1
                 self.x_header(table_cell, pre_cell)
                 self.y_header(table_cell, pre_row)
                 pre_cell = table_cell
             pre_row = row
-        result = self.output_result(table_output)
-        return result
-
-    def special_table_handle(self, table_output):
-        """特殊表处理
-        """
-        pre_row = None
-        for row in table_output:
-            row_head_len = len([i for i in row if i[1] == 0])
-            # 每行是表头的个数大于等于2个，这一行则全是表头
-            if row_head_len >= 2:
-                for table_cell in row:
-                    cell_content = table_cell[0]
-                    if cell_content and TypeJudgment.is_chinese(cell_content):
-                        table_cell[1] = 0
-                        self.measuring_unit_small(table_cell)
-            else:
-                for table_cell in row:
-                    table_cell[1] = 1
-            for table_cell in row:
-                self.y_header(table_cell, pre_row)
-            pre_row = row
-        result = self.output_result(table_output)
-        return result
+        have_pd_str, only_head_str = self.output_result(table_output)
+        return have_pd_str, only_head_str
 
     def convert_table_to_text(self, table_block):
         """表格处理main函数
@@ -198,45 +196,43 @@ class FormExtraction(FormExtractionFunc):
             old_table.append(row_content)
         # 把整体的表格进行合并
         merge_list = self.table_merge_cell(old_table)
-        # 统一每个内容的格式
-        table_output = self.uniform_cell_format(merge_list)
-        # 判断表头
-        for i in range(len(table_output)):
-            for j in range(len(table_output[i])):
-                self.measuring_unit(table_output[i][j])
-        # 行列数
-        row_num, cols_num, table_output_new = self.count_cols_number(table_output)
-        # 如果表格只有两列
-        if cols_num == 2:
-            table_output_new = self.tow_cols_table(table_output_new)
-            result = self.output_result(table_output_new)
-        else:
-            # 右下角单元格总数、数据数
-            count_all, count_pd = self.two_dimension_true(table_output, row_num)
-            # 表格只有一行的情况处理
-            if row_num == 1:
-                table_output = self.one_row_table(table_output)
-                result = self.output_result(table_output)
-            # 如果右下角单元格数不为0
-            elif count_all or count_pd:
+        # 拆分表格
+        table_output_list = self.table_split_format(merge_list)
+        have_pd_list, only_head_list = [], []
+        for table_output in table_output_list:
+            # 判断表头
+            for row in table_output:
+                for table_cell in row:
+                    self.measuring_unit(table_cell)
+            # 行列数
+            row_num, cols_num, table_output_new = self.count_cols_number(table_output)
+            # 如果表格只有两列
+            if cols_num == 2:
+                table_output_new = self.tow_cols_table(table_output_new)
+                have_pd_str, only_head_str = self.output_result(table_output_new)
+            else:
+                # 右下角单元格总数、数据数
+                is_two_dimension = self.two_dimension_true(table_output, row_num)
+                # 表格只有一行的情况处理
+                if row_num == 1:
+                    table_output = self.one_row_table(table_output)
+                    have_pd_str, only_head_str = self.output_result(table_output)
                 # 二维表
-                if count_pd/count_all > 0.95:
-                    # 右下角全部赋为数据
-                    for i in range(math.ceil(row_num / 2), row_num):
-                        for j in range(math.ceil(len(table_output[i]) / 2), len(table_output[i])):
-                            table_output[i][j][1] = 1
+                elif is_two_dimension:
                     # 第一、二行为表头的个数, 第一、二列为表头的个数
-                    row_count, row_head_count, col_count, col_head_count = self.count_header_number(table_output)
+                    is_portrait = self.two_dimension_is_portrait(table_output)
                     # 列为表头
-                    if (col_head_count/col_count) > (row_head_count/row_count):
-                        result = self.two_dimensional_portrait(table_output)
+                    if is_portrait == 1:
+                        have_pd_str, only_head_str = self.two_dimensional_portrait(table_output, cols_num)
                     # 行为表头
+                    elif is_portrait == 0:
+                        have_pd_str, only_head_str = self.two_dimensional_horizontal(table_output)
+                    # 三维表
                     else:
-                        result = self.two_dimensional_horizontal(table_output)
+                        have_pd_str, only_head_str = self.no_dimensional_table(table_output)
                 else:
                     # 复杂表
-                    result = self.no_dimensional_table(table_output)
-            else:
-                # 其他
-                result = self.special_table_handle(table_output)
-        return result
+                    have_pd_str, only_head_str = self.no_dimensional_table(table_output)
+            have_pd_list.append(have_pd_str)
+            only_head_list.append(only_head_str)
+        return ''.join(have_pd_list), '，'.join(only_head_list)

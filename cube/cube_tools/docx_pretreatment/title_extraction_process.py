@@ -113,6 +113,13 @@ class TitleExtraction(object):
     def add_heading_style_by_font(self, paragraph, text, title_position, font_size):
         """通过判断字体大小添加heading
         """
+        # 续表
+        if re.search(r'.*续[一二三四五六七八九十0-9]*', text):
+            return
+        text1 = re.sub(r'\s', '', text)
+        if not text1:
+            return
+        # 符合标题格式
         if re.search(r"^(?![a-z(（]).*(?<![\?,\./;’，。、‘“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
                 return

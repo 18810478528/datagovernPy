@@ -34,16 +34,16 @@ class FormExtraction(FormExtractionFunc):
         table_content, table_head, table_unit = table_cell[0], table_cell[1], table_cell[7]
         have_fh = match_fh.findall(table_content)
         have_chinese = TypeJudgment.is_chinese(table_content)
-        if not table_content or have_fh or not have_chinese:
+        if not table_content or have_fh:
             return
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
-        if table_content in default_table_head:
+        if (table_content in default_table_head) or 'θ' in table_content:
             table_head = 0
-        elif serial_start.match(table_content):
+        elif serial_start.match(table_content) and have_chinese:
             if match_start_num.match(table_content) and float(match_start_num.match(table_content).group()) < 30:
                 table_head = 0
         # 如果有括号，并且括号中的内容是计量单位（1.有/;2.没有英文;3.可以匹配到计量单位字典）
-        elif (table_content.endswith(')') or table_content.endswith('）')) and have_chinese:
+        elif table_content.endswith(')') or table_content.endswith('）'):
             table_content1 = match_brackets.findall(table_content)
             if not table_content1 or TypeJudgment.fun_isdigit(table_content[0]):
                 pass
@@ -53,8 +53,11 @@ class FormExtraction(FormExtractionFunc):
                 table_content = re.sub(match_brackets, '', table_content)
                 if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (self.unit_words.get(brackets_val, None))):
                     table_unit, table_head = brackets_val, 0
+                    # 如果该单元格只有单位
+                    if table_content == '':
+                        table_content = '：'
         # 如果有逗号，并且逗号后面的内容是计量单位（1.没有英文;2.可以匹配到计量单位字典）
-        elif '，' in table_content or ',' in table_content:
+        elif have_chinese and ('，' in table_content or ',' in table_content):
             table_content = table_content.replace(',', '，')
             sp = table_content.split('，')[-1]
             sp_have_chinese = TypeJudgment.is_chinese(sp)
@@ -62,7 +65,7 @@ class FormExtraction(FormExtractionFunc):
                 table_unit, table_head = sp, 0
                 table_content = table_content.replace('，' + sp, "")
         # 分词后判断
-        if table_head == 1:
+        if have_chinese and table_head == 1:
             table_content1 = re.sub(match_brackets, '', table_content)
             content_seg_mark = self.paragraph_seg_mark.paragraph_seg_mark(table_content1)
             if not content_seg_mark:
@@ -139,13 +142,13 @@ class FormExtraction(FormExtractionFunc):
             pre_cell = None
             for index, table_cell in enumerate(row):
                 cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
-                if not cell_content or TypeJudgment.is_chinese(cell_content) == 0:
+                if not cell_content or index > 2:
                     pass
                 # 第一列为表头
                 elif not pre_cell:
                     cell_head = 0
                     self.measuring_unit_small(table_cell)
-                elif index <= 2 and (set(table_cell[3]) < set(pre_cell[3])) and (pre_cell[1] == 0):
+                elif (set(table_cell[3]) < set(pre_cell[3])) and (pre_cell[1] == 0):
                     cell_head = 0
                     self.measuring_unit_small(table_cell)
                 table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
@@ -172,8 +175,6 @@ class FormExtraction(FormExtractionFunc):
         for row in table_output:
             pre_cell = None
             for table_cell in row:
-                if table_cell[0] == '套管外径':
-                    a = 1
                 self.x_header(table_cell, pre_cell)
                 self.y_header(table_cell, pre_row)
                 pre_cell = table_cell

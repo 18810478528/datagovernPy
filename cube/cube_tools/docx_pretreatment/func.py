@@ -56,6 +56,8 @@ class FormExtractionFunc(object):
                 x_direction = pd1.iloc[i]  # x方向所有内容
                 y_direction = pd1[j]  # y方向所有内容
                 content = pd1.iloc[i, j]  # 一个内容
+                if content is None:
+                    continue
                 content = re.sub('[\\u3000\n]', '', content)
                 content = content.replace(' ', '')
                 # 分别获取 [x方向下标列表]、[y方向下标列表]
@@ -220,6 +222,9 @@ class FormExtractionFunc(object):
             # 当前表头的前一个是表头且Y方向索引列表包含当前的Y方向索引列表
             if (set(table_cell[3]) < set(pre_cell[3])) and pre_cell[1] == 0 and len(pre_cell[3]) > 2:
                 table_cell[4] = pre_cell[6]
+            # 单元格是单位
+            elif table_cell[0] == '：':
+                table_cell[4] = pre_cell[6]
             # 当前表头的前一个的Y方向索引列表相等
             elif (set(table_cell[3]) == set(pre_cell[3])) and (pre_cell[1] == 0):
                 table_cell[4] = pre_cell[4]
@@ -243,6 +248,9 @@ class FormExtractionFunc(object):
                 if (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0):
                     table_cell[5] = pre_cell[6]
                     break
+                # # 单元格是单位
+                elif (table_cell[2] == pre_cell[2]) and (pre_cell[1] == 0) and (table_cell[0] == '：'):
+                    table_cell[5] = pre_cell[6]
                 # y方向索引相等 且内容相等
                 # elif (table_cell[2] == pre_cell[2]) and (table_cell[0] == pre_cell[0]):
                 elif (table_cell[2] == pre_cell[2]) and (pre_cell[1] == 0) and (table_cell[0] != pre_cell[5]):
@@ -270,7 +278,7 @@ class FormExtractionFunc(object):
         if args:
             # 如果是纵向二维表
             table_output_new = []
-            for col in range(args[0]):
+            for col in range(args[0]+1):
                 new_row = []
                 for row in table_output:
                     for table_cell in row:
@@ -343,6 +351,6 @@ class FormExtractionFunc(object):
         for i in table_output:
             table_output_new.append([j for j in i if j[0] != ''])
         # 行列数
-        table_shape = pandas.DataFrame(table_output).shape
+        table_shape = pandas.DataFrame(table_output_new).shape
         row_num, cols_num = table_shape[0], table_shape[1]
         return row_num, cols_num, table_output_new

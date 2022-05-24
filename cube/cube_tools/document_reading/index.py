@@ -9,6 +9,7 @@ import pandas as pd
 from docx import Document
 from config import BasePathConfig, FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
+from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.para import word_split, type_code_split
 from cube.utils.base_func import get_short_uuid
 
@@ -22,6 +23,9 @@ class IndexLabel(object):
         self.file_path = file_path
         # uuid
         self.uuid = get_short_uuid()
+        # mongo
+        mongo_obj = MongoDBOP()
+        self.mongo_collection = mongo_obj.db['wells_info']
 
     @staticmethod
     def remove_punctuation(text):
@@ -109,16 +113,29 @@ class IndexLabel(object):
                     result_list.append(res_dict)
         new_res = []
         bass = 'error'
+        my_insert = {}
         for dict in result_list:
             if len(title_str) > 1:
                 bass = title_str
+            if dict.get('数据源').endswith('盆地'):
+                my_insert['basin'] = dict.get('数据')
+            if dict.get('数据源').endswith('构造带'):
+                my_insert['buildingZone'] = dict.get('数据')
+            if dict.get('数据源').endswith('构造.单元'):
+                my_insert['buildingUnit'] = dict.get('数据')
+            if dict.get('数据源').endswith('区块'):
+                my_insert['block'] = dict.get('数据')
             if '盆地==构造带==构造.单元==区块==井==井号' in dict.get('数据源'):
                 bass = dict.get('数据')
+                my_insert['wells'] = bass
             else:
                 bass = bass
             # print(bass)
             dict['基本信息'] = bass
             new_res.append(dict)
+        for item in self.mongo_collection.find():
+            if my_insert.get('wells') not in str(item):
+                self.mongo_collection.insert_one(my_insert)
 
         # 输出结果
         fix_dict = {}

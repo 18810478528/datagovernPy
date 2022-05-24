@@ -98,6 +98,7 @@ class Pretreatment(object):
         uuid_knowledge = store_path + uuid + 'result_knowledge.docx'
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowledge)
+        computing = self.extract_computing(new_input_file)
         # output_file_data.save(self.file.replace('.docx', '_data.docx'))
         # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
@@ -112,7 +113,30 @@ class Pretreatment(object):
             os.remove(uuid_knowledge)
         res_list.append(res_data)
         res_list.append(res_knowledge)
+        res_list.append(computing)
         return res_list
+
+    @staticmethod
+    def extract_computing(res_file):
+        """提取文章标题
+            return：dict
+        """
+        # from docx import Document
+        # document_ = Document(res_file)
+        res_dict = {}
+        res_list = []
+        for paragraph in res_file.paragraphs:
+            # mid_dict = {}
+            # print(paragraph.style.name)
+            if 'Title' in paragraph.style.name:
+                res_list.append({paragraph.style.name: paragraph.text})
+            if 'Heading' in paragraph.style.name:
+                res_list.append({paragraph.style.name: paragraph.text})
+            else:
+                continue
+        res_dict['loc'] = res_list
+        # print(res_dict)
+        return res_dict
 
 
 if __name__ == '__main__':

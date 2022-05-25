@@ -16,7 +16,7 @@ from cube.utils.base_func import get_short_uuid
 
 class IndexLabel(object):
 
-    def __init__(self, file_path):
+    def __init__(self, file_path, file_id):
         # fast_dfs
         self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         # 文件输入
@@ -26,6 +26,7 @@ class IndexLabel(object):
         # mongo
         mongo_obj = MongoDBOP()
         self.mongo_collection = mongo_obj.db['wells_info']
+        self.file_id = str(file_id)
 
     @staticmethod
     def remove_punctuation(text):
@@ -133,6 +134,8 @@ class IndexLabel(object):
             # print(bass)
             dict['基本信息'] = bass
             new_res.append(dict)
+            # file_id
+            my_insert['fileid'] = self.file_id
         for item in self.mongo_collection.find():
             if my_insert.get('wells') not in str(item):
                 self.mongo_collection.insert_one(my_insert)

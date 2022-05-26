@@ -1,6 +1,6 @@
 import re
 
-from cube.utils.para import type_code_split, word_split
+from cube.utils.para import type_code_split, word_split, combine_split
 
 
 class FourSignBaseFunc(object):
@@ -13,8 +13,11 @@ class FourSignBaseFunc(object):
             if '--' in word:
                 continue
             if "pp" in word or "t_" in word:
-                pp_list.append(word.split(type_code_split)[0])
-                match_list.append(pp_list)
+                if combine_split in word:
+                    match_list.append([word.split(type_code_split)[0]])
+                else:
+                    pp_list.append(word.split(type_code_split)[0])
+                    match_list.append(pp_list)
                 pp_list = []
             else:
                 pp_list.append(word)

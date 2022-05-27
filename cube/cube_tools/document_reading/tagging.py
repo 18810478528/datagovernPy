@@ -9,7 +9,6 @@
 @time: 2021/12/31 16:36
 update HuZhe 2022/05/24
 """
-from io import BytesIO
 import os
 import docx
 import re
@@ -81,6 +80,8 @@ class FourSignTag(FourSignBaseFunc):
                 return pre_data_elem_list[0]
             if not pre_data_elem_list and not data_elem_list:
                 break
+            if len(pp_list) == 1 and data_elem_list:
+                return data_elem_list[0]
             pre_data_elem_list = data_elem_list
         return None
 

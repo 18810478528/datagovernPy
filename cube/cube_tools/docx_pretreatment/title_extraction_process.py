@@ -184,7 +184,7 @@ class TitleExtraction(object):
                 is_title = self.add_title_style(text, paragraph, have_title)
                 if is_title:
                     title_position = position
-            elif max_font_size > size >= normal_size:
+            elif max_font_size > size:
                 # 判断当前段落位置是不是在目录上
                 if self.have_catalogue and self.have_catalogue > position:
                     continue

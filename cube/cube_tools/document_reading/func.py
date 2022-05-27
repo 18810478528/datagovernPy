@@ -33,3 +33,45 @@ class FourSignBaseFunc(object):
         punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
         text = re.sub(r'[{}]+'.format(punctuation), '', text)
         return text.strip()
+
+    @staticmethod
+    def get_title(text):
+        """获取标题
+        """
+        text_split = text.replace(combine_split, '.').split(word_split)
+        word_list = [i.split(type_code_split)[0] for i in text_split if i.split('./')[0]]
+        res = '.'.join(word_list)
+        return res
+
+    @staticmethod
+    def get_well_id(text):
+        """获取井号
+        """
+        my_list = []
+        text_split = text.split(word_split)
+        for i in text_split:
+            my_list.append(i.split(type_code_split)[0].replace('\n', '').replace('\t', '').replace(combine_split, ''))
+        res = ''.join(my_list).replace('钻井', '').replace('井史', '').replace('完井', '') \
+            .replace('地质', '').replace('总结', '').replace('报告', '').replace('技术', '').replace('井', '')
+        return res
+
+    @staticmethod
+    def get_data_elem_pd(sentence, source):
+        """获取距离最近的数据
+        """
+        data_list = sentence.split(word_split)
+        source_index = 0
+        # 找数据源的位置
+        for element in data_list:
+            if source in element:
+                source_index = data_list.index(element)
+                break
+        # 找数据的位置
+        for data_data in data_list:
+            if './pd' in data_data:
+                pd_index = data_list.index(data_data)
+                if 0 < (pd_index - source_index) <= 4:
+                    data = data_data.split('./pd')[0]
+                    data = re.sub(r'[【](.*?)[】]', '', data)
+                    return data
+

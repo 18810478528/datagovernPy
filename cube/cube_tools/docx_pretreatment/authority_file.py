@@ -72,10 +72,12 @@ class Pretreatment(object):
             if style_name == 'Table':
                 have_pd_str, only_head_str = extraction_obj.convert_table_to_text(context)
                 output_file_data.add_paragraph('$$$')
-                output_file_data.add_paragraph(have_pd_str)
+                for min_have_pd_str in have_pd_str.split('\n'):
+                    output_file_data.add_paragraph(min_have_pd_str)
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
-                output_file_knowledge.add_paragraph(only_head_str)
+                for min_only_head_str in have_pd_str.split('\n'):
+                    output_file_knowledge.add_paragraph(min_only_head_str)
                 output_file_knowledge.add_paragraph('$$$$')
             elif style_name:
                 if style_name == 'Title':
@@ -88,8 +90,9 @@ class Pretreatment(object):
                     output_file_data.add_heading(context, level=level)
                     output_file_knowledge.add_heading(context)
                 else:
-                    output_file_data.add_paragraph(context)
-                    output_file_knowledge.add_paragraph(context)
+                    for min_context in context.split('\n'):
+                        output_file_data.add_paragraph(min_context)
+                        output_file_knowledge.add_paragraph(context)
             else:
                 continue
         # 保存.docx文档

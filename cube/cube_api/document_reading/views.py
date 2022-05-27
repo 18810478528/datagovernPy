@@ -6,7 +6,7 @@ from flask import request
 
 from config import BasePathConfig, FastDfsConfig
 from cube.cube_api.document_reading import reading_blue
-from cube.cube_tools.document_reading.index import IndexLabel
+from cube.cube_tools.document_reading.index import FourSignIndex
 from cube.cube_tools.document_reading.tagging import FourSignTag
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.utils.base_func import InvalidUsage, ResponseJson
@@ -31,8 +31,8 @@ def identify_docx_four_sign():
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
         project_label_name = co_uuid+'_Project_'+projection_version+'_tagging'
-        four_sign_obj = FourSignTag(download_file_path, project_label_name, para_data)
-        remote_id = four_sign_obj.tagging()
+        four_sign_obj = FourSignTag(download_file_path, project_label_name)
+        remote_id = four_sign_obj.tagging_main(para_data)
         if os.path.exists(download_file_path):
             os.remove(download_file_path)
     except Exception as e:
@@ -56,8 +56,8 @@ def identify_docx_four_sign_indexing():
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
-        res_obj = IndexLabel(download_file_path, file_id)
-        res_path = res_obj.read_label()
+        res_obj = FourSignIndex(download_file_path)
+        res_path = res_obj.indexing_main(file_id)
         if os.path.exists(download_file_path):
             os.remove(download_file_path)
     except Exception as e:

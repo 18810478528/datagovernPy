@@ -77,6 +77,14 @@ class MongoDBOP(object):
             data = [i for i in data]
         return data
 
+    def update_one_dict(self, collection_name, condition, data):
+        collection = self.db[collection_name]
+        collection.update(condition, {"$set": data})
+
+    def insert_one_dict(self, collection_name, data):
+        collection = self.db[collection_name]
+        collection.insert_one(data)
+
 
 if __name__ == '__main__':
     # data = pd.read_csv(r'C:\Users\huzhe\Downloads\CO_ontology_补充概念-副本.csv')

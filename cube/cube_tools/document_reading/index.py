@@ -23,7 +23,8 @@ class FourSignIndex(FourSignBaseFunc):
         标引主函数
         """
         # 最终结果列表, 标题字符串, 记录位置字典
-        result_list, well_id, heading_dict, my_insert, pre_res_dict = [], '', {}, {}, {}
+        result_list, well_id, heading_dict, my_insert, pre_res_dict, art_type = [], '', {}, {}, {}, None
+        is_table = 0
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -35,9 +36,10 @@ class FourSignIndex(FourSignBaseFunc):
                     well_id = self.get_well_id(text)
                 # 位置字典累计
                 if heading_dict:
-                    heading_dict[paragraph.style.name] = self.get_title(text)
+                    heading_dict[style_name] = self.get_title(text)
                 else:
-                    heading_dict[paragraph.style.name] = self.get_title(text)
+                    heading_dict[style_name] = self.get_title(text)
+                art_type = '完井.报告' if '完井' in paragraph.text else '钻井.井史'
             # 各级标题处理
             elif 'Heading' in style_name:
                 if heading_dict:
@@ -50,13 +52,22 @@ class FourSignIndex(FourSignBaseFunc):
                             del heading_dict[heading]
                 else:
                     heading_dict[style_name] = self.get_title(text)
+                # 标题标引
+                default_elem = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+                data_elem = '=='.join([default_elem, art_type, text])
+                res_dict = {'基本信息': '', '数据元': data_elem, '数据': '##', '位置': heading_dict.copy()}
+                result_list.append(res_dict)
             elif style_name == 'Normal':
+                if text == '$$$':
+                    is_table = 1
+                elif text == '$$$$':
+                    is_table = 0
                 # 获取每段话的标注
                 data_elem_list = re.findall(r'[【](.*?)[】]', paragraph.text)
                 if data_elem_list:
                     for data_elem in data_elem_list:
                         # 一行
-                        data_elem, data_elem_pd = data_elem.split('【')[0], self.get_data_elem_pd(paragraph.text, data_elem)
+                        data_elem, data_elem_pd = data_elem, self.get_data_elem_pd(text, data_elem, is_table)
                         res_dict = {'基本信息': '', '数据元': data_elem, '数据': data_elem_pd, '位置': heading_dict.copy()}
                         if res_dict == pre_res_dict:
                             pass
@@ -69,20 +80,21 @@ class FourSignIndex(FourSignBaseFunc):
                         if not my_insert.get('wells') and data_elem == '盆地==构造带==构造.单元==区块==井==井号':
                             well_id = data_elem_pd
                             my_insert['wells'] = well_id
-
         if not well_id:
-            well_id = 'error'
+            raise Exception("well_id_not_found")
         if not my_insert.get('wells'):
             my_insert['wells'] = well_id
         my_insert['fileid'] = str(file_id)
+        for key in ["basin", "buildingZone", "buildingUnit", "block"]:
+            if not my_insert.get(key, None):
+                my_insert[key] = ''
         # 保存井信息
         mongo_obj = MongoDBOP()
         if mongo_obj.get_one('wells_info', {'wells': well_id}, {'_id': 1}):
-            pass
+            mongo_obj.update_one_dict('wells_info', {'wells': well_id}, my_insert)
         else:
-            mongo_collection = mongo_obj.db['wells_info']
-            mongo_collection.insert_one(my_insert)
-        # 输出结果
+            mongo_obj.insert_one_dict('wells_info', my_insert)
+        # # 输出结果
         fix_dict = {}
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:

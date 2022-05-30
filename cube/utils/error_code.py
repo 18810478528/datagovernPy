@@ -11,5 +11,6 @@ error_code_dict = {
     "file_type_error": [10003, '文件类型错误'],
     "fast_get_error":  [10004, 'FastDfs 获取错误'],
     "graph_not_found": [10005, '未找到图谱'],
-    "collection_not_found": [10006, 'mongo集合没找到']
+    "collection_not_found": [10006, 'mongo集合没找到'],
+    "well_id_not_found": [10007, '标引井号未找到']
 }

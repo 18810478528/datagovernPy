@@ -92,7 +92,7 @@ class Pretreatment(object):
                 else:
                     for min_context in context.split('\n'):
                         output_file_data.add_paragraph(min_context)
-                        output_file_knowledge.add_paragraph(context)
+                    output_file_knowledge.add_paragraph(context)
             else:
                 continue
         # 保存.docx文档

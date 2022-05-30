@@ -62,6 +62,6 @@ def identify_docx_four_sign_indexing():
             os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
-        raise InvalidUsage()
+        raise InvalidUsage(e)
     return ResponseJson.to_json({'file_path': res_path})
 

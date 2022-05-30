@@ -241,7 +241,7 @@ class COSegMarkDG(object):
             try_word = text[0:max_length]
             # 正向缩短匹配长度，直到只剩一个字符，或全是非中文，结束该轮匹配
             while self.words_dict.get(try_word, "") == '':
-                if len(try_word) == 2 or type_judgment.is_chinese2(try_word) == 0:
+                if len(try_word) <= 2 or type_judgment.is_chinese2(try_word) == 0:
                     break
                 try_word = try_word[0:len(try_word) - 1]
             # 截取剩余文本

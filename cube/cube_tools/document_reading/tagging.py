@@ -144,12 +144,12 @@ class FourSignTag(FourSignBaseFunc):
             # 循环这句话中的pp
             for pp_list in pp_words:
                 # 如果pp在 res['s_word']
-                last_word = pp_list[-1].split(combine_split)[-1] if combine_split in pp_list[-1] else pp_list[-1]
-                if last_word in identify_dict['s_words']:
-                    data_elem = self.get_data_elem(identify_dict['name'], pp_list)
-                    if data_elem:
-                        replace_word = word_split.join(pp_list)
-                        sentence = sentence.replace(replace_word, replace_word + '【' + data_elem + '】')
+                # last_word = pp_list[-1].split(combine_split)[-1] if combine_split in pp_list[-1] else pp_list[-1]
+                # if last_word in identify_dict['s_words']:
+                data_elem = self.get_data_elem(identify_dict['name'], pp_list)
+                if data_elem:
+                    replace_word = word_split.join(pp_list)
+                    sentence = sentence.replace(replace_word, replace_word + '【' + data_elem + '】')
             text = text.replace(raw_sentence, sentence)
         return text
 

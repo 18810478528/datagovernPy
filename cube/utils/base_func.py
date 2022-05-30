@@ -29,7 +29,7 @@ class InvalidUsage(Exception):
         Exception.__init__(self)
         self.status_code = 500
         self.message = 'Service error'
-        error_info = error_code_dict.get(error_key, None)
+        error_info = error_code_dict.get(str(error_key), None)
         if error_info:
             self.status_code = error_info[0]
             self.message = error_info[1]

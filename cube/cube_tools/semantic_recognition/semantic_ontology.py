@@ -136,7 +136,7 @@ class SemanticWebRelated(object):
                 major = self.major_dict.get(word, 0)
                 # 不能作为中心点的词
                 # # 指定列表中的词
-                if (word in SemanticPara.not_center_words) or (major < 0) or (len(word) == 1):
+                if (word in SemanticPara.not_center_words) or (major <= 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
                 if (word not in important_words) and (word not in combine_words):

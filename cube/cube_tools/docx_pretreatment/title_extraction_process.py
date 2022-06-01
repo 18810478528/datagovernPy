@@ -63,7 +63,7 @@ class TitleExtraction(object):
             if self.have_catalogue and 'toc ' in style_name:
                 catalogue_text = ''.join(re.findall(r'(?![一二三四五六七八九十])[\u4e00-\u9fa5]', text))
                 if catalogue_text:
-                    self.catalogue[catalogue_text] = int(style_name.split(' ')[1])
+                    self.catalogue[position] = int(style_name.split(' ')[1])
             # 记录正文样式
             font_size = self.get_font_size(paragraph)
             if font_size is None:
@@ -97,11 +97,10 @@ class TitleExtraction(object):
             return 1
         return 0
 
-    def add_heading_style_by_catalogue(self, paragraph, text):
+    def add_heading_style_by_catalogue(self, paragraph, position):
         """通过目录添加heading
         """
-        paragraph_text = ''.join(re.findall(r'(?![一二三四五六七八九十])[\u4e00-\u9fa5]', text))
-        level = self.catalogue.get(paragraph_text, None)
+        level = self.catalogue.get(position, None)
         if level:
             try:
                 paragraph.style = "Heading %d" % level
@@ -145,11 +144,11 @@ class TitleExtraction(object):
         if have_title and have_heading:
             return
         if font_style_list:
-            max_font_size = font_style_list[0]["size"]
+            max_font_size, min_font_size = font_style_list[0]["size"], font_style_list[-1]["size"]
         else:
-            max_font_size = 1
+            max_font_size, min_font_size = 1, 1
         # 如果只有一种字体
-        if normal_size == max_font_size:
+        if min_font_size == max_font_size:
             for position, paragraph in enumerate(self.doc_obj.paragraphs):
                 text = paragraph.text
                 if not text and len(text) >= 30:
@@ -159,7 +158,7 @@ class TitleExtraction(object):
                 if have_title:
                     title_position = position
                 # 判断当前段落位置是不是在目录上
-                if self.have_catalogue is not None and self.have_catalogue < position:
+                if self.have_catalogue is not None and self.have_catalogue > position:
                     continue
                 # 添加Heading
                 if self.catalogue:
@@ -189,7 +188,7 @@ class TitleExtraction(object):
                 if self.have_catalogue and self.have_catalogue > position:
                     continue
                 if self.catalogue:
-                    self.add_heading_style_by_catalogue(paragraph, text)
+                    self.add_heading_style_by_catalogue(paragraph, position)
                 else:
                     self.add_heading_style_by_font(paragraph, text, title_position, size)
 

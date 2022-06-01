@@ -168,7 +168,10 @@ class SemanticWebRelated(object):
                 cql_str = self.related_score_cql(center_word, words_set)
                 cql_score = graph.run(cql_str).data()[0]['f']
             # 计算最终得分：(关联得分/节点总关联分)*(词数/总词数)
-            relate_rate = round(cql_score/self.node_relate_score[center_word], 5)
+            center_relate_score = self.node_relate_score.get(center_word, None)
+            if not center_relate_score:
+                continue
+            relate_rate = round(cql_score/center_relate_score, 5)
             set_len = round(len(words_set)/semantic_words_len, 3)
             score = round(set_len*relate_rate, 5)
             if score >= SemanticPara.max_related_score:

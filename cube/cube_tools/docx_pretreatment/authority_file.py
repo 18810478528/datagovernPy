@@ -88,7 +88,7 @@ class Pretreatment(object):
                     level = None
                 if level or level == 0:
                     output_file_data.add_heading(context, level=level)
-                    output_file_knowledge.add_heading(context)
+                    output_file_knowledge.add_heading(context, level=level)
                 else:
                     for min_context in context.split('\n'):
                         output_file_data.add_paragraph(min_context)

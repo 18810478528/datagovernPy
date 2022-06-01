@@ -10,7 +10,7 @@ class FourSignBaseFunc(object):
         """
         words, match_list, pp_list = sentence.split(word_split), [], []
         for word in words:
-            if '--' in word:
+            if '--' in word or './fh' in word or './jh' in word:
                 continue
             if "pp" in word or "t_" in word:
                 if combine_split in word:

@@ -76,7 +76,7 @@ class Pretreatment(object):
                     output_file_data.add_paragraph(min_have_pd_str)
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
-                for min_only_head_str in have_pd_str.split('\n'):
+                for min_only_head_str in only_head_str.split('\n'):
                     output_file_knowledge.add_paragraph(min_only_head_str)
                 output_file_knowledge.add_paragraph('$$$$')
             elif style_name:

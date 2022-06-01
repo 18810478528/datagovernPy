@@ -42,16 +42,20 @@ class FormExtraction(FormExtractionFunc):
         elif serial_start.match(table_content) and have_chinese:
             if match_start_num.match(table_content) and float(match_start_num.match(table_content).group()) < 30:
                 table_head = 0
+        # 分号结尾
+        elif table_content.endswith(':') or table_content.endswith('：'):
+            table_content, table_head = re.sub(r'[:：]', '', table_content), 0
         # 如果有括号，并且括号中的内容是计量单位（1.有/;2.没有英文;3.可以匹配到计量单位字典）
-        elif table_content.endswith(')') or table_content.endswith('）'):
+        if table_content.endswith(')') or table_content.endswith('）'):
             table_content1 = match_brackets.findall(table_content)
-            if not table_content1 or TypeJudgment.fun_isdigit(table_content[0]):
+            if not table_content1 or TypeJudgment.fun_isdigit(table_content):
                 pass
             else:
-                brackets_val = match_brackets.findall(table_content)[-1]
+                brackets_val = table_content1[-1]
                 brackets_have_chinese = TypeJudgment.is_chinese(brackets_val)
                 table_content = re.sub(match_brackets, '', table_content)
-                if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (self.unit_words.get(brackets_val, None))):
+                if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (
+                        self.unit_words.get(brackets_val, None))):
                     table_unit, table_head = brackets_val, 0
                     # 如果该单元格只有单位
                     if table_content == '':
@@ -87,6 +91,8 @@ class FormExtraction(FormExtractionFunc):
                     and (('pm' in content_seg_mark) or ('v_' in content_seg_mark) or ('b_' in content_seg_mark)):
                 if last_type_code.replace(special_split, '') in ['pm', 'v_', 'b_'] and len(table_cell[3]) > 2:
                     table_head = 0
+        if table_head == 0:
+            table_content = re.sub(r'[:：]', '', table_content)
         table_cell[0], table_cell[1], table_cell[7] = table_content, table_head, table_unit
 
     def measuring_unit_small(self, table_cell):

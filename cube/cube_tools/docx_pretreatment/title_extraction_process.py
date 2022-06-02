@@ -46,12 +46,10 @@ class TitleExtraction(object):
         for position, paragraph in enumerate(self.doc_obj.paragraphs):
             text, style_name = paragraph.text, paragraph.style.name
             # 记录有无标题格式
-            if 'Heading' in style_name:
-                have_heading = 1
-            if 'Title' in style_name:
-                have_title = 1
-            if have_title and have_heading:
-                return [], have_title, have_heading, normal_size
+            if not have_heading and 'Heading' in style_name:
+                have_heading = position
+            if not have_title and 'Title' in style_name:
+                have_title = position
             # 记录目录位置
             if text.replace(' ', '') in ['目录', '目次']:
                 self.have_catalogue = position
@@ -78,6 +76,9 @@ class TitleExtraction(object):
         if normal_font_size:
             normal_size = Counter(normal_font_size).most_common(1)[0][0]
         font_style_list = sorted(font_style_list, key=lambda x: x['size'], reverse=True)
+        # 文档标题是不是在最开头
+        if (self.have_catalogue and have_title > self.have_catalogue) or (have_title > have_heading):
+            have_title, have_heading = 0, 0
         return font_style_list, have_title, have_heading, normal_size
 
     def add_title_style(self, text, paragraph, have_title):
@@ -199,7 +200,7 @@ class TitleExtraction(object):
         """
         # 根据字体样式抽取标题
         self.doc_child_title_extract()
-        # self.doc_obj.save('test.docx')
+        self.doc_obj.save('test.docx')
 
     def extract_process(self):
         """
@@ -211,10 +212,10 @@ class TitleExtraction(object):
 
 
 if __name__ == '__main__':
-    in_file_path = r"C:\Users\huzhe\Desktop\文本\井史—docx\高43-更平4.docx"
+    in_file_path = r"C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告.docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()
-    a = Doc('test.docx')
+    a = Doc(r"test.docx")
     for i in a.paragraphs:
         if i.text:
             print(i.text)

@@ -10,7 +10,7 @@ class SemanticPara:
     """
     type_code_list = ['b_', 'o_', 'po', 'v_', 'pm']
     not_center_words = ['井', '井筒', '深度', '钻井', '测试']
-    not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进', '钻井.地质.设计']
+    not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进', '钻井.地质.设计', '钻进']
     special_title_words = ['日志', '日数据', '月志', '月数据']
     array_combination_len = 5  # 组合元素个数
     real_words_max_len = 10  # 去语义网的词的最大个数

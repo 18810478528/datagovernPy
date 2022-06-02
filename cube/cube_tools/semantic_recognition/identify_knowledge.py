@@ -137,5 +137,5 @@ class IdentifyKnowledge(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyKnowledge('COJT_SGN_10_9_1', 'COJT_10_9')
+    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')

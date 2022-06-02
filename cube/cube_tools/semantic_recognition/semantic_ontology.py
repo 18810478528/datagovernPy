@@ -45,8 +45,8 @@ class SemanticWebRelated(object):
                 if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['pd', 'a_'])
                                       or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
-        # 必须有至少4个词去
-        if len(real_words) <= SemanticPara.array_combination_len:
+        # 必须有至少5个词去
+        if len(real_words) < SemanticPara.array_combination_len:
             return None, None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         real_words1 = real_words.copy()
@@ -110,6 +110,12 @@ class SemanticWebRelated(object):
         for word in SemanticPara.special_title_words:
             if word in heading_words:
                 return [(word, SemanticPara.max_related_score)]
+        if '设备' in heading_words and '情况' in heading_words:
+            return [('设备', SemanticPara.max_related_score)]
+        if '井口' in heading_words and '装置' in heading_words:
+            return [('装置', SemanticPara.max_related_score)]
+        if '稳定器' in heading_words:
+            return [('稳定器', SemanticPara.max_related_score)]
         return []
 
     def semantic_web_related(self, original_words, important_words, combine_words):

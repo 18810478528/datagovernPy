@@ -12,7 +12,7 @@ from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import word_split, special_split
 
-serial_start = re.compile(r'^[0-9a-z]+[、. ．].*')
+serial_start = re.compile(r'^[0-9a-z]+[、. ．]')
 match_start_num = re.compile(r'^\d*[.]\d*')
 match_fh = re.compile(r"[。！!?？]")
 match_num = re.compile(u"[0-9]")
@@ -40,8 +40,11 @@ class FormExtraction(FormExtractionFunc):
         if (table_content in default_table_head) or 'θ' in table_content:
             table_head = 0
         elif serial_start.match(table_content) and have_chinese:
-            if match_start_num.match(table_content) and float(match_start_num.match(table_content).group()) < 30:
-                table_head = 0
+            if match_start_num.match(table_content):
+                if float(match_start_num.match(table_content).group()) < 30:
+                    table_content, table_head = re.sub(serial_start, '', table_content), 0
+            else:
+                table_content, table_head = re.sub(serial_start, '', table_content), 0
         # 分号结尾
         elif table_content.endswith(':') or table_content.endswith('：'):
             table_content, table_head = re.sub(r'[:：]', '', table_content), 0

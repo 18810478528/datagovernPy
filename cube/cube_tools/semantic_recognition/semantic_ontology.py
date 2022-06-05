@@ -45,8 +45,8 @@ class SemanticWebRelated(object):
                 if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['pd', 'a_'])
                                       or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
-        # 必须有至少4个词去
-        if len(real_words) <= SemanticPara.array_combination_len:
+        # 必须有至少5个词去
+        if len(real_words) < SemanticPara.array_combination_len:
             return None, None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         real_words1 = real_words.copy()
@@ -110,6 +110,12 @@ class SemanticWebRelated(object):
         for word in SemanticPara.special_title_words:
             if word in heading_words:
                 return [(word, SemanticPara.max_related_score)]
+        if '设备' in heading_words and '情况' in heading_words:
+            return [('设备', SemanticPara.max_related_score)]
+        if '井口' in heading_words and '装置' in heading_words:
+            return [('装置', SemanticPara.max_related_score)]
+        if '稳定器' in heading_words:
+            return [('稳定器', SemanticPara.max_related_score)]
         return []
 
     def semantic_web_related(self, original_words, important_words, combine_words):
@@ -136,7 +142,7 @@ class SemanticWebRelated(object):
                 major = self.major_dict.get(word, 0)
                 # 不能作为中心点的词
                 # # 指定列表中的词
-                if (word in SemanticPara.not_center_words) or (major < 0) or (len(word) == 1):
+                if (word in SemanticPara.not_center_words) or (major <= 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
                 if (word not in important_words) and (word not in combine_words):
@@ -168,7 +174,10 @@ class SemanticWebRelated(object):
                 cql_str = self.related_score_cql(center_word, words_set)
                 cql_score = graph.run(cql_str).data()[0]['f']
             # 计算最终得分：(关联得分/节点总关联分)*(词数/总词数)
-            relate_rate = round(cql_score/self.node_relate_score[center_word], 5)
+            center_relate_score = self.node_relate_score.get(center_word, None)
+            if not center_relate_score:
+                continue
+            relate_rate = round(cql_score/center_relate_score, 5)
             set_len = round(len(words_set)/semantic_words_len, 3)
             score = round(set_len*relate_rate, 5)
             if score >= SemanticPara.max_related_score:

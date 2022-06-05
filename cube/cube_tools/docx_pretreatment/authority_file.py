@@ -76,7 +76,7 @@ class Pretreatment(object):
                     output_file_data.add_paragraph(min_have_pd_str)
                 output_file_data.add_paragraph('$$$$')
                 output_file_knowledge.add_paragraph('$$$')
-                for min_only_head_str in have_pd_str.split('\n'):
+                for min_only_head_str in only_head_str.split('\n'):
                     output_file_knowledge.add_paragraph(min_only_head_str)
                 output_file_knowledge.add_paragraph('$$$$')
             elif style_name:
@@ -88,11 +88,11 @@ class Pretreatment(object):
                     level = None
                 if level or level == 0:
                     output_file_data.add_heading(context, level=level)
-                    output_file_knowledge.add_heading(context)
+                    output_file_knowledge.add_heading(context, level=level)
                 else:
                     for min_context in context.split('\n'):
                         output_file_data.add_paragraph(min_context)
-                    output_file_knowledge.add_heading(context)
+                    output_file_knowledge.add_paragraph(context)
             else:
                 continue
         # 保存.docx文档
@@ -124,21 +124,14 @@ class Pretreatment(object):
         """提取文章标题
             return：dict
         """
-        # from docx import Document
-        # document_ = Document(res_file)
-        res_dict = {}
-        res_list = []
+        res_dict, res_list = {}, []
         for paragraph in res_file.paragraphs:
-            # mid_dict = {}
-            # print(paragraph.style.name)
-            if 'Title' in paragraph.style.name:
-                res_list.append({paragraph.style.name: paragraph.text})
-            if 'Heading' in paragraph.style.name:
-                res_list.append({paragraph.style.name: paragraph.text})
-            else:
+            style_name, text = paragraph.style.name, paragraph.text.strip()
+            if not text:
                 continue
+            if 'Heading' in style_name:
+                res_list.append({style_name: text})
         res_dict['loc'] = res_list
-        # print(res_dict)
         return res_dict
 
 

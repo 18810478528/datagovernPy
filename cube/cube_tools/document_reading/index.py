@@ -103,6 +103,8 @@ class FourSignIndex(FourSignBaseFunc):
             fix_dict['数据'] = well_id
             fix_dict['位置'] = heading_dict
             result_list.append(fix_dict)
+        # 确保有井号
+        result_list.insert(0, {'基本信息': '', '数据元': '盆地==构造带==构造.单元==区块==井==井号', '数据': well_id, '位置': {}})
         res = pd.DataFrame(result_list)
         res['基本信息'] = well_id
         # 保存文件

@@ -123,10 +123,10 @@ class IdentifyKnowledge(IdentifyBase):
                 if text.startswith('$$$$'):
                     normal_words, normal_list = [], []
             elif paragraph_style == 'Title':
-                if ('钻井' in text) and ('井史' in text):
-                    title_modify['s_words'] = ['钻井.井史']
-                elif ('完井' in text) and ('报告' in text):
+                if '完井' in text:
                     title_modify['s_words'] = ['完井.报告']
+                else:
+                    title_modify['s_words'] = ['钻井.井史']
         identify_res.append(title_modify)
         # 保存到mongo
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
@@ -137,5 +137,5 @@ class IdentifyKnowledge(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyKnowledge('COJT_SGN_10_3_1', 'COJT_10_3')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\test.docx', 'first')
+    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')

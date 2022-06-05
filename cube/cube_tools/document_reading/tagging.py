@@ -18,7 +18,7 @@ from cube.cube_tools.document_reading.func import FourSignBaseFunc
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func import get_short_uuid
-from cube.utils.para import combine_split, word_split
+from cube.utils.para import combine_split, word_split, type_code_split
 from cube.utils.re_expression import pattern1
 
 
@@ -70,8 +70,8 @@ class FourSignTag(FourSignBaseFunc):
         # 先用中心词+pp 匹配, 如果多个，用前面的词过滤。
         pre_data_elem_list, data_elem = [], self.tag_dict_list
         for i in range(1, len(pp_list) + 1):
-            pp_word = '.'.join(pp_list[-i:]).replace(combine_split, '.')
-            re_str = r'%s==*%s$' % (center, pp_word)
+            pp_word = '.'.join([i.split(type_code_split)[0] for i in pp_list[-i:] if i]).replace(combine_split, '.')
+            re_str = r'%s==.*%s$' % (center, pp_word)
             data_elem = data_elem[data_elem.dataMeta.str.contains(re_str, regex=True)]
             data_elem_list = data_elem['dataMeta'].to_list()
             if len(data_elem_list) == 1:
@@ -124,7 +124,7 @@ class FourSignTag(FourSignBaseFunc):
         """正文添加标注
         """
         # 如果没有识别结果
-        if len(identify_dict_list) <= 1:
+        if len(identify_dict_list) < 1:
             return text
         if not text or '$$$' in text:
             return text
@@ -200,6 +200,6 @@ class FourSignTag(FourSignBaseFunc):
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
     major = FourSignTag(docx_path, 'COZJ_10_9_Project_1_1_tagging')
-    major.tagging_main('2e06edb99fd642649021466fb0ae442c_para')
+    major.tagging_main('abcd_para')
     # major.get_date()
 

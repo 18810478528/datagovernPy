@@ -71,7 +71,8 @@ class FourSignTag(FourSignBaseFunc):
         pre_data_elem_list, data_elem = [], self.tag_dict_list
         for i in range(1, len(pp_list) + 1):
             pp_word = '.'.join([i.split(type_code_split)[0] for i in pp_list[-i:] if i]).replace(combine_split, '.')
-            re_str = r'%s==.*%s$' % (center, pp_word)
+            center_re = r'[.=]{1,2}'.join(center.split('.'))
+            re_str = r'%s==.*%s$' % (center_re, pp_word)
             data_elem = data_elem[data_elem.dataMeta.str.contains(re_str, regex=True)]
             data_elem_list = data_elem['dataMeta'].to_list()
             if len(data_elem_list) == 1:
@@ -135,6 +136,7 @@ class FourSignTag(FourSignBaseFunc):
             none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
             if none_pd_sentence in none_pd_res_normal:
                 identify_dict = item
+                break
         if not identify_dict:
             return text
         for sentence in re.split(pattern1, text):
@@ -164,6 +166,9 @@ class FourSignTag(FourSignBaseFunc):
         identify_mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
         for paragraph in raw_document.paragraphs:
+            c = paragraph.text
+            if c == '设备.%情况./po.||':
+                a = 1
             # 标题获取文章类型
             if paragraph.style.name == "Title":
                 # 移除标点符号
@@ -198,8 +203,8 @@ class FourSignTag(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Project_1_1_tagging')
+    docx_path = r'C:\Users\huzhe\Desktop\坨128-斜157_4_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_10_9_Project_1_3_tagging')
     major.tagging_main('abcd_para')
     # major.get_date()
 

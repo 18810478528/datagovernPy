@@ -112,10 +112,14 @@ class SemanticWebRelated(object):
                 return [(word, SemanticPara.max_related_score)]
         if '设备' in heading_words and '情况' in heading_words:
             return [('设备', SemanticPara.max_related_score)]
-        if '井口' in heading_words and '装置' in heading_words:
+        elif '井口' in heading_words and '装置' in heading_words:
             return [('装置', SemanticPara.max_related_score)]
-        if '稳定器' in heading_words:
+        elif '稳定器' in heading_words:
             return [('稳定器', SemanticPara.max_related_score)]
+        elif '钻具' in heading_words and '组合' in heading_words:
+            return [('钻具', SemanticPara.max_related_score)]
+        elif '钻头' in heading_words:
+            return [('钻头', SemanticPara.max_related_score)]
         return []
 
     def semantic_web_related(self, original_words, important_words, combine_words):

@@ -66,8 +66,6 @@ class FourSignBaseFunc(object):
                 if (index+1) % 2 != 0:
                     continue
                 if './pd，./fh' in data_elem_pd:
-                    if '【' in data_elem_pd:
-                        a = 1
                     data_elem_pd = data_elem_pd.split('./pd')[0]
                     if data_elem_pd:
                         return data_elem_pd.replace(combine_split, '')

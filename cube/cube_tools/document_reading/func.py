@@ -47,6 +47,10 @@ class FourSignBaseFunc(object):
     def get_well_id(text):
         """获取井号
         """
+        if re.search(r'\d井', text):
+            pass
+        else:
+            return ''
         my_list = []
         text_split = text.split(word_split)
         for i in text_split:

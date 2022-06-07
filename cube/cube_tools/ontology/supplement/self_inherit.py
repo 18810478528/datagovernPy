@@ -139,6 +139,12 @@ class CODeconstruct(COSegMarkDG):
         data.replace(r'[.]*、[.]*', '、', regex=True, inplace=True)
         data.replace(r'\.[.]*', '.', regex=True, inplace=True)
         data.replace(r'\.;', co_branch_split, regex=True, inplace=True)
+        # 去重
+        data.drop_duplicates(subset=["concept", "coding", "co_type", "category", "part_speech", "importance",
+                                     "frequency", "synonym", "near", "inherit", "antonym", "range", "condition",
+                                     "constraint",
+                                     "feature", "expression", "explain", "source", "source_code", "verilog", "special",
+                                     "type_code"], keep='first', inplace=True)
         mongo_obj.insert_dataframe(co_label_name, data)
         # words_none = list(set(seg_obj.words_none))
         # with open(r'C:\Users\huzhe\Downloads\words_none.txt', 'w') as f:
@@ -180,11 +186,6 @@ class CODeconstruct(COSegMarkDG):
                 if new_val and col_name in ['inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val += co_branch_split
                 data.loc[index, col_name] = new_val
-        # 去重
-        data.drop_duplicates(subset=["concept", "coding", "co_type", "category", "part_speech", "importance",
-                                     "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint",
-                                     "feature", "expression", "explain", "source", "source_code", "verilog", "special",
-                                     "type_code"], keep='first', inplace=True)
         mongo_obj.insert_dataframe(co_label_name, data)
 
 

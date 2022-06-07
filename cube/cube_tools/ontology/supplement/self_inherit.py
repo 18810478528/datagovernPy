@@ -180,6 +180,11 @@ class CODeconstruct(COSegMarkDG):
                 if new_val and col_name in ['inherit', 'condition', 'range', 'constraint', 'feature']:
                     new_val += co_branch_split
                 data.loc[index, col_name] = new_val
+        # 去重
+        data.drop_duplicates(subset=["concept", "coding", "co_type", "category", "part_speech", "importance",
+                                     "frequency", "synonym", "near", "inherit", "antonym", "range", "condition", "constraint",
+                                     "feature", "expression", "explain", "source", "source_code", "verilog", "special",
+                                     "type_code"], keep='first', inplace=True)
         mongo_obj.insert_dataframe(co_label_name, data)
 
 

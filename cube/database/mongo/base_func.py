@@ -21,7 +21,7 @@ class MongoDBOP(object):
         collection = self.db[collection_name]
         collection.delete_many({})
 
-    def insert_json_list(self, collection_name, json_list, *args):
+    def insert_json_list(self, collection_name, json_list, *args, **kwargs):
         """先删除，插入json列表
         :param collection_name:
         :param json_list: dataFrame
@@ -30,6 +30,8 @@ class MongoDBOP(object):
         collection = self.db[collection_name]
         if args:
             pass
+        elif kwargs:
+            collection.delete_many(kwargs)
         else:
             collection.delete_many({})
         if json_list:
@@ -45,7 +47,7 @@ class MongoDBOP(object):
         json_list = collection.find({}, use_cols)
         return json_list
 
-    def insert_dataframe(self, collection_name, data):
+    def insert_dataframe(self, collection_name, data, **kwargs):
         """插入json列表
         :param collection_name:
         :param data: dataFrame
@@ -53,7 +55,7 @@ class MongoDBOP(object):
         """
         data.fillna('', inplace=True)
         json_list = data.to_dict(orient='records')
-        self.insert_json_list(collection_name, json_list)
+        self.insert_json_list(collection_name, json_list, **kwargs)
 
     def get_to_dataframe(self, collection_name, use_cols):
         """获取数据返回为dataframe

@@ -55,13 +55,16 @@ class TitleExtraction(object):
                 self.have_catalogue = position
                 # 如果有目录，只留下字体最大的
                 if font_style_list:
-                    font_style_list = [sorted(font_style_list, key=lambda x: x['size'], reverse=True)[0]]
+                    max_size = max([i['size'] for i in font_style_list if i])
+                    font_style_list = [i for i in font_style_list if i['size'] == max_size]
                 continue
             # 有目录，而且目录可读
             if self.have_catalogue and 'toc ' in style_name:
                 catalogue_text = ''.join(re.findall(r'(?![一二三四五六七八九十])[\u4e00-\u9fa5]', text))
                 if catalogue_text:
-                    self.catalogue[position] = int(style_name.split(' ')[1])
+                    toc_text = text.split('\t')[0]
+                    self.catalogue[toc_text] = int(style_name.split(' ')[1])
+                continue
             # 记录正文样式
             font_size = self.get_font_size(paragraph)
             if font_size is None:
@@ -81,10 +84,10 @@ class TitleExtraction(object):
             have_title, have_heading = 0, 0
         return font_style_list, have_title, have_heading, normal_size
 
-    def add_title_style(self, text, paragraph, have_title):
+    def add_title_style(self, text, paragraph, have_title, position):
         """添加title
         """
-        if have_title:
+        if have_title and position > self.have_catalogue:
             return 1
         if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;’，。、‘：“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
@@ -98,10 +101,10 @@ class TitleExtraction(object):
             return 1
         return 0
 
-    def add_heading_style_by_catalogue(self, paragraph, position):
+    def add_heading_style_by_catalogue(self, paragraph, text):
         """通过目录添加heading
         """
-        level = self.catalogue.get(position, None)
+        level = self.catalogue.get(text, None)
         if level:
             try:
                 paragraph.style = "Heading %d" % level
@@ -155,7 +158,7 @@ class TitleExtraction(object):
                 if not text and len(text) >= 30:
                     continue
                 # 添加Title
-                have_title = self.add_title_style(text, paragraph, have_title)
+                have_title = self.add_title_style(text, paragraph, have_title, position)
                 if have_title:
                     title_position = position
                 # 判断当前段落位置是不是在目录上
@@ -181,7 +184,7 @@ class TitleExtraction(object):
             # 最大标题判断
             if size >= max_font_size:
                 # 添加Title
-                is_title = self.add_title_style(text, paragraph, have_title)
+                is_title = self.add_title_style(text, paragraph, have_title, position)
                 if is_title:
                     title_position = position
             elif max_font_size > size:
@@ -189,7 +192,7 @@ class TitleExtraction(object):
                 if self.have_catalogue and self.have_catalogue > position:
                     continue
                 if self.catalogue:
-                    self.add_heading_style_by_catalogue(paragraph, position)
+                    self.add_heading_style_by_catalogue(paragraph, text)
                 else:
                     self.add_heading_style_by_font(paragraph, text, title_position, size)
 
@@ -212,7 +215,7 @@ class TitleExtraction(object):
 
 
 if __name__ == '__main__':
-    in_file_path = r"C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告.docx"
+    in_file_path = r"C:\Users\huzhe\Desktop\坨128-斜157.docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()
     a = Doc(r"test.docx")

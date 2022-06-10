@@ -47,6 +47,10 @@ class FourSignBaseFunc(object):
     def get_well_id(text):
         """获取井号
         """
+        if re.search(r'\d井', text):
+            pass
+        else:
+            return ''
         my_list = []
         text_split = text.split(word_split)
         for i in text_split:
@@ -61,8 +65,15 @@ class FourSignBaseFunc(object):
         """
         if is_table:
             data_elem_re = data_elem+r'】\./.*?\.\|\|--\./pp\.\|\|，\./fh\.\|\|'
-            data_elem_pd = re.split(data_elem_re, sentence)[-1].split('./pd')[0]
-            return data_elem_pd.replace(combine_split, '')
+            sentence_split = re.split(data_elem_re, sentence)
+            for index, data_elem_pd in enumerate(sentence_split):
+                if (index+1) % 2 != 0:
+                    continue
+                if './pd，./fh' in data_elem_pd:
+                    data_elem_pd = data_elem_pd.split('./pd')[0]
+                    if data_elem_pd:
+                        return data_elem_pd.replace(combine_split, '')
+            return ''
         else:
             data_list = sentence.split(word_split)
             source_index = 0

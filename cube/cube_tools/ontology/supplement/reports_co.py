@@ -65,10 +65,11 @@ class ReportsSupplementCO(object):
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
         # 判断再本体中是否存在
+        re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (name, name, name, name)
         exist_co = self.co_mongo_obj.get_some(self.co_label_name,
-                                              {'concept': concept, 'inherit': name},
+                                              {'concept': concept, 'inherit': {'$regex': re_inherit}},
                                               {'_id': 1}, 1)
-        if exist_co:
+        if exist_co or concept == name:
             return []
         # 获取条件
         condition = ''
@@ -163,10 +164,11 @@ class ReportsSupplementCO(object):
                     else:
                         as_name = ontology_word_split.join([title_name, name])
                 # 看在本体中是否已经存在
+                re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (title_name, title_name, title_name, title_name)
                 exist_co = self.co_mongo_obj.get_some(self.co_label_name,
-                                                      {'concept': name, 'inherit': title_name},
+                                                      {'concept': name, 'inherit': {'$regex': re_inherit}},
                                                       {'_id': 1}, 1)
-                if exist_co:
+                if exist_co or name == title_name:
                     title_name = name
                     continue
                 special_val = 'Y' if special_split in head_context else 'N'
@@ -227,6 +229,6 @@ class ReportsSupplementCO(object):
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COJZ_10_9', 'abc_knowledge')
+    n_obj = ReportsSupplementCO('COZJ_10_9', 'be36add6f72948b3b429c57859815ef4_knowledge')
     n_obj.report_supplement_co('abcde')
 

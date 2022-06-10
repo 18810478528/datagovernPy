@@ -3,6 +3,11 @@ import re
 from cube.utils.para import type_code_split, word_split, combine_split
 
 
+class IndexingPara:
+    default_elem = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+    wells_elem = '盆地==构造带==构造.单元==区块==井==井号'
+
+
 class FourSignBaseFunc(object):
     @staticmethod
     def get_para_pp(sentence):
@@ -51,13 +56,8 @@ class FourSignBaseFunc(object):
             pass
         else:
             return ''
-        my_list = []
-        text_split = text.split(word_split)
-        for i in text_split:
-            my_list.append(i.split(type_code_split)[0].replace('\n', '').replace('\t', '').replace(combine_split, ''))
-        res = ''.join(my_list).replace('钻井', '').replace('井史', '').replace('完井', '') \
-            .replace('地质', '').replace('总结', '').replace('报告', '').replace('技术', '').replace('井', '')
-        return res
+        well_id = text.strip().split('井')[0]
+        return well_id
 
     @staticmethod
     def get_data_elem_pd(sentence, data_elem, is_table):

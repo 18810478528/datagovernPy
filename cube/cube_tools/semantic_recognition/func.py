@@ -1,7 +1,8 @@
 import re
+from itertools import combinations
 
 from cube.utils.base_func1 import TypeJudgment
-from cube.utils.para import word_split, type_code_split, combine_split, special_split
+from cube.utils.para import word_split, type_code_split, combine_split, special_split, ontology_word_split
 from cube.utils.re_expression import word_combine_split_re
 
 
@@ -60,3 +61,85 @@ class IdentifyBase(object):
             words.append(word)
         return words
 
+
+class SemanticWebBase(object):
+    @staticmethod
+    def array_combination(list1):
+        """获取列表组合
+        """
+        now_list = []
+        iter_res = combinations(list1, SemanticPara.array_combination_len)
+        now_list.extend(iter_res)
+        return now_list
+
+    @staticmethod
+    def center_and_original(real_words, center_words):
+        """判断关联出的词在不在原文
+        """
+        original_words = [i[0] for i in real_words]
+        for word, score in center_words.items():
+            if word in original_words:
+                center_words[word] = score + SemanticPara.center_in_origin_score
+        return center_words
+
+    @staticmethod
+    def special_heading_handle(heading_words):
+        """特殊标题处理
+        """
+        for word in SemanticPara.special_title_words:
+            if word in heading_words:
+                return [(word, SemanticPara.max_related_score)]
+        if '设备' in heading_words and '情况' in heading_words:
+            return [('设备', SemanticPara.max_related_score)]
+        elif '井口' in heading_words and '装置' in heading_words:
+            return [('装置', SemanticPara.max_related_score)]
+        elif '稳定器' in heading_words:
+            return [('稳定器', SemanticPara.max_related_score)]
+        elif '钻具' in heading_words and '组合' in heading_words:
+            return [('钻具', SemanticPara.max_related_score)]
+        elif '钻头' in heading_words:
+            return [('钻头', SemanticPara.max_related_score)]
+        return []
+
+
+class FindOntologyBase(object):
+    @staticmethod
+    def judge_is_contain(co_str, word):
+        """判断该词是否在本体字符串中
+        """
+        co_words = re.split("[.;、,]|-", co_str)
+        if word in co_words:
+            return True
+        return False
+
+    @staticmethod
+    def get_inherit_score(inherit_original_dict, head_words, center_words):
+        """获取涉及到的继承的得分
+        """
+        # 计算父本体得分，原文词种数+中心词个数
+        res_dict = {}
+        head_words_len = len(head_words)
+        center_words = {k: v for k, v in center_words}
+        center_keys = center_words.keys()
+        for word, original in inherit_original_dict.items():
+            original_len = len(original.keys())
+            # 个数必须大于3
+            if original_len < SemanticPara.min_contain_num:
+                continue
+            # 必须有一个专业词
+            original_values = original.values()
+            if len([i for i in original_values if i == SemanticPara.origin_special_score]) == 0:
+                continue
+            original_score = sum(original_values)
+            # original中有标题里的词+
+            for i in original:
+                if i in head_words:
+                    original_score += round(
+                        SemanticPara.origin_is_head_score * (head_words.index(i) + 1 / head_words_len), 3)
+            # 本体中有标题里的词+；本体中有中心词里的词+
+            for min_word in word.split(ontology_word_split):
+                if min_word in center_keys:
+                    original_score += round(120 * center_words.get(min_word), 3)
+            res_dict[word] = round(original_score, 2)
+        res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
+        return res

@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-import re
-from itertools import combinations
 
 from py2neo import Graph
 
 from config import GraphDBConfig
-from cube.cube_tools.ontology.produce.subset_to_csv import GetSubset
-from cube.cube_tools.semantic_recognition.func import SemanticPara
+from cube.cube_tools.semantic_recognition.func import SemanticPara, SemanticWebBase
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
-from cube.utils.para import ontology_word_split
 
 
-class SemanticWebRelated(object):
+class SemanticWebRelated(SemanticWebBase):
     """语义网关联相关词
     """
     def __init__(self, semantic):
@@ -23,15 +19,6 @@ class SemanticWebRelated(object):
         words_dict_obj = RedisBaseOP()
         self.base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
         self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
-
-    @staticmethod
-    def array_combination(list1):
-        """获取列表组合
-        """
-        now_list = []
-        iter_res = combinations(list1, SemanticPara.array_combination_len)
-        now_list.extend(iter_res)
-        return now_list
 
     def get_real_words(self, words):
         """获取上语义网的词
@@ -92,35 +79,6 @@ class SemanticWebRelated(object):
             index += 1
         cql_str = '\n'.join(cql_list) + " return f"
         return cql_str
-
-    @staticmethod
-    def center_and_original(real_words, center_words):
-        """判断关联出的词在不在原文
-        """
-        original_words = [i[0] for i in real_words]
-        for word, score in center_words.items():
-            if word in original_words:
-                center_words[word] = score+SemanticPara.center_in_origin_score
-        return center_words
-
-    @staticmethod
-    def special_heading_handle(heading_words):
-        """特殊标题处理
-        """
-        for word in SemanticPara.special_title_words:
-            if word in heading_words:
-                return [(word, SemanticPara.max_related_score)]
-        if '设备' in heading_words and '情况' in heading_words:
-            return [('设备', SemanticPara.max_related_score)]
-        elif '井口' in heading_words and '装置' in heading_words:
-            return [('装置', SemanticPara.max_related_score)]
-        elif '稳定器' in heading_words:
-            return [('稳定器', SemanticPara.max_related_score)]
-        elif '钻具' in heading_words and '组合' in heading_words:
-            return [('钻具', SemanticPara.max_related_score)]
-        elif '钻头' in heading_words:
-            return [('钻头', SemanticPara.max_related_score)]
-        return []
 
     def semantic_web_related(self, original_words, important_words, combine_words):
         """语义网关联相关词
@@ -192,111 +150,3 @@ class SemanticWebRelated(object):
             center_words = sorted(center_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
             return real_words, center_words
         return None, None
-
-
-class FindOntology(object):
-    """查找本体
-    """
-    def __init__(self, co_label_name, root_node):
-        mongo_obj = MongoDBOP()
-        data = mongo_obj.get_to_dataframe(co_label_name,
-                                          ['rowID', 'concept', 'inherit', 'condition', 'range', 'constraint',
-                                           'feature'])
-        if root_node:
-            sub_set = GetSubset(co_label_name)
-            row_id_list = sub_set.get_node_all_related_min(root_node)
-            data = data[data.rowID.isin(row_id_list)]
-        data = data.set_index('rowID')
-        data.fillna('')
-        data['all'] = data['concept'] + '-&-' + data['inherit'] + '-&-' + data['condition'] + '-' + \
-                      data['range'] + '-' + data['constraint'] + '-' + data['feature']
-        self.data = data['all']
-
-    @staticmethod
-    def judge_is_contain(co_str, word):
-        """判断该词是否在本体字符串中
-        """
-        co_words = re.split("[.;、,]|-", co_str)
-        if word in co_words:
-            return True
-        return False
-
-    def get_inherit_contain(self, original_words, center_word):
-        """获取涉及到的继承包含了哪些词
-        """
-        original_words_dict = {k: v for k, v in original_words}
-        inherit_original_dict = {}
-        for co_str in self.data:
-            # 是否存在中心词
-            if self.judge_is_contain(co_str, center_word):
-                pass
-            else:
-                continue
-            # 该行本体包含的原文词
-            contain_words = []
-            for word, major in original_words:
-                if word == center_word:
-                    continue
-                if self.judge_is_contain(co_str, word):
-                    contain_words.append(word)
-            # 每个父级包含的原文的词有多少种
-            if contain_words:
-                inherit_list = [i for i in co_str.split('-&-')[1].split(';') if i]
-                for inherit in inherit_list:
-                    if inherit:
-                        # 不能作为本体结果
-                        if inherit in SemanticPara.not_ontology_list:
-                            continue
-                        # 记录包含的词
-                        for contain_word in contain_words:
-                            # 专业词分数更高一点
-                            major = original_words_dict.get(contain_word)
-                            score = SemanticPara.origin_special_score if major > 0 else SemanticPara.origin_general_score
-                            if inherit_original_dict.get(inherit, None):
-                                inherit_original_dict[inherit][contain_word] = score
-                            else:
-                                inherit_original_dict[inherit] = {contain_word: score}
-        return inherit_original_dict
-
-    @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words, center_words):
-        """获取涉及到的继承的得分
-        """
-        # 计算父本体得分，原文词种数+中心词个数
-        res_dict = {}
-        head_words_len = len(head_words)
-        center_words = {k: v for k, v in center_words}
-        center_keys = center_words.keys()
-        for word, original in inherit_original_dict.items():
-            original_len = len(original.keys())
-            # 个数必须大于3
-            if original_len < SemanticPara.min_contain_num:
-                continue
-            # 必须有一个专业词
-            original_values = original.values()
-            if len([i for i in original_values if i == SemanticPara.origin_special_score]) == 0:
-                continue
-            original_score = sum(original_values)
-            # original中有标题里的词+
-            for i in original:
-                if i in head_words:
-                    original_score += round(SemanticPara.origin_is_head_score*(head_words.index(i)+1/head_words_len), 3)
-            # 本体中有标题里的词+；本体中有中心词里的词+
-            for min_word in word.split(ontology_word_split):
-                if min_word in center_keys:
-                    original_score += round(120*center_words.get(min_word), 3)
-            res_dict[word] = round(original_score, 2)
-        res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
-        return res
-
-    def find_ontology(self, original_words, center_words, head_words):
-        """找本体
-        """
-        # 获取本体
-        for center_word in center_words:
-            # 获取父本体
-            inherit_original_dict = self.get_inherit_contain(original_words, center_word[0])
-            ontology_names = self.get_inherit_score(inherit_original_dict, head_words, center_words)
-            if ontology_names:
-                return ontology_names[:3], inherit_original_dict[ontology_names[0][0]]
-        return [], None

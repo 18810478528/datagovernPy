@@ -1,7 +1,4 @@
-import logging
-
 from cube.utils.base_func import InvalidUsage
-from cube.utils.error_code import error_dict
 
 
 def file_suffix_vf(filename, suffix):
@@ -15,8 +12,6 @@ def file_suffix_vf(filename, suffix):
         if filename.endswith(suffix):
             pass
         else:
-            raise Exception('must word')
+            raise Exception('must word docx')
     except Exception as e:
-        status_code = '10003'
-        logging.error('%s: %s' % (status_code, e))
-        raise InvalidUsage(status_code, error_dict.get(status_code))
+        raise InvalidUsage('file_type_error')

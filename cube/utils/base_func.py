@@ -1,6 +1,9 @@
 import uuid
 
+from flask import jsonify
+
 from cube.utils.constant import uuid_element
+from cube.utils.error_code import error_code_dict
 
 
 def get_short_uuid():
@@ -22,17 +25,24 @@ class InvalidUsage(Exception):
     """
     异常定义
     """
-    status_code = 400
-
-    def __init__(self,  status_code=None, message=None, payload=None):
+    def __init__(self, error_key='Service error'):
         Exception.__init__(self)
-        self.message = message
-        if status_code is not None:
-            self.status_code = status_code
-        self.payload = payload
+        self.status_code = 500
+        self.message = 'Service error'
+        error_info = error_code_dict.get(str(error_key), None)
+        if error_info:
+            self.status_code = error_info[0]
+            self.message = error_info[1]
 
     def to_dict(self):
-        rv = dict(self.payload or ())
-        rv['status_code'] = self.status_code
-        rv['message'] = self.message
-        return rv
+        content = {'status_code': self.status_code, 'message': self.message}
+        return content
+
+
+class ResponseJson(object):
+    """定义返回格式
+    """
+    @staticmethod
+    def to_json(content_dict=None):
+        response_dict = {'status_code': 200, 'data': content_dict}
+        return jsonify(response_dict)

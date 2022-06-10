@@ -11,12 +11,11 @@ from flask import render_template, request, redirect, url_for, make_response
 from . import admin_blue
 from .encrypt import AESEncrypt
 from .func import txt_to_dict, model_type_api
-from ..database.cube_redis.redis_base_func import RedisBaseOP
+from ..database.redis.base_func import RedisBaseOP
 from ..database.msyql.business import BusinessSql, WordsDictSql, ModelFileSql
 from ..database.msyql.data_init import table_cols_show
 from ..utils.base_func import get_short_uuid, InvalidUsage
 from config import BasePathConfig, ProjectConfig, MysqlConfig
-from ..utils.error_code import error_dict
 from ..utils.verification import file_suffix_vf
 
 
@@ -31,6 +30,11 @@ def home_index():
 @admin_blue.route('/test')
 def test():
     return render_template('test.html')
+
+
+@admin_blue.route('/health/live')
+def health_live():
+    return 'UP'
 
 
 @admin_blue.route('/business', methods=['GET', 'POST', 'PUT'])
@@ -52,7 +56,7 @@ def business_admin():
         except Exception as e:
             status_code = '31002'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         # 删除业务
@@ -122,7 +126,7 @@ def words_dict_admin(business_uuid):
         except Exception as e:
             status_code = '31001'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         uuid = request.args.get('uuid')
@@ -177,7 +181,7 @@ def model_files_admin(business_uuid):
         except Exception as e:
             status_code = '31001'
             logging.error('%s:%s' % (status_code, e))
-            raise InvalidUsage(status_code, error_dict.get(status_code))
+            raise InvalidUsage()
     # 删除
     if request.args.get('del'):
         suffix = '.bin'

@@ -1,0 +1,181 @@
+{% extends 'layout.html' %}
+{% block main_content %}
+<!-- /.content-header -->
+<!-- 主体内容 -->
+<section class="content">
+  <div class="container-fluid">
+    <!-- Small boxes (Stat box) -->
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">概念本体补充继承</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/co_deconstruct" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">提取没有的概念</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/find_concept_none" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">计算补充类别</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/co_supplement/part_of_speech" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">计算补充重度</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/co_supplement/importance" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">计算补充频度</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/co_supplement/frequency" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label for="exampleInputFile">上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+        <div class="col-md-6">
+            <!-- general form elements -->
+            <div class="card card-primary">
+              <div class="card-header">
+                <h3 class="card-title">投影反馈补充本体</h3>
+              </div>
+              <!-- /.card-header -->
+              <!-- form start -->
+              <form role="form" action="/ontology/co_supplement/linear_feedback" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                  <div class="form-group">
+                    <label>上传概念本体</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="co_uuid">
+                      </div>
+                    </div>
+                    <label>上传投影反馈</label>
+                    <div class="input-group">
+                      <div class="custom-file">
+                        <input type="text" class="form-control" name="file">
+                      </div>
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">上传</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.card-body -->
+              </form>
+            </div>
+            <!-- /.card -->
+        </div>
+    </div>
+</section>
+<!-- /.content -->
+{% endblock main_content %}
+
+

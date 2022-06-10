@@ -161,3 +161,22 @@ classify/mymodel
 key_word/data
 ner/data
 segmentation/data
+
+# develop test py
+test.py
+
+# nacos
+nacos-data
+nacos_conf.json
+
+# config
+config.py
+
+# data
+data/thesaurus.csv
+
+# ds_store
+.DS_Store
+cube/.DS_Store
+cube/cube_tools/.DS_Store
+cube/cube_tools/seg_mark/.DS_Store

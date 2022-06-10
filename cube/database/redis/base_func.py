@@ -35,10 +35,15 @@ class RedisBaseOP(object):
         return dict_val
 
     def del_hash(self, which_one, key):
+        """删除字典
+        :param which_one:
+        :param key:
+        :return:
+        """
         self.redis_store.hdel(which_one, key)
 
 
 if __name__ == '__main__':
     redis_obj = RedisBaseOP()
-    words_dict = redis_obj.get_hash('words_dict', '1aRbpglA')
-    print(words_dict)
+    words_dict = redis_obj.get_hash('words_dict', 'combine_words')
+    print(words_dict.get('油层组名称'))

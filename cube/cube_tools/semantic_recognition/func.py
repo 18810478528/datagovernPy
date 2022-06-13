@@ -61,6 +61,48 @@ class IdentifyBase(object):
             words.append(word)
         return words
 
+    @staticmethod
+    def heading_record(paragraph_style, heading_dict, text):
+        """标题记录
+        """
+        # 标题记录
+        if heading_dict:
+            heading_dict[paragraph_style] = text
+            heading_copy = heading_dict.copy()
+            for heading in heading_copy:
+                if heading > paragraph_style:
+                    del heading_dict[heading]
+        else:
+            heading_dict[paragraph_style] = text
+        return heading_dict
+
+    def heading_handle(self, paragraph_style, heading_dict, text):
+        heading_dict = self.heading_record(paragraph_style, heading_dict, text)
+        # 标题处理
+        heading_values = list(heading_dict.values())
+        last_heading = heading_values[-1] if heading_values else ''
+        heading_ontology = ''
+        if special_split in last_heading:
+            last_heading_split = [i for i in re.split(word_combine_split_re, last_heading) if i]
+            if len(last_heading_split) == 1 and last_heading_split[-1].split(type_code_split)[-1] in ['o_', 'po_']:
+                heading_ontology = '.'.join(self.get_text_words(last_heading))
+        heading_text = word_split.join(heading_values)
+        heading_words = self.get_text_words(heading_text)
+        return heading_dict, heading_words, heading_ontology
+
+    def get_original_words(self, sentence, normal_words, normal_list, *args):
+        """获取原文词
+        """
+        if args:
+            none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', sentence)
+            sentence_normal_words = self.get_text_words(none_pd_sentence)
+        else:
+            sentence_normal_words = self.get_text_words(sentence)
+        normal_words.extend(sentence_normal_words)
+        normal_words = list(set(normal_words))
+        normal_list.append(sentence)
+        return normal_words, normal_list
+
 
 class SemanticWebBase(object):
     @staticmethod
@@ -93,12 +135,6 @@ class SemanticWebBase(object):
             return [('设备', SemanticPara.max_related_score)]
         elif '井口' in heading_words and '装置' in heading_words:
             return [('装置', SemanticPara.max_related_score)]
-        elif '稳定器' in heading_words:
-            return [('稳定器', SemanticPara.max_related_score)]
-        elif '钻具' in heading_words and '组合' in heading_words:
-            return [('钻具', SemanticPara.max_related_score)]
-        elif '钻头' in heading_words:
-            return [('钻头', SemanticPara.max_related_score)]
         return []
 
 

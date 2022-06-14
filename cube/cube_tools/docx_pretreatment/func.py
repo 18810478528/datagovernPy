@@ -354,3 +354,18 @@ class FormExtractionFunc(object):
         table_shape = pandas.DataFrame(table_output_new).shape
         row_num, cols_num = table_shape[0], table_shape[1]
         return row_num, cols_num, table_output_new
+
+    @staticmethod
+    def extract_table_heading(table_output):
+        """提取表格标题
+        """
+        first_row_values, first_col_values = [], []
+        for table_cell in table_output[0]:
+            first_row_values.append(table_cell[0])
+        if len(set(first_row_values)) == 1:
+            return first_row_values[0]
+        for row in table_output:
+            first_col_values.append(row[0][0])
+        if len(set(first_col_values)) == 1:
+            return first_col_values[0]
+        return ''

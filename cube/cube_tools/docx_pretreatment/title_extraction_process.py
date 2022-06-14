@@ -1,4 +1,3 @@
-import os
 import re
 from collections import Counter
 
@@ -142,7 +141,6 @@ class TitleExtraction(object):
         子级标题抽取
         :return:
         """
-
         title_position = None
         font_style_list, have_title, have_heading, normal_size = self.get_font_style_list()
         if have_title and have_heading:

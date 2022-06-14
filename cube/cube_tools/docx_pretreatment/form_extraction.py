@@ -216,6 +216,10 @@ class FormExtraction(FormExtractionFunc):
                     self.measuring_unit(table_cell)
             # 行列数
             row_num, cols_num, table_output_new = self.count_cols_number(table_output)
+            # 提取表格中的标题
+            table_heading = ''
+            if cols_num > 2 and row_num > 1:
+                table_heading = self.extract_table_heading(table_output)
             # 如果表格只有两列
             if cols_num == 2:
                 table_output_new = self.tow_cols_table(table_output_new)
@@ -243,6 +247,9 @@ class FormExtraction(FormExtractionFunc):
                 else:
                     # 复杂表
                     have_pd_str, only_head_str = self.no_dimensional_table(table_output)
+            if table_heading:
+                have_pd_list.append('&&'+table_heading)
+                only_head_list.append('&&'+table_heading)
             have_pd_list.append(have_pd_str)
             only_head_list.append(only_head_str)
-        return ''.join(have_pd_list), '，'.join(only_head_list)
+        return have_pd_list, only_head_list

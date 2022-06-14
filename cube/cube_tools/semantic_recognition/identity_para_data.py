@@ -62,7 +62,7 @@ class IdentifyParaData(IdentifyBase):
                 has_ontology = 0  # 有无识别到本体
                 for sentence in text.split('。'):
                     ontology_res, s_words = [], []
-                    normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list)
+                    normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
                     if heading_ontology:
                         ontology_res, s_words = [(heading_ontology, 20)], [heading_ontology]
                     else:
@@ -107,9 +107,3 @@ class IdentifyParaData(IdentifyBase):
 if __name__ == '__main__':
     recognition_obj = IdentifyParaData('COZJ_SGN_10_9_1', 'COZJ_10_9')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')
-
-
-
-
-
-

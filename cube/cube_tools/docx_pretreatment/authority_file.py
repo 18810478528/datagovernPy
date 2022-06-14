@@ -42,6 +42,21 @@ class Pretreatment(object):
             elif isinstance(child, CT_Tbl):
                 yield Table(child, parent)
 
+    @staticmethod
+    def table_block_handle(table_str_list, level, output_file):
+        for table_str in table_str_list:
+            if not table_str:
+                continue
+            if '&&' in table_str:
+                table_heading = table_str.replace('&&', '')
+                if level:
+                    output_file.add_heading(table_heading, level + 1)
+                continue
+            output_file.add_paragraph('$$$')
+            for min_have_pd_str in table_str.split('\n'):
+                output_file.add_paragraph(min_have_pd_str)
+            output_file.add_paragraph('$$$$')
+
     def main_function(self):
         """
         主函数
@@ -68,17 +83,12 @@ class Pretreatment(object):
         output_file_data = Document()       # 输出数据对象，包含所有内容
         output_file_knowledge = Document()  # 输出知识点对象，表格只包含表头
         extraction_obj = FormExtraction()
+        level = None
         for style_name, context in article_list:
             if style_name == 'Table':
-                have_pd_str, only_head_str = extraction_obj.convert_table_to_text(context)
-                output_file_data.add_paragraph('$$$')
-                for min_have_pd_str in have_pd_str.split('\n'):
-                    output_file_data.add_paragraph(min_have_pd_str)
-                output_file_data.add_paragraph('$$$$')
-                output_file_knowledge.add_paragraph('$$$')
-                for min_only_head_str in only_head_str.split('\n'):
-                    output_file_knowledge.add_paragraph(min_only_head_str)
-                output_file_knowledge.add_paragraph('$$$$')
+                have_pd_list, only_head_list = extraction_obj.convert_table_to_text(context)
+                self.table_block_handle(have_pd_list, level, output_file_data)
+                self.table_block_handle(only_head_list, level, output_file_knowledge)
             elif style_name:
                 if style_name == 'Title':
                     level = 0
@@ -137,5 +147,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx')
     handler.main_function()

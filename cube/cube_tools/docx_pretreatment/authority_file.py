@@ -57,6 +57,21 @@ class Pretreatment(object):
                 output_file.add_paragraph(min_have_pd_str)
             output_file.add_paragraph('$$$$')
 
+    @staticmethod
+    def extract_computing(res_file):
+        """提取文章标题
+            return：dict
+        """
+        res_dict, res_list = {}, []
+        for paragraph in res_file.paragraphs:
+            style_name, text = paragraph.style.name, paragraph.text.strip()
+            if not text:
+                continue
+            if 'Heading' in style_name:
+                res_list.append({style_name: text})
+        res_dict['loc'] = res_list
+        return res_dict
+
     def main_function(self):
         """
         主函数
@@ -129,23 +144,8 @@ class Pretreatment(object):
         res_list.append(computing)
         return res_list
 
-    @staticmethod
-    def extract_computing(res_file):
-        """提取文章标题
-            return：dict
-        """
-        res_dict, res_list = {}, []
-        for paragraph in res_file.paragraphs:
-            style_name, text = paragraph.style.name, paragraph.text.strip()
-            if not text:
-                continue
-            if 'Heading' in style_name:
-                res_list.append({style_name: text})
-        res_dict['loc'] = res_list
-        return res_dict
-
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\坨128-斜157.docx')
     handler.main_function()

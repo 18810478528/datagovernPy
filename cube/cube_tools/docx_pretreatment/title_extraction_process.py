@@ -86,7 +86,7 @@ class TitleExtraction(object):
     def add_title_style(self, text, paragraph, have_title, position):
         """添加title
         """
-        if have_title and position > self.have_catalogue:
+        if have_title and self.have_catalogue and position > self.have_catalogue:
             return 1
         if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;’，。、‘：“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:

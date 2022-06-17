@@ -110,8 +110,9 @@ class FormExtractionFunc(object):
             have_he_ji, have_chinese = 0, 0
             new_row = [[r[0], 1, r[1], r[2], '', '', '', ''] for r in row]
             # 如果一行有合计，而且其他单元格没有汉字
-            for table_cell in row:
-                if table_cell[0] == '合计':
+            row_len = len(row)-1
+            for cell_index, table_cell in enumerate(row):
+                if table_cell[0] == '合计' and cell_index < row_len:
                     have_he_ji = 1
                 elif TypeJudgment.is_chinese(table_cell[0]):
                     have_chinese += 1
@@ -198,7 +199,7 @@ class FormExtractionFunc(object):
         for row in table_output[half_row_num:]:
             # 一个表头一个数据一个表头一个数据，则不是二维表
             if len(row) > 3:
-                if row[0][1] == 0 and row[1][1] == 1 and row[2][1] == 1:
+                if row[0][1] == 0 and row[1][1] == 1 and row[2][1] == 0:
                     return False
             # 如果pp个数大于1，或者整行没有pd
             have_pd = 0
@@ -260,17 +261,23 @@ class FormExtractionFunc(object):
         # 合并表头
         self.cell_output_format(table_cell)
 
-    def y_header(self, table_cell, pre_row):
+    def y_header(self, table_cell, next_cell, pre_row):
         """
         y方向表头
         :param table_cell: 单元格
+        :param next_cell: 下一个单元格
         :param pre_row:  前一行
         :return:
         """
         if pre_row and table_cell[1] == 0:
             for pre_cell in pre_row:
+                # y方向包含 且是表头, 下一个单元格也被包含
+                if (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0) and max(table_cell[2]) < max(pre_cell[2]):
+                    if set(next_cell[2]) < set(pre_cell[2]):
+                        table_cell[5] = pre_cell[6]
+                        break
                 # y方向包含 且是表头，而且是最后一个单元格或下一个不是pd
-                if (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0):
+                elif (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0):
                     table_cell[5] = pre_cell[6]
                     break
                 # # 单元格是单位

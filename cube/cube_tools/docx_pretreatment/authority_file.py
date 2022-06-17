@@ -147,5 +147,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\坨128-斜157.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx')
     handler.main_function()

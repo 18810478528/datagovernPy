@@ -84,7 +84,7 @@ class ReportsSupplementCO(object):
         co_row = self.co_row_val(row_id, concept, type_code, name, condition, 'Y')
         return co_row
 
-    def normal_supplement(self, name, normal_context, s_words, is_table):
+    def normal_supplement(self, name, normal_context, is_table):
         """正文补充本体
         """
         normal_context = normal_context.replace('-&-', '，'+word_split)
@@ -212,12 +212,12 @@ class ReportsSupplementCO(object):
             if name == '无':
                 # 如果标题作为了本体，补充参数
                 if as_name:
-                    co_data = self.normal_supplement(as_name, normal_context, s_words, is_table)
+                    co_data = self.normal_supplement(as_name, normal_context, is_table)
                     if co_data:
                         supplement_co.extend(co_data)
             # 如果有识别结果，补充参数
             else:
-                co_data = self.normal_supplement(name, normal_context, s_words, is_table)
+                co_data = self.normal_supplement(name, normal_context, is_table)
                 if co_data:
                     supplement_co.extend(co_data)
         # 插入mongo
@@ -229,6 +229,7 @@ class ReportsSupplementCO(object):
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COZJ_10_9', 'be36add6f72948b3b429c57859815ef4_knowledge')
-    n_obj.report_supplement_co('abcde')
+    n_obj = ReportsSupplementCO('COZJ_11_2', 'abcd_knowledge')
+    n_obj.report_supplement_co('abcd')
+
 

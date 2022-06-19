@@ -119,7 +119,7 @@ class FormExtraction(FormExtractionFunc):
         pre_row = None
         for index, row in enumerate(table_output):
             row_head_len = len([i for i in row if i[1] == 0])
-            for table_cell in row:
+            for cell_index, table_cell in enumerate(row):
                 cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
                 # 该行表头数超过2，则该行所有单元格都赋值为表头
                 if not cell_content or TypeJudgment.is_chinese(cell_content) == 0:
@@ -137,7 +137,11 @@ class FormExtraction(FormExtractionFunc):
                             cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
                             break
                 table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
-                self.y_header(table_cell, pre_row)
+                try:
+                    next_cell = row[cell_index+1]
+                except:
+                    next_cell = None
+                self.y_header(table_cell, next_cell, pre_row)
             pre_row = row
         # # 输出
         have_pd_str, only_head_str = self.output_result(table_output)
@@ -183,9 +187,13 @@ class FormExtraction(FormExtractionFunc):
         pre_row = None
         for row in table_output:
             pre_cell = None
-            for table_cell in row:
+            for cell_index, table_cell in enumerate(row):
                 self.x_header(table_cell, pre_cell)
-                self.y_header(table_cell, pre_row)
+                try:
+                    next_cell = row[cell_index+1]
+                except:
+                    next_cell = None
+                self.y_header(table_cell, next_cell, pre_row)
                 pre_cell = table_cell
             pre_row = row
         have_pd_str, only_head_str = self.output_result(table_output)
@@ -216,6 +224,10 @@ class FormExtraction(FormExtractionFunc):
                     self.measuring_unit(table_cell)
             # 行列数
             row_num, cols_num, table_output_new = self.count_cols_number(table_output)
+            # 提取表格中的标题
+            table_heading = ''
+            if cols_num > 2 and row_num > 1:
+                table_heading = self.extract_table_heading(table_output)
             # 如果表格只有两列
             if cols_num == 2:
                 table_output_new = self.tow_cols_table(table_output_new)
@@ -243,6 +255,12 @@ class FormExtraction(FormExtractionFunc):
                 else:
                     # 复杂表
                     have_pd_str, only_head_str = self.no_dimensional_table(table_output)
+            if table_heading:
+                have_pd_str = have_pd_str.replace(table_heading, '')
+                have_pd_list.append('&&'+table_heading)
+                only_head_str = only_head_str.replace(table_heading, '')
+                only_head_list.append('&&'+table_heading)
             have_pd_list.append(have_pd_str)
             only_head_list.append(only_head_str)
-        return ''.join(have_pd_list), '，'.join(only_head_list)
+        return have_pd_list, only_head_list
+

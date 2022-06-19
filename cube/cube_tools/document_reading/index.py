@@ -6,7 +6,7 @@ import re
 import pandas as pd
 from docx import Document
 from config import BasePathConfig, FastDfsConfig, MongoDBConfig
-from cube.cube_tools.document_reading.func import FourSignBaseFunc
+from cube.cube_tools.document_reading.func import FourSignBaseFunc, IndexingPara
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func import get_short_uuid
@@ -47,7 +47,7 @@ class FourSignIndex(FourSignBaseFunc):
                 else:
                     heading_dict[style_name] = self.get_title(text)
                 # title标引
-                default_elem = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+                default_elem = IndexingPara.default_elem
                 data_elem = '=='.join([default_elem, art_type, text])
                 res_dict = {'base_info': '', 'data_elem': data_elem, 'data': '##', 'title': '', 'position': heading_dict.copy()}
                 result_list.append(res_dict)
@@ -71,7 +71,7 @@ class FourSignIndex(FourSignBaseFunc):
                         # 获取井信息
                         if not my_insert.get('buildingUnit') and data_elem.endswith('构造.名称'):
                             my_insert['buildingUnit'] = data_elem_pd
-                        if not my_insert.get('wells') and data_elem == '盆地==构造带==构造.单元==区块==井==井号':
+                        if not my_insert.get('wells') and data_elem == IndexingPara.wells_elem:
                             well_id = data_elem_pd
                             my_insert['wells'] = well_id
         if not well_id:
@@ -93,13 +93,13 @@ class FourSignIndex(FourSignBaseFunc):
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
             fix_dict['base_info'] = well_id
-            fix_dict['data_elem'] = '盆地==构造带==构造.单元==区块==井==井号'
+            fix_dict['data_elem'] = IndexingPara.wells_elem
             fix_dict['data'] = well_id
             fix_dict['title'] = article_title
             fix_dict['position'] = heading_dict
             result_list.append(fix_dict)
         # 确保有井号
-        result_list.insert(0, {'base_info': '', 'data_elem': '盆地==构造带==构造.单元==区块==井==井号', 'data': well_id, 'title': '', 'position': {}})
+        result_list.insert(0, {'base_info': '', 'data_elem': IndexingPara.wells_elem, 'data': well_id, 'title': '', 'position': {}})
         res = pd.DataFrame(result_list)
         res['base_info'] = well_id
         res['title'] = article_title

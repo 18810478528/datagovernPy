@@ -1,4 +1,3 @@
-import os
 import re
 from collections import Counter
 
@@ -87,7 +86,7 @@ class TitleExtraction(object):
     def add_title_style(self, text, paragraph, have_title, position):
         """添加title
         """
-        if have_title and position > self.have_catalogue:
+        if have_title and self.have_catalogue and position > self.have_catalogue:
             return 1
         if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;’，。、‘：“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
@@ -112,6 +111,8 @@ class TitleExtraction(object):
                 paragraph.style = self.doc_obj.styles.add_style(name="Heading %d" % level,
                                                                 style_type=WD_STYLE_TYPE.PARAGRAPH,
                                                                 builtin=True)
+            return 1
+        return 0
 
     def add_heading_style_by_font(self, paragraph, text, title_position, font_size):
         """通过判断字体大小添加heading
@@ -142,7 +143,6 @@ class TitleExtraction(object):
         子级标题抽取
         :return:
         """
-
         title_position = None
         font_style_list, have_title, have_heading, normal_size = self.get_font_style_list()
         if have_title and have_heading:
@@ -192,9 +192,11 @@ class TitleExtraction(object):
                 if self.have_catalogue and self.have_catalogue > position:
                     continue
                 if self.catalogue:
-                    self.add_heading_style_by_catalogue(paragraph, text)
-                else:
-                    self.add_heading_style_by_font(paragraph, text, title_position, size)
+                    is_add = self.add_heading_style_by_catalogue(paragraph, text)
+                    if is_add or 'Heading' in paragraph.style.name:
+                        continue
+                # 如果目录没有，再用字体判断
+                self.add_heading_style_by_font(paragraph, text, title_position, size)
 
     def working_with_doc_content(self):
         """
@@ -215,7 +217,7 @@ class TitleExtraction(object):
 
 
 if __name__ == '__main__':
-    in_file_path = r"C:\Users\huzhe\Desktop\坨128-斜157.docx"
+    in_file_path = r"C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()
     a = Doc(r"test.docx")

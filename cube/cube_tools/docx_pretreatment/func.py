@@ -12,7 +12,7 @@ class FormExtractionFunc(object):
     """表格加工处理基础函数
     """
     @staticmethod
-    def row_col_merge(row_col):
+    def row_col_merge(row_col, *args):
         """
         获得每个元素的索引   [{'地理位置': ['地理位置', '地理位置', '地理位置']] ==>[{'地理位置': [0, 1, 2]}]
         :param row_col:行或列
@@ -21,25 +21,44 @@ class FormExtractionFunc(object):
         index_list = []
         res = itertools.groupby(row_col)
         for k, v in res:
+            v = list(v)
             if type(k) == str:
-                if k.replace('.', '').isdigit() or k == '':
-                    for min_k in v:
-                        content = dict()
-                        content[min_k] = [min_k]
-                        index_list.append(content)
-                else:
-                    content = dict()
-                    content[k] = list(v)
-                    index_list.append(content)
+                index_list.append((k, v))
         count = 0
         # 通过count计数给列表中的元素赋值索引
-        for i in index_list:
-            for k, v in i.items():
-                for j in range(len(v)):
-                    v[j] = count
-                    count += 1
+        new_index_list = []
+        for cell_val, val_list in index_list:
+            # 如果是横向的数字或空，看上一行来判断他的列索引
+            if args and args[0] and (cell_val.replace('.', '').isdigit() or cell_val == ''):
+                up_pre_cell = []
+                # 查上一行的单元格
+                for pre_cell in args[0]:
+                    if pre_cell[1][0] == count:
+                        up_pre_cell = pre_cell[1]
+                # 如果超过上一行单元格个数，分隔单元格
+                new_val_list = []
+                for val_index in range(len(val_list)):
+                    if val_index < len(up_pre_cell)-1:
+                        new_val_list.append(count)
+                        count += 1
+                    else:
+                        new_val_list.append(count)
+                        count += 1
+                        new_index_list.append((cell_val, new_val_list))
+                        new_val_list = []
+                        for pre_cell in args[0]:
+                            if pre_cell[1][0] == count:
+                                up_pre_cell = pre_cell
+                        continue
+                    if val_index == len(val_list)-1:
+                        new_index_list.append((cell_val, new_val_list))
 
-        return index_list
+            else:
+                for val_index in range(len(val_list)):
+                    val_list[val_index] = count
+                    count += 1
+                new_index_list.append((cell_val, val_list))
+        return new_index_list
 
     def table_merge_cell(self, table_list):
         """通过输出的内容用pandas工具变成矩阵的形式，再用itertools按行、列输入可以把他们连续相同
@@ -48,12 +67,14 @@ class FormExtractionFunc(object):
         :param table_list:表格数据
         :return:每个元素  为['内容',[x方向下标列表],[y方向下标列表]]
         """
-        pd1, all1 = pd.DataFrame(table_list), []
+        pd1, all1, pre_x_index = pd.DataFrame(table_list), [], None
         # 读取每行每列  i ==> x方向    j ==> y方向
         for i in range(pd1.shape[0]):
             hang_list = []
+            x_direction = pd1.iloc[i]  # x方向所有内容
+            x_index = self.row_col_merge(x_direction, pre_x_index)
+            pre_x_index = x_index
             for j in range(pd1.shape[1]):
-                x_direction = pd1.iloc[i]  # x方向所有内容
                 y_direction = pd1[j]  # y方向所有内容
                 content = pd1.iloc[i, j]  # 一个内容
                 if content is None:
@@ -61,20 +82,17 @@ class FormExtractionFunc(object):
                 content = re.sub('[\\u3000\n]', '', content)
                 content = content.replace(' ', '')
                 # 分别获取 [x方向下标列表]、[y方向下标列表]
-                x_index = self.row_col_merge(x_direction)
                 y_index = self.row_col_merge(y_direction)
                 # 合并为一个列表  hang_list = 内容、[x方向下标列表]、[y方向下标列表]==>['内容',[x方向下标列表],[y方向下标列表]],
                 # 并把y方向内容放进一个列表中，进行去重，再把hang_list放进all1列表中代表所有表。
                 index_all = []
-                for x in x_index:
-                    for key_x, value_x in x.items():
-                        if j in value_x:
-                            index_all.append(content)
-                            index_all.append(value_x)
-                            for y in y_index:
-                                for key_y, value_y in y.items():
-                                    if i in value_y:
-                                        index_all.append(value_y)
+                for key_x, value_x in x_index:
+                    if j in value_x:
+                        index_all.append(content)
+                        index_all.append(value_x)
+                        for key_y, value_y in y_index:
+                            if i in value_y:
+                                index_all.append(value_y)
                 if index_all in hang_list:
                     pass
                 else:
@@ -92,8 +110,9 @@ class FormExtractionFunc(object):
             have_he_ji, have_chinese = 0, 0
             new_row = [[r[0], 1, r[1], r[2], '', '', '', ''] for r in row]
             # 如果一行有合计，而且其他单元格没有汉字
-            for table_cell in row:
-                if table_cell[0] == '合计':
+            row_len = len(row)-1
+            for cell_index, table_cell in enumerate(row):
+                if table_cell[0] == '合计' and cell_index < row_len:
                     have_he_ji = 1
                 elif TypeJudgment.is_chinese(table_cell[0]):
                     have_chinese += 1
@@ -103,7 +122,8 @@ class FormExtractionFunc(object):
                 table_output = []
                 continue
             # 如果该行单元格个数小于等于上一行个数/2,并且该行所有单元格y方向开始索引都一样
-            elif pre_row and len(row) <= len(pre_row)/2:
+            elif pre_row and (len(row) == 1 or len(row) < (len(pre_row)-1)/2):
+                # 有的是因为空单元格导致的这种情况，把这种情况去掉
                 all_start_y = set([i[2][0] for i in row])
                 if len(all_start_y) == 1:
                     if table_output:
@@ -175,7 +195,13 @@ class FormExtractionFunc(object):
            计算右下角表头个数，如果pp个数大于1，或者整行没有pd，则不是二维表
         """
         pp_num = 0
-        for row in table_output[math.ceil(row_num / 2):]:
+        half_row_num = 4 if row_num > 7 else math.ceil(row_num / 2)
+        for row in table_output[half_row_num:]:
+            # 一个表头一个数据一个表头一个数据，则不是二维表
+            if len(row) > 3:
+                if row[0][1] == 0 and row[1][1] == 1 and row[2][1] == 0:
+                    return False
+            # 如果pp个数大于1，或者整行没有pd
             have_pd = 0
             for table_cell in row[math.ceil(len(row) / 2):]:
                 if table_cell[1] == 0:
@@ -235,17 +261,23 @@ class FormExtractionFunc(object):
         # 合并表头
         self.cell_output_format(table_cell)
 
-    def y_header(self, table_cell, pre_row):
+    def y_header(self, table_cell, next_cell, pre_row):
         """
         y方向表头
         :param table_cell: 单元格
+        :param next_cell: 下一个单元格
         :param pre_row:  前一行
         :return:
         """
         if pre_row and table_cell[1] == 0:
             for pre_cell in pre_row:
+                # y方向包含 且是表头, 下一个单元格也被包含
+                if (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0) and max(table_cell[2]) < max(pre_cell[2]):
+                    if set(next_cell[2]) < set(pre_cell[2]):
+                        table_cell[5] = pre_cell[6]
+                        break
                 # y方向包含 且是表头，而且是最后一个单元格或下一个不是pd
-                if (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0):
+                elif (set(table_cell[2]) < set(pre_cell[2])) and (pre_cell[1] == 0):
                     table_cell[5] = pre_cell[6]
                     break
                 # # 单元格是单位
@@ -289,15 +321,16 @@ class FormExtractionFunc(object):
         for row in table_output:
             row_data = []
             for table_cell in row:
-                if table_cell[1] == 0:
-                    key_data.append(table_cell[0])
-                if table_cell[1] == 1:
-                    if table_cell[6] in row_data:
+                table_cell_pp, table_cell_content = table_cell[1], table_cell[6]
+                if table_cell_pp == 0 and table_cell_content not in key_data:
+                    key_data.append(table_cell_content)
+                if table_cell_pp == 1:
+                    if table_cell_content in row_data:
                         pass
-                    elif '--，' in table_cell[6]:
-                        row_data.append(table_cell[6])
+                    elif '--，' in table_cell_content:
+                        row_data.append(table_cell_content)
                     else:
-                        data.append(table_cell[6])
+                        data.append(table_cell_content)
             row_data_str = ''.join(row_data)
             if row_data_str in data_all:
                 pass
@@ -306,7 +339,7 @@ class FormExtractionFunc(object):
         # data_str = ' '.join(set(data))
         # data_all.append(data_str)
         have_pd_str = '\n'.join(data_all)
-        only_head_str = '，'.join(set(key_data))
+        only_head_str = '，'.join(key_data)
         return have_pd_str, only_head_str
 
     @staticmethod
@@ -354,3 +387,19 @@ class FormExtractionFunc(object):
         table_shape = pandas.DataFrame(table_output_new).shape
         row_num, cols_num = table_shape[0], table_shape[1]
         return row_num, cols_num, table_output_new
+
+    @staticmethod
+    def extract_table_heading(table_output):
+        """提取表格标题
+        """
+        first_row_values, first_col_values = [], []
+        for table_cell in table_output[0]:
+            first_row_values.append(table_cell[0])
+        if len(set(first_row_values)) == 1:
+            return first_row_values[0]
+        for row in table_output:
+            first_col_values.append(row[0][0])
+        if len(set(first_col_values)) == 1:
+            return first_col_values[0]
+        return ''
+

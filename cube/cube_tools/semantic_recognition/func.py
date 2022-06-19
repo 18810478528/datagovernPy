@@ -84,8 +84,23 @@ class IdentifyBase(object):
         heading_ontology = ''
         if special_split in last_heading:
             last_heading_split = [i for i in re.split(word_combine_split_re, last_heading) if i]
-            if len(last_heading_split) == 1 and last_heading_split[-1].split(type_code_split)[-1] in ['o_', 'po_']:
+            if len(last_heading_split) == 1 and \
+                    last_heading_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_']:
                 heading_ontology = '.'.join(self.get_text_words(last_heading))
+        if '地层' in last_heading and '岩性' in last_heading:
+            heading_ontology = '地层.分层.数据'
+        elif '设备' in last_heading and '情况' in last_heading:
+            heading_ontology = '设备'
+        elif '井口' in last_heading and '装置' in last_heading:
+            heading_ontology = '井口.装置'
+        elif '钻具' in last_heading and '组合' in last_heading:
+            heading_ontology = '钻具.组合'
+        elif '钻具.%检查' in last_heading:
+            heading_ontology = '钻具.检查'
+        elif '钻时' in last_heading:
+            heading_ontology = '钻时.数据'
+        elif '复杂.%情况' in last_heading:
+            heading_ontology = '复杂.情况'
         heading_text = word_split.join(heading_values)
         heading_words = self.get_text_words(heading_text)
         return heading_dict, heading_words, heading_ontology
@@ -100,7 +115,8 @@ class IdentifyBase(object):
             sentence_normal_words = self.get_text_words(sentence)
         normal_words.extend(sentence_normal_words)
         normal_words = list(set(normal_words))
-        normal_list.append(sentence)
+        if sentence:
+            normal_list.append(sentence)
         return normal_words, normal_list
 
 
@@ -135,6 +151,8 @@ class SemanticWebBase(object):
             return [('设备', SemanticPara.max_related_score)]
         elif '井口' in heading_words and '装置' in heading_words:
             return [('装置', SemanticPara.max_related_score)]
+        elif '井身' in heading_words and '结构' in heading_words:
+            return [('井身', SemanticPara.max_related_score)]
         return []
 
 

@@ -32,19 +32,24 @@ class IdentifyParaData(IdentifyBase):
         # 每段
         identify_res = []
         table_mark, heading_ontology, heading_words = 0, '', []
+        have_catalogue, have_heading = 0, 0
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
-                normal_words, normal_list, heading_words, heading_ontology = [], [], [], ''
+                normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1
                 heading_dict, heading_words, heading_ontology = self.heading_handle(paragraph_style, heading_dict, text)
+            # 有目录的文章，直到遇到标题再识别
+            if text in ['目录./po.||', '目录./po.||']:
+                have_catalogue, identify_res = 1, []
+            if have_catalogue == 1 and have_heading == 0:
+                continue
             # 表格标记
             if text.startswith('$$$$'):
                 table_mark = 0
             elif text.startswith('$$$'):
-                table_mark = 1
-                normal_words, normal_list = [], []
+                table_mark, normal_words, normal_list = 1, [], []
                 continue
             # 遇到正文
             if paragraph_style == 'Normal':
@@ -61,10 +66,10 @@ class IdentifyParaData(IdentifyBase):
                 # 每句
                 has_ontology = 0  # 有无识别到本体
                 for sentence in text.split('。'):
-                    ontology_res, s_words = [], []
+                    ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
-                    if heading_ontology:
-                        ontology_res, s_words = [(heading_ontology, 20)], [heading_ontology]
+                    if heading_ontology and sentence and '$$$' not in sentence:
+                        ontology_res, s_words = [(heading_ontology, 20)], {heading_ontology: 1}
                     else:
                         # 语义网识别相关点
                         original_words = {'heading': heading_words, 'normal': normal_words}
@@ -80,6 +85,8 @@ class IdentifyParaData(IdentifyBase):
                         data_modify = dict()
                         data_modify['name'] = ontology_res[0][0]
                         s_context_dict = heading_dict.copy()
+                        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
+                            normal_list.append('$$$$./pd.||')
                         s_context_dict["Normal"] = '-&-'.join(normal_list)
                         data_modify['s_context'] = s_context_dict
                         data_modify['s_words'] = [i for i in s_words.keys()]

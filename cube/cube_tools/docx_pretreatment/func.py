@@ -321,15 +321,16 @@ class FormExtractionFunc(object):
         for row in table_output:
             row_data = []
             for table_cell in row:
-                if table_cell[1] == 0:
-                    key_data.append(table_cell[0])
-                if table_cell[1] == 1:
-                    if table_cell[6] in row_data:
+                table_cell_pp, table_cell_content = table_cell[1], table_cell[6]
+                if table_cell_pp == 0 and table_cell_content not in key_data:
+                    key_data.append(table_cell_content)
+                if table_cell_pp == 1:
+                    if table_cell_content in row_data:
                         pass
-                    elif '--，' in table_cell[6]:
-                        row_data.append(table_cell[6])
+                    elif '--，' in table_cell_content:
+                        row_data.append(table_cell_content)
                     else:
-                        data.append(table_cell[6])
+                        data.append(table_cell_content)
             row_data_str = ''.join(row_data)
             if row_data_str in data_all:
                 pass
@@ -338,7 +339,7 @@ class FormExtractionFunc(object):
         # data_str = ' '.join(set(data))
         # data_all.append(data_str)
         have_pd_str = '\n'.join(data_all)
-        only_head_str = '，'.join(set(key_data))
+        only_head_str = '，'.join(key_data)
         return have_pd_str, only_head_str
 
     @staticmethod

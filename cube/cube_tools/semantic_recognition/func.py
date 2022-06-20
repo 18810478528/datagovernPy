@@ -20,7 +20,7 @@ class SemanticPara:
     max_related_score = 0.009  # 最小关联度
     origin_special_score = 1.2  # 查找本体专业词分数
     origin_general_score = 0.8  # 查找本体通用词分数
-    min_contain_num = 6  # 本体需要满足最少包含几个词
+    min_contain_num = 4  # 本体需要满足最少包含几个词
     origin_is_head_score = 1.2  # 原文是标题加分
 
 
@@ -87,30 +87,30 @@ class IdentifyBase(object):
             if len(last_heading_split) == 1 and \
                     last_heading_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_']:
                 heading_ontology = '.'.join(self.get_text_words(last_heading))
-        if '地层' in last_heading and '岩性' in last_heading:
-            heading_ontology = '地层.分层.数据'
-        if '地层' in last_heading and '分层' in last_heading:
-            heading_ontology = '地层.分层.数据'
-        elif '设备' in last_heading and '情况' in last_heading:
-            heading_ontology = '设备'
-        elif '井口' in last_heading and '装置' in last_heading:
-            heading_ontology = '井口.装置'
-        elif '钻具' in last_heading and '组合' in last_heading:
-            heading_ontology = '钻具.组合'
-        elif '钻具.%检查' in last_heading:
-            heading_ontology = '钻具.检查'
-        elif '钻时' in last_heading and '录井' not in last_heading:
-            heading_ontology = '钻时.数据'
-        elif '复杂.%情况' in last_heading:
-            heading_ontology = '复杂.情况'
-        elif '井./o_.+.||基本.%数据' in last_heading:
-            heading_ontology = '单井.基础.数据'
-        elif '钻井.%取心' in last_heading:
-            heading_ontology = '钻井.取心'
-        elif '钻井液' in last_heading and '性能' in last_heading and '分段' in last_heading:
-            heading_ontology = '钻井液'
-        elif '套管' in last_heading and '固井' in last_heading:
-            heading_ontology = '套管'
+        # if '地层' in last_heading and '岩性' in last_heading:
+        #     heading_ontology = '地层.分层.数据'
+        # if '地层' in last_heading and '分层' in last_heading:
+        #     heading_ontology = '地层.分层.数据'
+        # elif '设备' in last_heading and '情况' in last_heading:
+        #     heading_ontology = '设备'
+        # elif '井口' in last_heading and '装置' in last_heading:
+        #     heading_ontology = '井口.装置'
+        # elif '钻具' in last_heading and '组合' in last_heading:
+        #     heading_ontology = '钻具.组合'
+        # elif '钻具.%检查' in last_heading:
+        #     heading_ontology = '钻具.检查'
+        # elif '钻时' in last_heading and '录井' not in last_heading:
+        #     heading_ontology = '钻时.数据'
+        # elif '复杂.%情况' in last_heading:
+        #     heading_ontology = '复杂.情况'
+        # elif '井./o_.+.||基本.%数据' in last_heading:
+        #     heading_ontology = '单井.基础.数据'
+        # elif '钻井.%取心' in last_heading:
+        #     heading_ontology = '钻井.取心'
+        # elif '钻井液' in last_heading and '性能' in last_heading and '分段' in last_heading:
+        #     heading_ontology = '钻井液'
+        # elif '套管' in last_heading and '固井' in last_heading:
+        #     heading_ontology = '套管'
         heading_text = word_split.join(heading_values)
         heading_words = self.get_text_words(heading_text)
         return heading_dict, heading_words, heading_ontology

@@ -114,3 +114,4 @@ class IdentifyParaData(IdentifyBase):
 if __name__ == '__main__':
     recognition_obj = IdentifyParaData('COZJ_SGN_10_9_1', 'COZJ_10_9')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')
+

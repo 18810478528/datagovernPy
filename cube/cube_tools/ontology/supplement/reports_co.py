@@ -1,3 +1,4 @@
+import re
 import time
 from datetime import datetime
 import random
@@ -8,6 +9,8 @@ from config import MongoDBConfig
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import co_head, word_split, type_code_split, combine_split, special_split, type_code_dict, ontology_word_split
+
+match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
 
 
 class ReportsSupplementCO(object):
@@ -141,20 +144,25 @@ class ReportsSupplementCO(object):
         # # 循环标题
         as_name = ''   # 标题作为识别结果
         for head_name, head_context in s_context.items():
+            head_context = re.split(r'pd\.\|\|井', head_context)[-1]
+            head_context = re.sub(match_brackets, '', head_context)
+            head_context = re.split('[:：]', head_context)[0]
             if head_name.startswith('Heading'):
                 # word_split切割标题
-                head_context_split = [i for i in head_context.split(word_split) if i]
+                head_context_split = [i for i in head_context.split(word_split) if i.split(type_code_split)[0]]
                 last_word = head_context_split[-1]
                 # 如果标题最后有标点符号
                 if last_word.endswith('fh') or last_word.endswith('jh'):
                     last_word = head_context_split[-2]
                     head_context_split = head_context_split[:-1]
                 last_type_code = last_word.split(type_code_split)[-1].replace(special_split, '')
-                type_code = 'po' if last_type_code in ['pp'] else last_type_code
                 # 将识别结果设置为 标题
                 name = ontology_word_split.join(
                     [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
                      for word in head_context_split])
+                type_code = 'po' if last_type_code in ['pp'] else last_type_code
+                if last_type_code in ['pp']:
+                    name = name+'.数据'
                 # 如果是短标题, 可以作为识别结果：标题切割小于等于2，且最后的词的词类型为['o_', 'po', 'v_', 'pm']
                 # 或者是表格的标题
                 if ((len(head_context_split) <= 2) and last_type_code in ['o_', 'po', 'v_', 'pm']) or is_table:
@@ -231,4 +239,5 @@ class ReportsSupplementCO(object):
 if __name__ == '__main__':
     n_obj = ReportsSupplementCO('COZJ_11_2', 'abcd_knowledge')
     n_obj.report_supplement_co('abcd')
+
 

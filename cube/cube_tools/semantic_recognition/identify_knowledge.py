@@ -32,7 +32,7 @@ class IdentifyKnowledge(IdentifyBase):
         identify_res = []
         table_mark, heading_ontology, heading_words = 0, '', []
         title_modify = {'name': 'title'}  # 标题
-        have_heading, have_catalogue = 0, 0
+        have_heading, have_catalogue, have_wj = 0, 0, 0
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -119,8 +119,8 @@ class IdentifyKnowledge(IdentifyBase):
                     normal_words, normal_list = [], []
             elif paragraph_style == 'Title':
                 if '完井' in text:
-                    title_modify['s_words'] = ['完井.报告']
-                else:
+                    title_modify['s_words'], have_wj = ['完井.地质.总结'], 1
+                elif have_wj == 0:
                     title_modify['s_words'] = ['钻井.井史']
         identify_res.append(title_modify)
         # 保存到mongo
@@ -133,4 +133,5 @@ class IdentifyKnowledge(IdentifyBase):
 
 if __name__ == '__main__':
     recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\坨128-斜157_test11_知识点标注.docx', 'abcd')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
+

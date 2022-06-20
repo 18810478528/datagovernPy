@@ -402,3 +402,4 @@ class FormExtractionFunc(object):
         if len(set(first_col_values)) == 1:
             return first_col_values[0]
         return ''
+

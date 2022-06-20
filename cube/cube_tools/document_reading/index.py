@@ -24,7 +24,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, my_insert, pre_res_dict, art_type = [], '', {}, {}, {}, None
-        is_table, article_title = 0, ''
+        is_table, article_title, have_wj = 0, '', 0
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -35,7 +35,10 @@ class FourSignIndex(FourSignBaseFunc):
                 if not well_id:
                     well_id = self.get_well_id(text)
                 article_title = self.get_title(text)
-                art_type = '完井.报告' if '完井' in paragraph.text else '钻井.井史'
+                if '完井' in text:
+                    art_type, have_wj = '完井.地质.总结', 1
+                elif have_wj == 0:
+                    art_type = '钻井.井史'
             # 各级title处理
             elif 'Heading' in style_name:
                 if heading_dict:

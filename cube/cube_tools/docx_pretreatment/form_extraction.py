@@ -263,3 +263,4 @@ class FormExtraction(FormExtractionFunc):
             have_pd_list.append(have_pd_str)
             only_head_list.append(only_head_str)
         return have_pd_list, only_head_list
+

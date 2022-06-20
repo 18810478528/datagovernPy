@@ -45,7 +45,7 @@ class FourSignTag(FourSignBaseFunc):
         for paragraph in document.paragraphs:
             # 获取文章类型
             if paragraph.style.name == "Title":
-                art_type = '完井.报告' if '完井' in paragraph.text else '钻井.井史'
+                art_type = '完井.地质.总结' if '完井' in paragraph.text else '钻井.井史'
             elif 'Heading' in paragraph.style.name:
                 break
             elif paragraph.style.name == 'Normal':

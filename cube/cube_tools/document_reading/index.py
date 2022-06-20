@@ -36,7 +36,7 @@ class FourSignIndex(FourSignBaseFunc):
                     well_id = self.get_well_id(text)
                 article_title = self.get_title(text)
                 if '完井' in text:
-                    art_type, have_wj = '完井.报告', 1
+                    art_type, have_wj = '完井.地质.总结', 1
                 elif have_wj == 0:
                     art_type = '钻井.井史'
             # 各级title处理

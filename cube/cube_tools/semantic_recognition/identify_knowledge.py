@@ -119,7 +119,7 @@ class IdentifyKnowledge(IdentifyBase):
                     normal_words, normal_list = [], []
             elif paragraph_style == 'Title':
                 if '完井' in text:
-                    title_modify['s_words'], have_wj = ['完井.报告'], 1
+                    title_modify['s_words'], have_wj = ['完井.地质.总结'], 1
                 elif have_wj == 0:
                     title_modify['s_words'] = ['钻井.井史']
         identify_res.append(title_modify)

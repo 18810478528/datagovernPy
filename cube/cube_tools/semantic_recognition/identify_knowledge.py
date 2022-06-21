@@ -27,7 +27,7 @@ class IdentifyKnowledge(IdentifyBase):
         word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
-        normal_words, normal_list, pre_paragraph, heading_dict,  = [], [], '', {}     # 原文档基础词， 前一段内容
+        normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
         # 每段
         identify_res = []
         table_mark, heading_ontology, heading_words = 0, '', []
@@ -54,12 +54,12 @@ class IdentifyKnowledge(IdentifyBase):
             # 遇到正文
             if paragraph_style == 'Normal':
                 # 两段相同
-                if text == pre_paragraph:
+                if text == pre_paragraph and pre_heading_dict == heading_dict:
                     continue
                 if '$$$' in text:
                     pass
                 else:
-                    pre_paragraph = text
+                    pre_paragraph, pre_heading_dict = text, heading_dict.copy()
                 # 每句
                 has_ontology = 0   # 有无识别到本体
                 for sentence in text.split('。'):
@@ -134,4 +134,3 @@ class IdentifyKnowledge(IdentifyBase):
 if __name__ == '__main__':
     recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
-

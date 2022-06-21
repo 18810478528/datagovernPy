@@ -101,7 +101,7 @@ class FourSignTag(FourSignBaseFunc):
         if len(pp_list) == 1 and combine_split in pp_list[-1]:
             # pp_list = pp_list[-1].split(combine_split)
             pp_list[-1] = pp_list[-1].replace(combine_split, '.')
-            if pp_list[-1] == '构造.名称':
+            if pp_list[-1] in ['构造.名称', '区域.构造.位置', '局部.构造.位置']:
                 pp_list[-1] = '局部.构造.名称'
         data_elem = self.get_data_elem_min(center, pp_list)
         if data_elem:
@@ -204,7 +204,7 @@ class FourSignTag(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    docx_path = r'C:\Users\huzhe\Desktop\坨128-斜157_4_数据标注.docx'
+    docx_path = r'C:\Users\huzhe\Desktop\坨128-斜157_test12_数据标注.docx'
     major = FourSignTag(docx_path, 'COZJ_10_9_Project_1_4_tagging')
     major.tagging_main('abcd_para')
     # major.get_date()

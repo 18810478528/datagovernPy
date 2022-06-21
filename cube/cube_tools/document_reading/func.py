@@ -6,6 +6,9 @@ from cube.utils.para import type_code_split, word_split, combine_split
 class IndexingPara:
     default_elem = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
     wells_elem = '盆地==构造带==构造.单元==区块==井==井号'
+    building_unit_elem = '盆地==构造带==构造.单元'
+    key_name_list = [('坳陷', '一级.构造.单元'), ('凹陷', '二级.构造.单元'),
+                     ('带', '三级.构造.单元'), ('盘', '局部.构造.单元'), ('块', '区块')]
 
 
 class FourSignBaseFunc(object):
@@ -91,4 +94,19 @@ class FourSignBaseFunc(object):
                         data = re.sub(r'[【](.*?)[】]', '', data)
                         return data.replace(combine_split, '')
         return ''
+
+    @staticmethod
+    def split_structure_name(building_unit):
+        """切分构造名称
+        """
+        root_elem, elem_list = IndexingPara.building_unit_elem, []
+        for split_key, key_val in IndexingPara.key_name_list:
+            building_unit_split = building_unit.split(split_key)
+            if building_unit_split:
+                val, building_unit = building_unit_split[0], building_unit_split[-1]
+                if len(building_unit_split) > 1:
+                    data_elem = '=='.join([root_elem, key_val, '名称'])
+                    elem_list.append((data_elem, val+split_key))
+        return elem_list
+
 

@@ -67,6 +67,7 @@ class ReportsSupplementCO(object):
             concept = ontology_word_split.join(
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
+        concept = re.split(r':：', concept)[0]
         # 判断再本体中是否存在
         re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (name, name, name, name)
         exist_co = self.co_mongo_obj.get_some(self.co_label_name,

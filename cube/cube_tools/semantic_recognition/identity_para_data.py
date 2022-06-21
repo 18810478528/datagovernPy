@@ -28,7 +28,7 @@ class IdentifyParaData(IdentifyBase):
         word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
-        normal_words, normal_list, pre_paragraph, heading_dict,  = [], [], '', {}     # 原文档基础词， 前一段内容
+        normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
         # 每段
         identify_res = []
         table_mark, heading_ontology, heading_words = 0, '', []
@@ -60,9 +60,9 @@ class IdentifyParaData(IdentifyBase):
                         continue
                     pre_paragraph = table_text
                 else:
-                    if text == pre_paragraph:
+                    if text == pre_paragraph and pre_heading_dict == heading_dict:
                         continue
-                    pre_paragraph = text
+                    pre_paragraph, pre_heading_dict = text, heading_dict.copy()
                 # 每句
                 has_ontology = 0  # 有无识别到本体
                 for sentence in text.split('。'):

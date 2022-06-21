@@ -24,7 +24,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, my_insert, pre_res_dict, art_type = [], '', {}, {}, {}, None
-        is_table, article_title, have_wj, table_mark_num, table_row_num = 0, '', 0, 0, 0
+        is_table, article_title, have_wj, table_mark_num, table_row_num, article_words = 0, '', 0, 0, 0, []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -76,6 +76,7 @@ class FourSignIndex(FourSignBaseFunc):
                         # 拆分局部构造名称
                         if data_elem.endswith('构造.名称') and data_elem_pd:
                             split_elem_list = self.split_structure_name(data_elem_pd)
+                            article_words.extend([j for i, j in split_elem_list])
                             for min_elem, min_elem_pd in split_elem_list:
                                 res_dict = {'base_info': '', 'data_elem': min_elem, 'data': min_elem_pd,
                                             'title': '', 'position': heading_dict.copy(), 't': table_mark_num1,
@@ -102,10 +103,11 @@ class FourSignIndex(FourSignBaseFunc):
                 my_insert[key] = ''
         # 保存井信息
         mongo_obj = MongoDBOP()
-        if mongo_obj.get_one('wells_info', {'wells': well_id}, {'_id': 1}):
-            mongo_obj.update_one_dict('wells_info', {'wells': well_id}, my_insert)
+        wells_collection = 'wells_info_test'
+        if mongo_obj.get_one(wells_collection, {'wells': well_id}, {'_id': 1}):
+            mongo_obj.update_one_dict(wells_collection, {'wells': well_id}, my_insert)
         else:
-            mongo_obj.insert_one_dict('wells_info', my_insert)
+            mongo_obj.insert_one_dict(wells_collection, my_insert)
         # # 输出结果
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
@@ -130,16 +132,18 @@ class FourSignIndex(FourSignBaseFunc):
         # 上传完成后删除本地文件
         if os.path.exists(file_path):
             os.remove(file_path)
-        # 标引插入mongo
+        # # 标引插入mongo
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         del res['base_info']
         mongo_obj.insert_dataframe(well_id, res, title=article_title)
-        # return res_path
+        article_words.append(well_id)
+        return res_path, art_type.replace('.', ''), list(set(article_words))
 
 
 if __name__ == '__main__':
     handler = FourSignIndex('./result_tagging6.docx')
-    handler.indexing_main(1)
+    a, art_type, article_words = handler.indexing_main(1)
+    print(a, art_type, article_words)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')
     # del data['基本信息']
     # del data['位置']

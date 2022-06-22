@@ -122,6 +122,9 @@ class SegMark(object):
             # 非组合词分词
             if seg_type == 1:
                 if cx and isinstance(cx, str):
+                    # 如果是一个字，除了井和a_全是pd
+                    if len(try_word) == 1 and cx != 'a_' and try_word != '井':
+                        cx = 'pd'
                     is_special = self.special_words_dict.get(try_word)
                     try_word += type_code_split + cx
                     # 如果是专用词用'+'标记
@@ -151,11 +154,11 @@ class SegMark(object):
         :return: 保存标注文件
         """
         suffix = 'docx'
-        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        content_buffer = fast_obj.download_buffer(raw_file)
-        content = BytesIO(content_buffer)
-        document = Document(content)
-        # document = Document(raw_file)
+        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        # content_buffer = fast_obj.download_buffer(raw_file)
+        # content = BytesIO(content_buffer)
+        # document = Document(content)
+        document = Document(raw_file)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             cx_text = self.paragraph_seg_mark(text)
@@ -163,13 +166,13 @@ class SegMark(object):
             # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
-        # document.save('123.docx')
-        output = BytesIO()
-        document.save(output)
-        output.seek(0)
-        save_bytes = output.getvalue()
-        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
-        return remote_file_id
+        document.save('123.docx')
+        # output = BytesIO()
+        # document.save(output)
+        # output.seek(0)
+        # save_bytes = output.getvalue()
+        # remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        # return remote_file_id
 
 
 class COSegMark(object):
@@ -302,7 +305,7 @@ class COSegMarkDG(object):
 
 
 if __name__ == "__main__":
-    raw_filename = './钻井井史样例井1井5.9_数据预处理.docx'
+    raw_filename = r'C:\Users\huzhe\Desktop\abc.docx'
     seg_obj = SegMark()
     seg_obj.word_file_seg_mark(raw_filename)
 

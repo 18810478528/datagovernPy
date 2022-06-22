@@ -108,3 +108,4 @@ class FourSignBaseFunc(object):
                     data_elem = '=='.join([root_elem, key_val, '名称'])
                     elem_list.append((data_elem, val+split_key))
         return elem_list
+

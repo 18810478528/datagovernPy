@@ -23,7 +23,7 @@ class FourSignIndex(FourSignBaseFunc):
         标引主函数
         """
         # 最终结果列表, title字符串, 记录position字典
-        result_list, well_id, heading_dict, my_insert, pre_res_dict, art_type = [], '', {}, {}, {}, None
+        result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, None
         is_table, article_title, have_wj, table_mark_num, table_row_num, article_words = 0, '', 0, 0, 0, []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
@@ -88,26 +88,19 @@ class FourSignIndex(FourSignBaseFunc):
                             result_list.append(res_dict)
                         pre_res_dict = res_dict
                         # 获取井信息
-                        if not my_insert.get('buildingUnit') and data_elem.endswith('构造.名称'):
-                            my_insert['buildingUnit'] = data_elem_pd
-                        if not my_insert.get('wells') and data_elem == IndexingPara.wells_elem:
+                        if not wells_info.get('buildingUnit') and data_elem.endswith('构造.名称'):
+                            wells_info['buildingUnit'] = data_elem_pd
+                        if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
                             well_id = data_elem_pd
-                            my_insert['wells'] = well_id
+                            wells_info['wells'] = well_id
         if not well_id:
             raise Exception("well_id_not_found")
-        if not my_insert.get('wells'):
-            my_insert['wells'] = well_id
-        my_insert['fileid'] = str(file_id)
+        if not wells_info.get('wells'):
+            wells_info['wells'] = well_id
+        wells_info['fileid'] = str(file_id)
         for key in ["basin", "buildingZone", "buildingUnit", "block"]:
-            if not my_insert.get(key, None):
-                my_insert[key] = ''
-        # 保存井信息
-        mongo_obj = MongoDBOP()
-        wells_collection = 'wells_info'
-        if mongo_obj.get_one(wells_collection, {'wells': well_id}, {'_id': 1}):
-            mongo_obj.update_one_dict(wells_collection, {'wells': well_id}, my_insert)
-        else:
-            mongo_obj.insert_one_dict(wells_collection, my_insert)
+            if not wells_info.get(key, None):
+                wells_info[key] = ''
         # # 输出结果
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
@@ -137,12 +130,12 @@ class FourSignIndex(FourSignBaseFunc):
         del res['base_info']
         mongo_obj.insert_dataframe(well_id, res, title=article_title)
         article_words.append(well_id)
-        return res_path, art_type.replace('.', ''), list(set(article_words))
+        return res_path, art_type.replace('.', ''), list(set(article_words)), wells_info
 
 
 if __name__ == '__main__':
     handler = FourSignIndex('./result_tagging6.docx')
-    a, art_type, article_words = handler.indexing_main(1)
+    a, art_type, article_words, wells_info = handler.indexing_main(1)
     print(a, art_type, article_words)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')
     # del data['基本信息']

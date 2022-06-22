@@ -27,5 +27,4 @@ class QuestionParsing(object):
 
 
 if __name__ == '__main__':
-    a = QuestionParsing.question_parsing('四川盆地草3坨1井的地理位置')
-    print(a)
+    a = QuestionParsing.question_parsing('四川盆地滨404-斜1井的地理位置')

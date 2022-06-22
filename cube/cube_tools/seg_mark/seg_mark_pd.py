@@ -81,16 +81,25 @@ class SegMarkPD(object):
 
     @staticmethod
     def handle_pd_combine(text):
+        """合并数据
+        """
         pre_min_word, pre_type_code = '', ''
-        new_words = []
-        for word in text.split(word_split):
-            if not word:
-                continue
+        new_words, text_split = [], [i for i in text.split(word_split)]
+        text_len = len(text_split)
+        for index, word in enumerate(text_split):
             min_word_split = word.split(type_code_split)
             min_word, type_code = min_word_split[0], min_word_split[-1]
+            # 紧挨的pd、t_合并
             if pre_type_code in ['pd', 't_'] and type_code in ['pd', 't_']:
                 new_words.pop()
                 word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
+            # a_的前后都是pd或t_
+            elif index < text_len-1 and type_code == 'a_' and pre_type_code in ['pd', 't_'] \
+                    and text_split[index+1].split(type_code_split)[-1] in ['pd', 't_']:
+                new_words.pop()
+                min_word = pre_min_word + min_word
+                word, type_code = min_word+'./pd', 'pd'
                 new_words.append(word)
             else:
                 new_words.append(word)
@@ -123,7 +132,7 @@ class SegMarkPD(object):
                 cx_text = self.paragraph_seg_mark_pd(text)
                 cx_text = self.handle_pd_combine(cx_text)
             paragraph.text = cx_text
-        document.save('4565.docx')
+        # document.save('4565.docx')
         output = BytesIO()
         document.save(output)
         output.seek(0)

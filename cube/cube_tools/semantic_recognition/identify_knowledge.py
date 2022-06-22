@@ -134,3 +134,4 @@ class IdentifyKnowledge(IdentifyBase):
 if __name__ == '__main__':
     recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
+

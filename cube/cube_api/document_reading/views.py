@@ -57,10 +57,11 @@ def identify_docx_four_sign_indexing():
         download_file_path = store_path + file_path.split('/')[-1]
         fast_obj.download_file(file_path, download_file_path)
         res_obj = FourSignIndex(download_file_path)
-        res_path, art_type, art_labels = res_obj.indexing_main(file_id)
+        res_path, art_type, art_labels, wells_info = res_obj.indexing_main(file_id)
         if os.path.exists(download_file_path):
             os.remove(download_file_path)
     except Exception as e:
         logging.error(e, exc_info=True)
         raise InvalidUsage(e)
-    return ResponseJson.to_json({'file_path': res_path, 'art_type': art_type, 'art_labels': art_labels})
+    return ResponseJson.to_json({'file_path': res_path, 'art_type': art_type,
+                                 'art_labels': art_labels, 'wells_info': wells_info})

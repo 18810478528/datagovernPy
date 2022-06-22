@@ -79,6 +79,24 @@ class SegMarkPD(object):
         # print(paragraph)
         return paragraph
 
+    @staticmethod
+    def handle_pd_combine(text):
+        pre_min_word, pre_type_code = '', ''
+        new_words = []
+        for word in text.split(word_split):
+            if not word:
+                continue
+            min_word_split = word.split(type_code_split)
+            min_word, type_code = min_word_split[0], min_word_split[-1]
+            if pre_type_code in ['pd', 't_'] and type_code in ['pd', 't_']:
+                new_words.pop()
+                word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
+            else:
+                new_words.append(word)
+            pre_min_word, pre_type_code = min_word, type_code
+        return word_split.join(new_words)
+
     def docx_seg_mark_pd(self, mark_file):
         """mark文档标注数据
         :return: 保存标注文件
@@ -91,9 +109,11 @@ class SegMarkPD(object):
         # document = Document(mark_file)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
-            if 'Heading' in style_name or 'Title' in style_name:
-                continue
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            if 'Heading' in style_name or 'Title' in style_name:
+                cx_text = self.handle_pd_combine(text)
+                paragraph.text = cx_text
+                continue
             if '--' in text and '/=' in text:
                 text = text.replace('--./fh.||', '--').replace('/=./pd.||', '/=')
                 text = re.sub(r'[(（《].*?[）》)]\./pd|[(（《].*?[）》)]', '', text)
@@ -101,80 +121,18 @@ class SegMarkPD(object):
             else:
                 text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
                 cx_text = self.paragraph_seg_mark_pd(text)
-                # paragraph.text = cx_text
-                # 解决参数独占一小句问题
-                if ':' or '：' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
-                    my_list = []
-                    my_str = ''
-                    cx_sp = cx_text.split('||')
-                    for sp in cx_sp:
-                        sp_2 = sp.split('./')[0]
-                        my_list.append(sp_2)
-                    cx_text = ''.join(my_list)
-                    cx_text = cx_text.replace(':', './pp.||').replace('，', './pd.||，./fh.||')
+                cx_text = self.handle_pd_combine(cx_text)
             paragraph.text = cx_text
-            # paragraph.text = self.fix_date(paragraph.text)
-            if self.fix_date(paragraph.text):
-                paragraph.text = self.fix_date(paragraph.text)
-            else:
-                paragraph.text = cx_text
-            # print(paragraph.text)
+        document.save('4565.docx')
         output = BytesIO()
-        # document.save('4565.docx')
         document.save(output)
         output.seek(0)
         save_bytes = output.getvalue()
         remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
         return remote_file_id
 
-    def fix_date(self, text):
-        """
-        :param text:
-        :return:
-        """
-        # 非贪婪模式匹配
-        pattern = re.compile(r'../pd.\|\|../t_.\|\|')
-        matches = pattern.findall(text)
-        pattern_ = re.compile(r"./t_.*?./pd")
-        res = ''
-        # 针对匹配结果进行替换
-        if matches:
-            for item in matches:
-                new_res = item.replace('./t_', '').replace('.||', '').replace('./pd', '')
-                if item in matches[-1]:
-                    new_res = new_res + item[-7:]
-                res = text.replace(item, new_res, 1)
-                text = res.replace(item, new_res, 1)
-            # print(res)
-            matches_ = pattern_.findall(res)
-            # 特殊情况替换处理
-            if matches_:
-                # res = te
-                for item in matches_:
-                    if './' not in item.replace('./pd', '').replace('./t_', ''):
-                        item_res = item.replace('./t_', '').replace('.||', '')
-                        res = res.replace(item, item_res)
-                # print(res)
-                return res
-            else:
-                # print(res)
-                return res
-        # 两个挨着的pd情况处理
-        pattern__ = re.compile(r"./pd.*?./pd")
-        matches__ = pattern__.findall(text)
-        # 特殊情况替换处理
-        if matches__:
-            # print(matches__)
-            res = text
-            for item in matches__:
-                if './' not in item.replace('./pd', ''):
-                    item_res = item.replace('./pd', '').replace('.||', '') + item[-4:]
-                    res = res.replace(item, item_res)
-            # print(res)
-            return res
-
 
 if __name__ == '__main__':
-    mark_file = '123.docx'
+    mark_file = r'123.docx'
     seg_obj = SegMarkPD()
     seg_obj.docx_seg_mark_pd(mark_file)

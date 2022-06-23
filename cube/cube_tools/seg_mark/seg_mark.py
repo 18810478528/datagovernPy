@@ -165,7 +165,7 @@ class SegMark(object):
             # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
-        # document.save('123.docx')
+        document.save('123.docx')
         output = BytesIO()
         document.save(output)
         output.seek(0)

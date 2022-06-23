@@ -24,7 +24,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, None
-        is_table, article_title, have_wj, table_mark_num, table_row_num, article_words = 0, '', 0, 0, 0, []
+        is_table, have_wj, table_mark_num, table_row_num, article_words = 0, 0, 0, 0, []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -36,10 +36,8 @@ class FourSignIndex(FourSignBaseFunc):
                     well_id = self.get_well_id(text)
                 if '完井' in text:
                     art_type, have_wj = '完井.地质.总结', 1
-                    article_title = self.get_title(text)
                 elif have_wj == 0:
                     art_type = '钻井.井史'
-                    article_title = self.get_title(text)
             # 各级title处理
             elif 'Heading' in style_name:
                 if heading_dict:
@@ -57,10 +55,10 @@ class FourSignIndex(FourSignBaseFunc):
                             'title': '', 'position': heading_dict.copy(), 't': '', 'r': ''}
                 result_list.append(res_dict)
             elif style_name == 'Normal':
-                if text == '$$$':
-                    is_table, table_mark_num, table_row_num = 1, table_mark_num+1, 0
-                elif text == '$$$$':
+                if text.startswith('$$$$'):
                     is_table = 0
+                elif text.startswith('$$$'):
+                    is_table, table_mark_num, table_row_num = 1, table_mark_num + 1, 0
                 if is_table:
                     table_mark_num1, table_row_num = table_mark_num, table_row_num+1
                 else:
@@ -105,14 +103,14 @@ class FourSignIndex(FourSignBaseFunc):
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
             fix_dict = {'base_info': well_id, 'data_elem': IndexingPara.wells_elem, 'data': well_id,
-                        'title': article_title, 'position': heading_dict, 't': '', 'r': ''}
+                        'title': str(file_id), 'position': heading_dict, 't': '', 'r': ''}
             result_list.append(fix_dict)
         # 确保有井号
         result_list.insert(0, {'base_info': '', 'data_elem': IndexingPara.wells_elem,
                                'data': well_id, 'title': '', 'position': {}, 't': '', 'r': ''})
         res = pd.DataFrame(result_list)
         res['base_info'] = well_id
-        res['title'] = article_title
+        res['title'] = str(file_id)
         # 保存文件
         out_clo = ['base_info', 'data_elem', 'data', 'title', 'position', 't', 'r']
         store_path = BasePathConfig.upload_path
@@ -128,7 +126,7 @@ class FourSignIndex(FourSignBaseFunc):
         # # 标引插入mongo
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         del res['base_info']
-        mongo_obj.insert_dataframe(well_id, res, title=article_title)
+        mongo_obj.insert_dataframe(well_id, res, title=str(file_id))
         article_words.append(well_id)
         return res_path, art_type.replace('.', ''), list(set(article_words)), wells_info
 

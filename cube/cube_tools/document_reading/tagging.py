@@ -155,7 +155,13 @@ class FourSignTag(FourSignBaseFunc):
                 data_elem = self.get_data_elem(identify_dict['name'], pp_list)
                 if data_elem:
                     replace_word = word_split.join(pp_list)
-                    sentence = sentence.replace(replace_word, replace_word + '【' + data_elem + '】')
+                    if '】' in sentence:
+                        sentence_split = sentence.split('】')
+                        min_sentence = sentence_split[-1].replace(replace_word, replace_word + '【' + data_elem + '】')
+                        sentence_split[-1] = min_sentence
+                        sentence = '】'.join(sentence_split)
+                    else:
+                        sentence = sentence.replace(replace_word, replace_word + '【' + data_elem + '】')
             text = text.replace(raw_sentence, sentence)
         return text
 
@@ -204,8 +210,8 @@ class FourSignTag(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    docx_path = r'C:\Users\huzhe\Desktop\坨128-斜157_test12_数据标注.docx'
-    major = FourSignTag(docx_path, 'COZJ_10_9_Project_1_4_tagging')
-    major.tagging_main('abcd_para')
+    docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
+    major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_0_tagging')
+    major.tagging_main('3a33ca84ec3740cebfb954ba7bfe9fd1_para')
     # major.get_date()
 

@@ -68,7 +68,8 @@ class Pretreatment(object):
             if not text:
                 continue
             if 'Heading' in style_name:
-                res_list.append({style_name: text})
+                level = style_name.split(' ')[-1]
+                res_list.append({text: level})
         res_dict['loc'] = res_list
         return res_dict
 
@@ -147,5 +148,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test12.docx')
     handler.main_function()

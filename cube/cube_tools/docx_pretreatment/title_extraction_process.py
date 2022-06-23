@@ -217,7 +217,7 @@ class TitleExtraction(object):
 
 
 if __name__ == '__main__':
-    in_file_path = r"C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx"
+    in_file_path = r"C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test12.docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()
     a = Doc(r"test.docx")

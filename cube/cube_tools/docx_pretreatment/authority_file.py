@@ -128,8 +128,8 @@ class Pretreatment(object):
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowledge)
         computing = self.extract_computing(new_input_file)
-        output_file_data.save(self.file.replace('.docx', '_data.docx'))
-        output_file_knowledge.save('result_knowledge.docx')
+        # output_file_data.save(self.file.replace('.docx', '_data.docx'))
+        # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
         res_list = []
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)

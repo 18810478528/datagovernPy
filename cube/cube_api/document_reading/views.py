@@ -65,3 +65,4 @@ def identify_docx_four_sign_indexing():
         raise InvalidUsage(e)
     return ResponseJson.to_json({'file_path': res_path, 'art_type': art_type,
                                  'art_labels': art_labels, 'wells_info': wells_info})
+

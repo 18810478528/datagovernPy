@@ -205,7 +205,7 @@ class TitleExtraction(object):
         """
         # 根据字体样式抽取标题
         self.doc_child_title_extract()
-        self.doc_obj.save('test.docx')
+        # self.doc_obj.save('test.docx')
 
     def extract_process(self):
         """

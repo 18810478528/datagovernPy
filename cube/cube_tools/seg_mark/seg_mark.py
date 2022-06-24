@@ -123,7 +123,7 @@ class SegMark(object):
             if seg_type == 1:
                 if cx and isinstance(cx, str):
                     # 如果是一个字，除了井和a_全是pd
-                    if len(try_word) == 1 and cx != 'a_' and try_word != '井':
+                    if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh'] and try_word != '井':
                         cx = 'pd'
                     is_special = self.special_words_dict.get(try_word)
                     try_word += type_code_split + cx
@@ -165,7 +165,6 @@ class SegMark(object):
             # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
-        document.save('123.docx')
         output = BytesIO()
         document.save(output)
         output.seek(0)

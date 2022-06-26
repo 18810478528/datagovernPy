@@ -8,6 +8,9 @@ import pandas as pd
 from cube.utils.base_func1 import TypeJudgment
 
 
+pp_not_pp_list = ['钻井液体系']
+
+
 class FormExtractionFunc(object):
     """表格加工处理基础函数
     """
@@ -190,7 +193,15 @@ class FormExtractionFunc(object):
         return table_output
 
     @staticmethod
-    def two_dimension_true(table_output, row_num):
+    def table_cell_pp_not_pp(table_content):
+        """单元格内容是pp但不能作为表头
+        """
+        for word in pp_not_pp_list:
+            if word in table_content:
+                return False
+        return True
+
+    def two_dimension_true(self, table_output, row_num):
         """判断是不是二维表
            计算右下角表头个数，如果pp个数大于1，或者整行没有pd，则不是二维表
         """
@@ -204,7 +215,7 @@ class FormExtractionFunc(object):
             # 如果pp个数大于1，或者整行没有pd
             have_pd = 0
             for table_cell in row[math.ceil(len(row) / 2):]:
-                if table_cell[1] == 0:
+                if table_cell[1] == 0 and self.table_cell_pp_not_pp(table_cell[0]):
                     pp_num += 1
                 else:
                     have_pd += 1

@@ -20,7 +20,7 @@ class SemanticWebRelated(SemanticWebBase):
         self.base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
         self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
 
-    def get_real_words(self, words):
+    def get_real_words(self, words, normal_words):
         """获取上语义网的词
         """
         # 在语义网上的点和重度，并排序
@@ -33,7 +33,10 @@ class SemanticWebRelated(SemanticWebBase):
                                       or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
         # 必须有至少5个词去
-        if len(real_words) < SemanticPara.array_combination_len:
+        combination_len = SemanticPara.array_combination_len
+        if len(set(normal_words)) <= 6:
+            combination_len = 3
+        if len(real_words) < combination_len:
             return None, None, None
         real_words = sorted(real_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         real_words1 = real_words.copy()
@@ -85,7 +88,7 @@ class SemanticWebRelated(SemanticWebBase):
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
-        real_words, real_words_array, semantic_words_len = self.get_real_words(words)
+        real_words, real_words_array, semantic_words_len = self.get_real_words(words, normal_words)
         # 有特殊标题，特别处理
         center_words = self.special_heading_handle(heading_words)
         if real_words is None:
@@ -142,11 +145,12 @@ class SemanticWebRelated(SemanticWebBase):
             relate_rate = round(cql_score/center_relate_score, 5)
             set_len = round(len(words_set)/semantic_words_len, 3)
             score = round(set_len*relate_rate, 5)
+            if center_word in heading_words:
+                score += SemanticPara.center_in_head_score
             if score >= SemanticPara.max_related_score:
                 center_words[center_word] = score
         # 中心词如果在该句中，分值更高
         if center_words:
-            center_words = self.center_and_original(real_words, center_words)
             center_words = sorted(center_words.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
             return real_words, center_words
         return None, None

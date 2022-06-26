@@ -36,6 +36,8 @@ class IdentifyParaData(IdentifyBase):
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            if re.search(r'\t\d', text):
+                continue
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
                 normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1
@@ -69,7 +71,7 @@ class IdentifyParaData(IdentifyBase):
                     ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
                     if heading_ontology and sentence and '$$$' not in sentence:
-                        ontology_res, s_words = [(heading_ontology, 20)], {heading_ontology: 1}
+                        ontology_res, s_words = [(heading_ontology, 20)], {i: 1 for i in normal_words[:5]}
                     else:
                         # 语义网识别相关点
                         original_words = {'heading': heading_words, 'normal': normal_words}
@@ -112,6 +114,5 @@ class IdentifyParaData(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyParaData('COZJ_SGN_10_9_1', 'COZJ_10_9')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')
-
+    recognition_obj = IdentifyParaData('COZJ_SGN_11_2_2', 'COZJ_11_2')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcde')

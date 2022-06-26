@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import re
 
 from docx import Document
 
@@ -36,6 +37,8 @@ class IdentifyKnowledge(IdentifyBase):
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            if re.search(r'\t\d', text):
+                continue
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
                 normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1

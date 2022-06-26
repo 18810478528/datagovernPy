@@ -13,6 +13,7 @@ class SemanticPara:
     array_combination_len = 5  # 组合元素个数
     real_words_max_len = 10  # 去语义网的词的最大个数
     center_in_origin_score = 0  # 中心词在原文出现的重要度
+    center_in_head_score = 0.17   # 中心词在标题中出现的重要度
     max_related_score = 0.009  # 最小关联度
     origin_special_score = 1.2  # 查找本体专业词分数
     origin_general_score = 0.8  # 查找本体通用词分数
@@ -25,6 +26,7 @@ class SemanticPara:
     ontology_key_words = [('地层.分层.数据', ['地层', '岩性']), ('设备', ['设备', '情况']), ('井口.装置', ['井口', ' 装置']),
                           ('钻具.组合', ['钻具', '组合']), ('钻具.检查', ['钻具.%检查']), ('钻时.数据', ['钻时', '录井']),
                           ('钻井液', ['钻井液', '性能', '分段']), ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据'])]
+    semantic_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构'])]
     # ontology_key_words = []
 
 
@@ -59,8 +61,9 @@ class IdentifyBase(object):
         """
         words = []
         for value in re.split(word_combine_split_re, text):
-            word = value.split(type_code_split)[0]
-            if (len(word) == 1) or TypeJudgment.is_chinese(word) == 0 or word == '':
+            value_split = value.split(type_code_split)
+            word, type_code = value_split[0], value_split[-1]
+            if word == '' or (len(word) == 1) or type_code.replace(combine_split, '') in ['pd', 'a_'] or TypeJudgment.is_chinese(word) == 0 :
                 continue
             words.append(word)
         return words
@@ -81,16 +84,22 @@ class IdentifyBase(object):
         return heading_dict
 
     def heading_handle(self, paragraph_style, heading_dict, text):
+        """记录标题 并判断标题是否可以作为识别结果
+        """
         heading_dict = self.heading_record(paragraph_style, heading_dict, text)
         # 标题处理
         heading_values = list(heading_dict.values())
         last_heading = heading_values[-1] if heading_values else ''
         heading_ontology = ''
+        # 如果有专用词，并且只有一个词的对象或活动
         if special_split in last_heading:
             last_heading_split = [i for i in re.split(word_combine_split_re, last_heading) if i]
             if len(last_heading_split) == 1 and \
-                    last_heading_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_']:
+                    last_heading_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'b_']:
                 heading_ontology = '.'.join(self.get_text_words(last_heading))
+            elif len(last_heading_split) == 2 and last_heading_split[-1].split(type_code_split)[-1] in ['o_.+', 'v_.+', 'po.+', 'b_.+']:
+                heading_ontology = '.'.join(self.get_text_words(last_heading))
+        # 用关键词判断
         for key, words in SemanticPara.ontology_key_words:
             if all(i in last_heading for i in words):
                 heading_ontology = key
@@ -120,19 +129,12 @@ class SemanticWebBase(object):
         """获取列表组合
         """
         now_list = []
-        iter_res = combinations(list1, SemanticPara.array_combination_len)
+        combination_len = SemanticPara.array_combination_len
+        if 3 <= len(list1) < 6:
+            combination_len = 3
+        iter_res = combinations(list1, combination_len)
         now_list.extend(iter_res)
         return now_list
-
-    @staticmethod
-    def center_and_original(real_words, center_words):
-        """判断关联出的词在不在原文
-        """
-        original_words = [i[0] for i in real_words]
-        for word, score in center_words.items():
-            if word in original_words:
-                center_words[word] = score + SemanticPara.center_in_origin_score
-        return center_words
 
     @staticmethod
     def special_heading_handle(heading_words):
@@ -141,12 +143,9 @@ class SemanticWebBase(object):
         for word in SemanticPara.special_title_words:
             if word in heading_words:
                 return [(word, SemanticPara.max_related_score)]
-        if '设备' in heading_words and '情况' in heading_words:
-            return [('设备', SemanticPara.max_related_score)]
-        elif '井口' in heading_words and '装置' in heading_words:
-            return [('装置', SemanticPara.max_related_score)]
-        elif '井身' in heading_words and '结构' in heading_words:
-            return [('井身', SemanticPara.max_related_score)]
+        for key, words in SemanticPara.semantic_key_words:
+            if all(i in heading_words for i in words):
+                return [(key, SemanticPara.max_related_score)]
         return []
 
 
@@ -171,8 +170,11 @@ class FindOntologyBase(object):
         center_keys = center_words.keys()
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())
-            # 个数必须大于3
-            if original_len < SemanticPara.min_contain_num:
+            # 个数必须大于
+            min_contain_num = SemanticPara.min_contain_num
+            if 3 <= original_len < 6:
+                min_contain_num = 3
+            if original_len < min_contain_num:
                 continue
             # 必须有一个专业词
             original_values = original.values()

@@ -15,7 +15,7 @@ class SegMarkPD(object):
         :return:
         """
         sentence_words = [i.replace(special_split, '') for i in sentence.split(word_split) if i]
-        if 'pp' in sentence and (re.search(r'[(].*[)]\.\/pd', sentence) or 'pd' not in sentence):
+        if 'pp' in sentence and (re.search(r'[(].*[)]\./pd', sentence) or 'pd' not in sentence):
             if 2 <= len(sentence_words) <= 3:
                 if sentence_words[-1].split(type_code_split)[-1] == 'pp' or\
                         sentence_words[-2].split(type_code_split)[-1] == 'pp':
@@ -32,33 +32,35 @@ class SegMarkPD(object):
         :param paragraph:
         :return:
         """
-        pattern = re.compile(r'[，。？！；：]\./(fh|jh)')
-        pd_str = type_code_split+'pd'+word_split
-        pre_sentence_is_para = 0   # 前一小句是参数
-        for sentence in re.split(pattern, paragraph):
-            if sentence in [word_split, 'jh', 'fh']:
-                continue
-            # 如果参数单独占一小句
-            if self.judge_is_para_sentence(sentence):
-                pre_sentence_is_para = 1
-                continue
-            # 如果上一小句是参数，而且当前句不是参数
-            if pre_sentence_is_para == 1 and 'pp' not in sentence:
-                new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
-                new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
-                paragraph = paragraph.replace(sentence, new_sentence)
-                pre_sentence_is_para = 0
-                continue
-            # 如果一句话里有一个pp
-            if 'pp' in sentence and sentence.count('pp') == 1:
-                pd_sentence = sentence.split('pp')[-1]
-                new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
-                if new_pd_sentence == word_split:
+        pattern = re.compile(r'[。？！；]\./(fh|jh)')
+        pattern1 = re.compile(r'[，：]\./fh')
+        for jh_sentence in re.split(pattern, paragraph):
+            pd_str, pre_sentence_is_para = type_code_split + 'pd' + word_split, 0  # 前一小句是参数
+            for sentence in re.split(pattern1, jh_sentence):
+                if sentence in [word_split, 'jh', 'fh']:
                     continue
-                new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
-                new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
-                paragraph = paragraph.replace(sentence, new_sentence)
-            pre_sentence_is_para = 0
+                # 如果参数单独占一小句
+                if self.judge_is_para_sentence(sentence):
+                    pre_sentence_is_para = 1
+                    continue
+                # 如果上一小句是参数，而且当前句不是参数
+                if pre_sentence_is_para == 1 and 'pp' not in sentence:
+                    new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
+                    new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
+                    paragraph = paragraph.replace(sentence, new_sentence)
+                    pre_sentence_is_para = 0
+                    continue
+                # 如果一句话里有一个pp
+                if 'pp' in sentence and sentence.count('pp') == 1:
+                    pd_sentence = sentence.split('pp')[-1]
+                    new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
+                    if new_pd_sentence == word_split:
+                        continue
+                    new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
+                    new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
+                    paragraph = paragraph.replace(sentence, new_sentence)
+                pre_sentence_is_para = 0
+        paragraph = self.handle_pd_combine(paragraph)
         return paragraph
 
     @staticmethod
@@ -130,7 +132,6 @@ class SegMarkPD(object):
             else:
                 text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
                 cx_text = self.paragraph_seg_mark_pd(text)
-                cx_text = self.handle_pd_combine(cx_text)
             paragraph.text = cx_text
         # document.save('4565.docx')
         output = BytesIO()
@@ -143,5 +144,8 @@ class SegMarkPD(object):
 
 if __name__ == '__main__':
     mark_file = r'123.docx'
+    a = "效果./pp.||。./jh.||目的层./o_.+" \
+        ".||为./a_.||沙./pd.||四./pd.||段./pd.||4./pd.||砂层组./o_.+.||2./pd.||小层./o_.+.||（Es442）./pd.||，./fh"
     seg_obj = SegMarkPD()
-    seg_obj.docx_seg_mark_pd(mark_file)
+    b = seg_obj.paragraph_seg_mark_pd(a)
+    print(b)

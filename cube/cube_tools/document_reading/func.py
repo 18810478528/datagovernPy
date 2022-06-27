@@ -38,8 +38,8 @@ class FourSignBaseFunc(object):
         """
         去除字符串标点符号
         """
-        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
-        text = re.sub(r'[{}]+'.format(punctuation), '', text)
+        punctuation = r'\./.*?\|\||[!,;:：?，；.%]'
+        text = re.sub(punctuation, '', text)
         return text.strip()
 
     @staticmethod

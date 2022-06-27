@@ -134,7 +134,7 @@ class Pretreatment(object):
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowledge)
         raw_file.save(uuid_raw)
-        # raw_file.save(self.file.replace('.docx', '_123.docx'))
+        # raw_file.save(self.file.replace('.docx', '_123.docx'))v
         # output_file_data.save(self.file.replace('.docx', '_data.docx'))
         # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址

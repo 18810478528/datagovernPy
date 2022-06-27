@@ -125,13 +125,10 @@ class IdentifyBase(object):
 
 class SemanticWebBase(object):
     @staticmethod
-    def array_combination(list1):
+    def array_combination(list1, combination_len):
         """获取列表组合
         """
         now_list = []
-        combination_len = SemanticPara.array_combination_len
-        if 3 <= len(list1) < 6:
-            combination_len = 3
         iter_res = combinations(list1, combination_len)
         now_list.extend(iter_res)
         return now_list
@@ -160,7 +157,7 @@ class FindOntologyBase(object):
         return False
 
     @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words, center_words):
+    def get_inherit_score(inherit_original_dict, head_words, center_words, table_end):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
@@ -172,7 +169,7 @@ class FindOntologyBase(object):
             original_len = len(original.keys())
             # 个数必须大于
             min_contain_num = SemanticPara.min_contain_num
-            if 3 <= original_len < 6:
+            if table_end and 3 <= original_len < 6:
                 min_contain_num = 3
             if original_len < min_contain_num:
                 continue

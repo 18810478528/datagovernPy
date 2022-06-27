@@ -72,7 +72,7 @@ class Pretreatment(object):
                 level = style_name.split(' ')[-1]
                 res_list.append({text: level, 'f': '##%d' % head_num})
                 run = paragraph.add_run('##%d' % head_num)
-                run.font.color.rgb = RGBColor(0, 0, 0)
+                run.font.color.rgb = RGBColor(255, 255, 255)
                 head_num += 1
         res_dict['loc'] = res_list
         return res_dict, res_file
@@ -159,5 +159,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test13.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
     handler.main_function()

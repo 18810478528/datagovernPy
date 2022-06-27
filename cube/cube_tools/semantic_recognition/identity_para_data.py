@@ -41,7 +41,7 @@ class IdentifyParaData(IdentifyBase):
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
                 normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1
-                heading_dict, heading_words, heading_ontology = self.heading_handle(paragraph_style, heading_dict, text)
+                heading_dict, heading_words, heading_ontology = self.heading_handle(paragraph_style, heading_dict, text, table_mark)
             # 有目录的文章，直到遇到标题再识别
             if text in ['目录./po.||', '目录./po.||']:
                 have_catalogue, identify_res = 1, []
@@ -77,11 +77,11 @@ class IdentifyParaData(IdentifyBase):
                         original_words = {'heading': heading_words, 'normal': normal_words}
                         if table_mark == 1:
                             continue
-                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words)
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_mark)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
                             heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words)
+                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_mark)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()

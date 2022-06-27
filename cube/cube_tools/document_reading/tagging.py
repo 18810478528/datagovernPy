@@ -176,21 +176,21 @@ class FourSignTag(FourSignBaseFunc):
         identify_mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
         for paragraph in raw_document.paragraphs:
+            text = paragraph.text.replace(" ", "").replace("\n", "")
+            if not text:
+                continue
             # 标题获取文章类型
             if paragraph.style.name == "Title":
                 # 移除标点符号
-                title = self.remove_punctuation(paragraph.text)
+                title = self.remove_punctuation(text)
                 new_file.add_heading(title, level=0)
             # 等级标题去出标点符号，方便标引时位置列的书写
             if paragraph.style.name.startswith("Heading"):
                 level = int(paragraph.style.name.split(' ')[1])
-                remote = self.remove_punctuation(paragraph.text)
+                remote = self.remove_punctuation(text)
                 new_file.add_heading(remote, level=level)
             # 正文打标注
             elif paragraph.style.name == "Normal":
-                text = paragraph.text.replace(" ", "").replace("\n", "")
-                if not text:
-                    continue
                 if article_metadata.get(text, None):
                     tagging_text = article_metadata.get(text)
                 else:
@@ -212,6 +212,6 @@ class FourSignTag(FourSignBaseFunc):
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
     major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_0_tagging')
-    major.tagging_main('3a33ca84ec3740cebfb954ba7bfe9fd1_para')
+    major.tagging_main('4d7bfa8246144126992a743c519c5e5b_para')
     # major.get_date()
 

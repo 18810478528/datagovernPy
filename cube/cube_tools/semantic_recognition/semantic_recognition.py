@@ -20,7 +20,7 @@ class SemanticWebRelated(SemanticWebBase):
         self.base_dict = words_dict_obj.get_hash('words_dict', 'base_words')
         self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
 
-    def get_real_words(self, words, normal_words, table_mark):
+    def get_real_words(self, words, table_end):
         """获取上语义网的词
         """
         # 在语义网上的点和重度，并排序
@@ -29,12 +29,12 @@ class SemanticWebRelated(SemanticWebBase):
             major = self.major_dict.get(word, None)
             # 重度>0,重度<0但词性是pp
             if major:
-                if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['pd', 'a_'])
+                if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['a_'])
                                       or (self.base_dict.get(word, '') in ['pp', 't_'])):
                     real_words[word] = major
         # 必须有至少5个词去
         combination_len = SemanticPara.array_combination_len
-        if table_mark and len(set(normal_words)) <= 6:
+        if table_end and len(real_words.keys()) <= 6:
             combination_len = 3
         if len(real_words) < combination_len:
             return None, None, None
@@ -42,7 +42,7 @@ class SemanticWebRelated(SemanticWebBase):
         real_words1 = real_words.copy()
         if len(real_words) >= SemanticPara.real_words_max_len:
             real_words = real_words[:SemanticPara.real_words_max_len]
-        real_words_array = self.array_combination([word for word, major in real_words])
+        real_words_array = self.array_combination([word for word, major in real_words], combination_len)
         semantic_words_len = len(real_words)
         return real_words1, real_words_array, semantic_words_len
 
@@ -83,12 +83,12 @@ class SemanticWebRelated(SemanticWebBase):
         cql_str = '\n'.join(cql_list) + " return f"
         return cql_str
 
-    def semantic_web_related(self, original_words, important_words, combine_words, table_mark):
+    def semantic_web_related(self, original_words, important_words, combine_words, table_end):
         """语义网关联相关词
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
-        real_words, real_words_array, semantic_words_len = self.get_real_words(words, normal_words, table_mark)
+        real_words, real_words_array, semantic_words_len = self.get_real_words(words, table_end)
         # 有特殊标题，特别处理
         center_words = self.special_heading_handle(heading_words)
         if real_words is None:
@@ -147,7 +147,7 @@ class SemanticWebRelated(SemanticWebBase):
             score = round(set_len*relate_rate, 5)
             if center_word in heading_words:
                 score += SemanticPara.center_in_head_score
-            if score >= SemanticPara.max_related_score:
+            if set_len == 1 or score >= SemanticPara.max_related_score:
                 center_words[center_word] = score
         # 中心词如果在该句中，分值更高
         if center_words:

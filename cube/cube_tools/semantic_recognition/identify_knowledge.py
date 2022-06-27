@@ -31,7 +31,7 @@ class IdentifyKnowledge(IdentifyBase):
         normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
         # 每段
         identify_res = []
-        table_mark, heading_ontology, heading_words = 0, '', []
+        table_mark, table_end, heading_ontology, heading_words = 0, 0, '', []
         title_modify = {'name': 'title'}  # 标题
         have_heading, have_catalogue, have_wj = 0, 0, 0
         for paragraph in document.paragraphs:
@@ -44,13 +44,13 @@ class IdentifyKnowledge(IdentifyBase):
                 normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1
                 heading_dict, heading_words, heading_ontology = self.heading_handle(paragraph_style, heading_dict, text)
             # 有目录的文章，直到遇到标题再识别
-            if text in ['目录./po.||', '目录./po.||']:
+            if text in ['目录./po.||', '目次./po.||']:
                 have_catalogue, identify_res = 1, []
             if have_catalogue == 1 and have_heading == 0:
                 continue
             # 表格标记
             if text.startswith('$$$$'):
-                table_mark = 0
+                table_mark, table_end = 0, 1
             elif text.startswith('$$$'):
                 table_mark, normal_words, normal_list = 1, [], []
                 continue
@@ -68,18 +68,18 @@ class IdentifyKnowledge(IdentifyBase):
                 for sentence in text.split('。'):
                     ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list)
-                    if heading_ontology and sentence and '$$$' not in sentence:
+                    if heading_ontology and sentence and '$$$' not in sentence and table_end:
                         ontology_res, s_words = [(heading_ontology, 20)], {heading_ontology: 1}
                     else:
                         # 语义网识别相关点
                         original_words = {'heading': heading_words, 'normal': normal_words}
                         if table_mark == 1:
                             continue
-                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_mark)
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
                             heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_mark)
+                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()
@@ -95,6 +95,8 @@ class IdentifyKnowledge(IdentifyBase):
                         has_ontology = 1
                         # 清空正文
                         normal_words, normal_list = [], []
+                if table_end:
+                    table_end = 0
                 # 没有找到本体的的情况
                 if (text.startswith('$$$$') and has_ontology == 0) or \
                         (normal_list and has_ontology == 0 and

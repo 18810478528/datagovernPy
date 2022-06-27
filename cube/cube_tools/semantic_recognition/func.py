@@ -83,7 +83,7 @@ class IdentifyBase(object):
             heading_dict[paragraph_style] = text
         return heading_dict
 
-    def heading_handle(self, paragraph_style, heading_dict, text, table_mark):
+    def heading_handle(self, paragraph_style, heading_dict, text):
         """记录标题 并判断标题是否可以作为识别结果
         """
         heading_dict = self.heading_record(paragraph_style, heading_dict, text)
@@ -97,7 +97,7 @@ class IdentifyBase(object):
             if len(last_heading_split) == 1 and \
                     last_heading_split[-1].split(type_code_split)[-1].replace(special_split, '') in ['o_', 'po', 'v_', 'b_']:
                 heading_ontology = '.'.join(self.get_text_words(last_heading))
-            elif table_mark and len(last_heading_split) == 2 and last_heading_split[-1].split(type_code_split)[-1] in ['o_.+', 'v_.+', 'po.+', 'b_.+']:
+            elif len(last_heading_split) == 2 and last_heading_split[-1].split(type_code_split)[-1] in ['o_.+', 'v_.+', 'po.+', 'b_.+']:
                 heading_ontology = '.'.join(self.get_text_words(last_heading))
         # 用关键词判断
         for key, words in SemanticPara.ontology_key_words:
@@ -125,13 +125,10 @@ class IdentifyBase(object):
 
 class SemanticWebBase(object):
     @staticmethod
-    def array_combination(list1):
+    def array_combination(list1, combination_len):
         """获取列表组合
         """
         now_list = []
-        combination_len = SemanticPara.array_combination_len
-        if 3 <= len(list1) < 6:
-            combination_len = 3
         iter_res = combinations(list1, combination_len)
         now_list.extend(iter_res)
         return now_list
@@ -160,7 +157,7 @@ class FindOntologyBase(object):
         return False
 
     @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words, center_words, table_mark):
+    def get_inherit_score(inherit_original_dict, head_words, center_words, table_end):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
@@ -172,7 +169,7 @@ class FindOntologyBase(object):
             original_len = len(original.keys())
             # 个数必须大于
             min_contain_num = SemanticPara.min_contain_num
-            if table_mark and 3 <= original_len < 6:
+            if table_end and 3 <= original_len < 6:
                 min_contain_num = 3
             if original_len < min_contain_num:
                 continue

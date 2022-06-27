@@ -14,7 +14,7 @@ import docx
 import re
 from docx import Document
 from config import MongoDBConfig, FastDfsConfig, BasePathConfig
-from cube.cube_tools.document_reading.func import FourSignBaseFunc
+from cube.cube_tools.document_reading.func import FourSignBaseFunc, IndexingPara
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func import get_short_uuid
@@ -41,7 +41,7 @@ class FourSignTag(FourSignBaseFunc):
         # 文章类型 即拼接数据源继承，钻井井史or完井报告
         art_type, article_meta_dict = '', {}
         # 文章原数据前边数据源
-        para_source = '盆地==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+        para_source = IndexingPara.default_elem
         for paragraph in document.paragraphs:
             # 获取文章类型
             if paragraph.style.name == "Title":
@@ -56,7 +56,7 @@ class FourSignTag(FourSignBaseFunc):
                 for word in self.base_message_list:
                     if word in text:
                         if word == '井号':
-                            fix = "盆地==构造带==构造.单元==区块==井==井号"
+                            fix = IndexingPara.wells_elem
                         else:
                             fix = para_source + '==' + art_type + '==' + word.replace(combine_split, '.')
                         # 判断该段落是否包含文章源数据

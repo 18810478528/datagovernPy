@@ -12,6 +12,7 @@ UPDATE: HuZhe: 2022/05/12
 import os
 from docx.oxml.table import CT_Tbl
 from docx.oxml.text.paragraph import CT_P
+from docx.shared import RGBColor
 from docx.table import Table
 from config import BasePathConfig, FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
@@ -62,16 +63,19 @@ class Pretreatment(object):
         """提取文章标题
             return：dict
         """
-        res_dict, res_list = {}, []
+        res_dict, res_list, head_num = {}, [], 0
         for paragraph in res_file.paragraphs:
             style_name, text = paragraph.style.name, paragraph.text.strip()
             if not text:
                 continue
             if 'Heading' in style_name:
                 level = style_name.split(' ')[-1]
-                res_list.append({text: level})
+                res_list.append({text: level, 'f': '##%d' % head_num})
+                run = paragraph.add_run('##%d' % head_num)
+                run.font.color.rgb = RGBColor(255, 255, 255)
+                head_num += 1
         res_dict['loc'] = res_list
-        return res_dict
+        return res_dict, res_file
 
     def main_function(self):
         """
@@ -94,6 +98,7 @@ class Pretreatment(object):
             # 表格处理
             else:
                 article_list.append(('Table', block))
+        computing, raw_file = self.extract_computing(new_input_file)
         # 输出知识点文档、数据文档
         from docx import Document
         output_file_data = Document()       # 输出数据对象，包含所有内容
@@ -125,9 +130,11 @@ class Pretreatment(object):
         uuid = get_short_uuid()
         uuid_data = store_path + uuid + 'result_data.docx'
         uuid_knowledge = store_path + uuid + 'result_knowledge.docx'
+        uuid_raw = store_path + uuid + 'result_raw.docx'
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowledge)
-        computing = self.extract_computing(new_input_file)
+        raw_file.save(uuid_raw)
+        # raw_file.save(self.file.replace('.docx', '_123.docx'))v
         # output_file_data.save(self.file.replace('.docx', '_data.docx'))
         # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址
@@ -135,13 +142,17 @@ class Pretreatment(object):
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         res_data = fast_obj.upload_filename(uuid_data)
         res_knowledge = fast_obj.upload_filename(uuid_knowledge)
+        res_raw = fast_obj.upload_filename(uuid_raw)
         # 上传完成后删除本地文件
         if os.path.exists(uuid_data):
             os.remove(uuid_data)
         if os.path.exists(uuid_knowledge):
             os.remove(uuid_knowledge)
+        if os.path.exists(uuid_raw):
+            os.remove(uuid_raw)
         res_list.append(res_data)
         res_list.append(res_knowledge)
+        res_list.append(res_raw)
         res_list.append(computing)
         return res_list
 

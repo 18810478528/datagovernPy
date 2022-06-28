@@ -8,10 +8,11 @@ class MongoDBOP(object):
     """mongo操作
     """
     def __init__(self, *args):
-        url = "mongodb://{0}:{1}@{2}:{3}/".format(MongoDBConfig.user, MongoDBConfig.pwd,
-                                                  MongoDBConfig.host, MongoDBConfig.port)
-        self.client = pymongo.MongoClient(url)
         db_name = args[0] if args else MongoDBConfig.db
+        user_name = MongoDBConfig.user1 if args else MongoDBConfig.user
+        pwd = MongoDBConfig.pwd1 if args else MongoDBConfig.pwd
+        url = "mongodb://{0}:{1}@{2}:{3}/".format(user_name, pwd, MongoDBConfig.host, MongoDBConfig.port)
+        self.client = pymongo.MongoClient(url)
         self.db = self.client[db_name]
 
     def delete_collection_all(self, collection_name):

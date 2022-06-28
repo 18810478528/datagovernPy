@@ -31,6 +31,8 @@ class GetNacosYaml(object):
         MongoDBConfig.port = mongo_dict['port']
         MongoDBConfig.user = mongo_dict['user']
         MongoDBConfig.pwd = mongo_dict['pwd']
+        MongoDBConfig.user1 = mongo_dict['user1']
+        MongoDBConfig.pwd1 = mongo_dict['pwd1']
         MongoDBConfig.db = mongo_dict['db']
         MongoDBConfig.db_files = mongo_dict['db_files']
         # redis

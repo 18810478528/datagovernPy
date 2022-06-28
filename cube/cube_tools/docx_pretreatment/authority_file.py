@@ -20,6 +20,7 @@ from docx.text.paragraph import Paragraph
 from cube.cube_tools.docx_pretreatment.form_extraction import FormExtraction
 from cube.cube_tools.docx_pretreatment.title_extraction_process import TitleExtraction
 from cube.utils.base_func import get_short_uuid
+from cube.utils.base_func1 import TypeJudgment
 
 
 class Pretreatment(object):
@@ -50,7 +51,7 @@ class Pretreatment(object):
                 continue
             if '&&' in table_str:
                 table_heading = table_str.replace('&&', '')
-                if level:
+                if level and TypeJudgment.is_chinese(table_str):
                     output_file.add_heading(table_heading, level + 1)
                 continue
             output_file.add_paragraph('$$$')

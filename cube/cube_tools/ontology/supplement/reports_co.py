@@ -184,7 +184,7 @@ class ReportsSupplementCO(object):
                 # 一行本体
                 row_id = self.get_row_id()
                 co_row = self.co_row_val(row_id, name, type_code, title_name, '', special_val)
-                if co_row:
+                if co_row and name not in ['地层', '构造']:
                     co_data.append(co_row)
                 title_name = name
         return co_data, as_name

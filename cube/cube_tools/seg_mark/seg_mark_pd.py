@@ -15,7 +15,7 @@ class SegMarkPD(object):
         :return:
         """
         sentence_words = [i.replace(special_split, '') for i in sentence.split(word_split) if i]
-        if 'pp' in sentence and (re.search(r'[(].*[)]\.\/pd', sentence) or 'pd' not in sentence):
+        if 'pp' in sentence and (re.search(r'[(].*[)]\./pd', sentence) or 'pd' not in sentence):
             if 2 <= len(sentence_words) <= 3:
                 if sentence_words[-1].split(type_code_split)[-1] == 'pp' or\
                         sentence_words[-2].split(type_code_split)[-1] == 'pp':

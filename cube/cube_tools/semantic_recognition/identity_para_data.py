@@ -70,7 +70,7 @@ class IdentifyParaData(IdentifyBase):
                 for sentence in text.split('。'):
                     ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
-                    if heading_ontology and sentence and '$$$' not in sentence and table_end:
+                    if heading_ontology and sentence and table_end:
                         ontology_res, s_words = [(heading_ontology, 20)], {i: 1 for i in normal_words[:5]}
                     else:
                         # 语义网识别相关点

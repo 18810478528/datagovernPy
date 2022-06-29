@@ -173,7 +173,8 @@ class ReportsSupplementCO(object):
                     else:
                         as_name = ontology_word_split.join([title_name, name])
                 # 看在本体中是否已经存在
-                re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (title_name, title_name, title_name, title_name)
+                # re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (title_name, title_name, title_name, title_name)
+                re_inherit = r'..*?'
                 exist_co = self.co_mongo_obj.get_some(self.co_label_name,
                                                       {'concept': name, 'inherit': {'$regex': re_inherit}},
                                                       {'_id': 1}, 1)

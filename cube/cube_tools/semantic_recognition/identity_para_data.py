@@ -86,11 +86,11 @@ class IdentifyParaData(IdentifyBase):
                         # 保存到mongo
                         data_modify = dict()
                         data_modify['name'] = ontology_res[0][0]
-                        s_context_dict = heading_dict.copy()
+                        data_modify['head'] = heading_dict
                         if table_mark == 1 and '$$$$./pd.||' not in normal_list:
                             normal_list.append('$$$$./pd.||')
-                        s_context_dict["Normal"] = '-&-'.join(normal_list)
-                        data_modify['s_context'] = s_context_dict
+                        normal_val = '-&-'.join(normal_list)
+                        data_modify["normal"] = re.sub(r'--.*?\./pd', '--./pp.||', normal_val)
                         data_modify['s_words'] = [i for i in s_words.keys()]
                         identify_res.append(data_modify)
                         has_ontology = 1

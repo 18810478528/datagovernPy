@@ -24,7 +24,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, None
-        is_table, have_wj, table_mark_num, table_row_num, article_words = 0, 0, 0, 0, []
+        is_table, have_wj, table_mark_num, table_row_num, head_index, article_words = 0, 0, 0, 0, 0, []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -40,20 +40,17 @@ class FourSignIndex(FourSignBaseFunc):
                     art_type = '钻井.井史'
             # 各级title处理
             elif 'Heading' in style_name:
-                if heading_dict:
-                    heading_dict[style_name] = self.get_title(text)
-                    heading_copy = heading_dict.copy()
-                    for heading in heading_copy:
-                        if heading > style_name:
-                            del heading_dict[heading]
-                else:
-                    heading_dict[style_name] = self.get_title(text)
-                # title标引
+                # Heading标引
                 default_elem = IndexingPara.default_elem
+                text = self.get_title(text)
                 data_elem = '=='.join([default_elem, art_type, text])
                 res_dict = {'base_info': '', 'data_elem': data_elem, 'data': '##',
-                            'title': '', 'position': heading_dict.copy(), 't': '', 'r': ''}
+                            'title': '', 'position': head_index, 't': '', 'r': ''}
                 result_list.append(res_dict)
+                if style_name == 'Heading 7':
+                    pass
+                else:
+                    head_index += 1
             elif style_name == 'Normal':
                 if text.startswith('$$$$'):
                     is_table = 0
@@ -70,14 +67,14 @@ class FourSignIndex(FourSignBaseFunc):
                         # 一行
                         data_elem, data_elem_pd = data_elem, self.get_data_elem_pd(text, data_elem, is_table)
                         res_dict = {'base_info': '', 'data_elem': data_elem, 'data': data_elem_pd,
-                                    'title': '', 'position': heading_dict.copy(), 't': table_mark_num1, 'r': table_row_num}
+                                    'title': '', 'position': head_index, 't': table_mark_num1, 'r': table_row_num}
                         # 拆分局部构造名称
                         if data_elem.endswith('构造.名称') and data_elem_pd:
                             split_elem_list = self.split_structure_name(data_elem_pd)
                             article_words.extend([j for i, j in split_elem_list])
                             for min_elem, min_elem_pd in split_elem_list:
                                 res_dict = {'base_info': '', 'data_elem': min_elem, 'data': min_elem_pd,
-                                            'title': '', 'position': heading_dict.copy(), 't': table_mark_num1,
+                                            'title': '', 'position': head_index, 't': table_mark_num1,
                                             'r': table_row_num}
                                 result_list.append(res_dict)
                         if res_dict == pre_res_dict:
@@ -103,11 +100,11 @@ class FourSignIndex(FourSignBaseFunc):
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
             fix_dict = {'base_info': well_id, 'data_elem': IndexingPara.wells_elem, 'data': well_id,
-                        'title': str(file_id), 'position': heading_dict, 't': '', 'r': ''}
+                        'title': str(file_id), 'position': head_index, 't': '', 'r': ''}
             result_list.append(fix_dict)
         # 确保有井号
         result_list.insert(0, {'base_info': '', 'data_elem': IndexingPara.wells_elem,
-                               'data': well_id, 'title': '', 'position': {}, 't': '', 'r': ''})
+                               'data': well_id, 'title': '', 'position': head_index, 't': '', 'r': ''})
         res = pd.DataFrame(result_list)
         res['base_info'] = well_id
         res['title'] = str(file_id)

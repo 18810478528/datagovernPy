@@ -1,7 +1,7 @@
 import re
 from itertools import combinations
 
-from cube.utils.base_func1 import TypeJudgment
+from cube.utils.base_func1 import TypeJudgment, HeadingHandle
 from cube.utils.para import word_split, type_code_split, combine_split, special_split, ontology_word_split
 from cube.utils.re_expression import word_combine_split_re
 
@@ -69,25 +69,10 @@ class IdentifyBase(object):
             words.append(word)
         return words
 
-    @staticmethod
-    def heading_record(paragraph_style, heading_dict, text):
-        """标题记录
-        """
-        # 标题记录
-        if heading_dict:
-            heading_dict[paragraph_style] = text
-            heading_copy = heading_dict.copy()
-            for heading in heading_copy:
-                if heading > paragraph_style:
-                    del heading_dict[heading]
-        else:
-            heading_dict[paragraph_style] = text
-        return heading_dict
-
     def heading_handle(self, paragraph_style, heading_dict, text):
         """记录标题 并判断标题是否可以作为识别结果
         """
-        heading_dict = self.heading_record(paragraph_style, heading_dict, text)
+        heading_dict = HeadingHandle.heading_record(paragraph_style, heading_dict, text)
         # 标题处理
         heading_values = list(heading_dict.values())
         last_heading = heading_values[-1] if heading_values else ''

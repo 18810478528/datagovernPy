@@ -160,5 +160,22 @@ class GetWordScore:
         return new_text
 
 
+class HeadingHandle:
+    @staticmethod
+    def heading_record(paragraph_style, heading_dict, text):
+        """标题记录
+        """
+        # 标题记录
+        if heading_dict:
+            heading_dict[paragraph_style] = text
+            heading_copy = heading_dict.copy()
+            for heading in heading_copy:
+                if heading > paragraph_style:
+                    del heading_dict[heading]
+        else:
+            heading_dict[paragraph_style] = text
+        return heading_dict
+
+
 type_judgment = TypeJudgment()
 get_score = GetWordScore()

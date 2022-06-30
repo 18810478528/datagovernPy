@@ -18,6 +18,7 @@ from cube.cube_tools.document_reading.func import FourSignBaseFunc, IndexingPara
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func import get_short_uuid
+from cube.utils.base_func1 import HeadingHandle
 from cube.utils.para import combine_split, word_split, type_code_split
 from cube.utils.re_expression import pattern1
 
@@ -32,7 +33,7 @@ class FourSignTag(FourSignBaseFunc):
         # 标注字典列表
         self.tag_dict_list = mongo_obj.get_to_dataframe(project_label_name, ['dataMeta'])
         # 文章元数据
-        self.base_message_list = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '公司', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
+        self.base_message_list = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
 
     def get_article_metadata(self):
         """对文章元数据进行处理
@@ -125,7 +126,7 @@ class FourSignTag(FourSignBaseFunc):
                     elem_item_record.append(elem_item)
         return None
 
-    def normal_add_tagging(self, text, identify_dict_list):
+    def normal_add_tagging(self, text, heading_dict, identify_dict_list):
         """正文添加标注
         """
         # 如果没有识别结果
@@ -136,9 +137,7 @@ class FourSignTag(FourSignBaseFunc):
         none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
         identify_dict = None
         for item in identify_dict_list:
-            normal = item['s_context']['Normal']
-            none_pd_res_normal = re.sub(r'--.*?\./pd', '--./pp.||', normal)
-            if none_pd_sentence in none_pd_res_normal:
+            if heading_dict == item['head'] and none_pd_sentence in item['normal']:
                 identify_dict = item
                 break
         if not identify_dict:
@@ -174,27 +173,29 @@ class FourSignTag(FourSignBaseFunc):
         # 循环标注文档中得每一部分
         # 识别字典列表
         identify_mongo_obj = MongoDBOP(MongoDBConfig.db_files)
-        identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 's_context', 's_words']))
+        identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 'head', 'normal']))
+        heading_dict = {}
         for paragraph in raw_document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            style_name = paragraph.style.name
             if not text:
                 continue
             # 标题获取文章类型
-            if paragraph.style.name == "Title":
+            if style_name == "Title":
                 # 移除标点符号
                 title = self.remove_punctuation(text)
                 new_file.add_heading(title, level=0)
             # 等级标题去出标点符号，方便标引时位置列的书写
-            if paragraph.style.name.startswith("Heading"):
-                level = int(paragraph.style.name.split(' ')[1])
-                remote = self.remove_punctuation(text)
-                new_file.add_heading(remote, level=level)
+            if style_name.startswith("Heading"):
+                heading_dict = HeadingHandle.heading_record(style_name, heading_dict, text)
+                level = int(style_name.split(' ')[1])
+                new_file.add_heading(text, level=level)
             # 正文打标注
-            elif paragraph.style.name == "Normal":
+            elif style_name == "Normal":
                 if article_metadata.get(text, None):
                     tagging_text = article_metadata.get(text)
                 else:
-                    tagging_text = self.normal_add_tagging(text, identify_dict_list)
+                    tagging_text = self.normal_add_tagging(text, heading_dict, identify_dict_list)
                 new_file.add_paragraph(tagging_text)
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         store_path = BasePathConfig.upload_path
@@ -211,7 +212,7 @@ class FourSignTag(FourSignBaseFunc):
 
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
-    major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_0_tagging')
-    major.tagging_main('4d7bfa8246144126992a743c519c5e5b_para')
+    major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_4_tagging')
+    major.tagging_main('abcde_para')
     # major.get_date()
 

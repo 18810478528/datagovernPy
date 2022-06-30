@@ -52,7 +52,7 @@ class Pretreatment(object):
             if '&&' in table_str:
                 table_heading = table_str.replace('&&', '')
                 if level and TypeJudgment.is_chinese(table_str):
-                    output_file.add_heading(table_heading, level + 1)
+                    output_file.add_heading(table_heading, 7)
                 continue
             output_file.add_paragraph('$$$')
             for min_have_pd_str in table_str.split('\n'):
@@ -64,17 +64,22 @@ class Pretreatment(object):
         """提取文章标题
             return：dict
         """
-        res_dict, res_list, head_num = {}, [], 0
+        res_dict, res_list, head_num, pre_text = dict(), [], 0, ''
         for paragraph in res_file.paragraphs:
             style_name, text = paragraph.style.name, paragraph.text.strip()
             if not text:
                 continue
             if 'Heading' in style_name:
                 level = style_name.split(' ')[-1]
-                res_list.append({text: level, 'f': '##%d' % head_num})
-                run = paragraph.add_run('##%d' % head_num)
+                position = '##%d' % head_num
+                if text == pre_text:
+                    pass
+                else:
+                    res_list.append({text: level, 'f': position})
+                run = paragraph.add_run(position)
                 run.font.color.rgb = RGBColor(255, 255, 255)
                 head_num += 1
+            pre_text = text
         res_dict['loc'] = res_list
         return res_dict, res_file
 

@@ -11,7 +11,7 @@ class MongoDBOP(object):
         db_name = args[0] if args else MongoDBConfig.db
         user_name = MongoDBConfig.user1 if args else MongoDBConfig.user
         pwd = MongoDBConfig.pwd1 if args else MongoDBConfig.pwd
-        client = MongoClient(MongoDBConfig.host, MongoDBConfig.port)
+        client = MongoClient(MongoDBConfig.host, int(MongoDBConfig.port))
         self.db = client[db_name]
         self.db.authenticate(user_name, pwd, mechanism='SCRAM-SHA-1')
 

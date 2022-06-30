@@ -24,7 +24,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, None
-        is_table, have_wj, table_mark_num, table_row_num, head_index, article_words = 0, 0, 0, 0, 0, []
+        is_table, have_wj, table_mark_num, table_row_num, head_index, article_words = 0, 0, 0, 0, -1, []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -44,13 +44,13 @@ class FourSignIndex(FourSignBaseFunc):
                 default_elem = IndexingPara.default_elem
                 text = self.get_title(text)
                 data_elem = '=='.join([default_elem, art_type, text])
-                res_dict = {'base_info': '', 'data_elem': data_elem, 'data': '##',
-                            'title': '', 'position': head_index, 't': '', 'r': ''}
-                result_list.append(res_dict)
                 if style_name == 'Heading 7':
                     pass
                 else:
                     head_index += 1
+                res_dict = {'base_info': '', 'data_elem': data_elem, 'data': '##',
+                            'title': '', 'position': head_index, 't': '', 'r': ''}
+                result_list.append(res_dict)
             elif style_name == 'Normal':
                 if text.startswith('$$$$'):
                     is_table = 0
@@ -100,11 +100,11 @@ class FourSignIndex(FourSignBaseFunc):
         # 为防止识别结果为空添加的井号标引
         if len(result_list) < 1:
             fix_dict = {'base_info': well_id, 'data_elem': IndexingPara.wells_elem, 'data': well_id,
-                        'title': str(file_id), 'position': head_index, 't': '', 'r': ''}
+                        'title': str(file_id), 'position': -1, 't': '', 'r': ''}
             result_list.append(fix_dict)
         # 确保有井号
         result_list.insert(0, {'base_info': '', 'data_elem': IndexingPara.wells_elem,
-                               'data': well_id, 'title': '', 'position': head_index, 't': '', 'r': ''})
+                               'data': well_id, 'title': '', 'position': -1, 't': '', 'r': ''})
         res = pd.DataFrame(result_list)
         res['base_info'] = well_id
         res['title'] = str(file_id)

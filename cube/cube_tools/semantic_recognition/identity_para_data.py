@@ -86,7 +86,7 @@ class IdentifyParaData(IdentifyBase):
                         # 保存到mongo
                         data_modify = dict()
                         data_modify['name'] = ontology_res[0][0]
-                        data_modify['head'] = heading_dict
+                        data_modify['head'] = heading_dict.copy()
                         if table_mark == 1 and '$$$$./pd.||' not in normal_list:
                             normal_list.append('$$$$./pd.||')
                         normal_val = '-&-'.join(normal_list)
@@ -117,4 +117,4 @@ class IdentifyParaData(IdentifyBase):
 
 if __name__ == '__main__':
     recognition_obj = IdentifyParaData('COZJ_SGN_11_2_2', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcde')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')

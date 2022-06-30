@@ -213,6 +213,6 @@ class FourSignTag(FourSignBaseFunc):
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
     major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_4_tagging')
-    major.tagging_main('abcde_para')
+    major.tagging_main('abcd_para')
     # major.get_date()
 

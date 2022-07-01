@@ -55,6 +55,19 @@ class TypeJudgment:
         return False
 
     @staticmethod
+    def is_all_chinese(string):
+        """检查整个字符串是否包含中文, for find_bt_words
+        :param string: 需要检查的字符串
+        :return: bool
+        """
+        for ch in string:
+            if u'\u4e00' <= ch <= u'\u9fff':
+                pass
+            else:
+                return True
+        return True
+
+    @staticmethod
     def is_chinese1(string):
         """检查整个字符串是否包含中文, for SimpleOntology
         :param string: 需要检查的字符串

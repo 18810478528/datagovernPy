@@ -51,7 +51,7 @@ class Pretreatment(object):
                 continue
             if '&&' in table_str:
                 table_heading = table_str.replace('&&', '')
-                if level and TypeJudgment.is_chinese(table_str):
+                if level and TypeJudgment.is_all_chinese(table_str):
                     output_file.add_heading(table_heading, 7)
                 continue
             output_file.add_paragraph('$$$')
@@ -140,7 +140,7 @@ class Pretreatment(object):
         output_file_data.save(uuid_data)
         output_file_knowledge.save(uuid_knowledge)
         raw_file.save(uuid_raw)
-        # raw_file.save(self.file.replace('.docx', '_123.docx'))v
+        # raw_file.save(self.file.replace('.docx', '_123.docx'))
         # output_file_data.save(self.file.replace('.docx', '_data.docx'))
         # output_file_knowledge.save('result_knowledge.docx')
         # 文档上传到 fast_dfs   返回上传的地址

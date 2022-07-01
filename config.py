@@ -30,9 +30,9 @@ class MongoDBConfig:
     host = '10.0.46.53'
     port = 27017
     user = 'admin'
-    user1 = 'admin'
+    user1 = 'bmsmart'
     pwd = 'Bmzt2016_admin'
-    pwd1 = 'Bmzt2016_admin'
+    pwd1 = 'Bmzt2016_mongodb'
     db = 'data_db_govern'
     db_files = 'data_db_govern_files'
 

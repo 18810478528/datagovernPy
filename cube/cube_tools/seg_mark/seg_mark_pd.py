@@ -33,11 +33,17 @@ class SegMarkPD(object):
         :return:
         """
         pattern = re.compile(r'[。？！；]\./(fh|jh)')
-        pattern1 = re.compile(r'[，：]\./fh')
+        pattern1 = re.compile(r'\./fh')
         for jh_sentence in re.split(pattern, paragraph):
             pd_str, pre_sentence_is_para = type_code_split + 'pd' + word_split, 0  # 前一小句是参数
             for sentence in re.split(pattern1, jh_sentence):
-                if sentence in [word_split, 'jh', 'fh']:
+                # 结尾是否是冒号
+                is_mao = 0
+                if re.match(r'.*[,，:：]$', sentence):
+                    if sentence and sentence[-1] in [':', '：']:
+                        is_mao = 1
+                    sentence = sentence[:-1]
+                if sentence in [word_split, 'jh', 'fh', '']:
                     continue
                 # 如果参数单独占一小句
                 if self.judge_is_para_sentence(sentence):
@@ -59,7 +65,10 @@ class SegMarkPD(object):
                     new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
                     new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
                     paragraph = paragraph.replace(sentence, new_sentence)
-                pre_sentence_is_para = 0
+                if is_mao:
+                    pre_sentence_is_para = 1
+                else:
+                    pre_sentence_is_para = 0
         paragraph = self.handle_pd_combine(paragraph)
         return paragraph
 
@@ -143,9 +152,7 @@ class SegMarkPD(object):
 
 
 if __name__ == '__main__':
-    mark_file = r'123.docx'
-    a = "效果./pp.||。./jh.||目的层./o_.+" \
-        ".||为./a_.||沙./pd.||四./pd.||段./pd.||4./pd.||砂层组./o_.+.||2./pd.||小层./o_.+.||（Es442）./pd.||，./fh"
+    mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    b = seg_obj.paragraph_seg_mark_pd(a)
+    b = seg_obj.docx_seg_mark_pd(mark_file)
     print(b)

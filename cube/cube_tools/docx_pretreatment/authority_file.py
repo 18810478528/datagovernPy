@@ -51,7 +51,7 @@ class Pretreatment(object):
                 continue
             if '&&' in table_str:
                 table_heading = table_str.replace('&&', '')
-                if level and TypeJudgment.is_all_chinese(table_str):
+                if level and TypeJudgment.is_all_chinese(table_heading):
                     output_file.add_heading(table_heading, 7)
                 continue
             output_file.add_paragraph('$$$')

@@ -62,9 +62,8 @@ class TypeJudgment:
         """
         for ch in string:
             if u'\u4e00' <= ch <= u'\u9fff':
-                pass
-            else:
-                return True
+                continue
+            return False
         return True
 
     @staticmethod

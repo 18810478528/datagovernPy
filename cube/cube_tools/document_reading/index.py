@@ -86,7 +86,8 @@ class FourSignIndex(FourSignBaseFunc):
                         if not wells_info.get('buildingUnit') and data_elem.endswith('构造.名称'):
                             wells_info['buildingUnit'] = data_elem_pd
                         if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
-                            well_id = data_elem_pd
+                            if not well_id:
+                                well_id = data_elem_pd
                             wells_info['wells'] = well_id
         if not well_id:
             raise Exception("well_id_not_found")

@@ -183,8 +183,8 @@ class FourSignTag(FourSignBaseFunc):
             # 标题获取文章类型
             if style_name == "Title":
                 # 移除标点符号
-                title = self.remove_punctuation(text)
-                new_file.add_heading(title, level=0)
+                # title = self.remove_punctuation(text)
+                new_file.add_heading(text, level=0)
             # 等级标题去出标点符号，方便标引时位置列的书写
             if style_name.startswith("Heading"):
                 heading_dict = HeadingHandle.heading_record(style_name, heading_dict, text)

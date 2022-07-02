@@ -1,6 +1,6 @@
 import re
 
-from cube.utils.para import type_code_split, word_split, combine_split
+from cube.utils.para import type_code_split, word_split, combine_split, special_split
 
 
 class IndexingPara:
@@ -56,11 +56,15 @@ class FourSignBaseFunc(object):
     def get_well_id(text):
         """获取井号
         """
-        if re.search(r'\d井', text):
-            pass
-        else:
-            return ''
-        well_id = text.strip().split('井')[0]
+        text = text.replace(special_split, '')
+        text_split = text.split(word_split)
+        pre_min_word, pre_min_type, well_id = '', '', ''
+        for word in text_split:
+            min_word, min_type = word.split(type_code_split)[0], word.split(type_code_split)[-1]
+            if min_word == '井' and pre_min_type == 'pd':
+                well_id = pre_min_word
+                break
+            pre_min_word, pre_min_type = min_word, min_type
         return well_id
 
     @staticmethod

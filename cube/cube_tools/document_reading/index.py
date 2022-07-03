@@ -66,6 +66,7 @@ class FourSignIndex(FourSignBaseFunc):
                     for data_elem in data_elem_list:
                         # 一行
                         data_elem, data_elem_pd = data_elem, self.get_data_elem_pd(text, data_elem, is_table)
+                        data_elem_pd = data_elem_pd.replace('日期', '')
                         res_dict = {'base_info': '', 'data_elem': data_elem, 'data': data_elem_pd,
                                     'title': '', 'position': head_index, 't': table_mark_num1, 'r': table_row_num}
                         # 拆分局部构造名称

@@ -53,7 +53,6 @@ class ReportsSupplementCO(object):
         """获取一行本体的值
         """
         row_id = self.get_row_id()
-        condition = []
         # 获取概念
         para_words_len = len(para_words)
         # 如果para_words是1个词， concept为本体name该词

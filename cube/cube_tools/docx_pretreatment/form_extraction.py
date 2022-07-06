@@ -6,6 +6,7 @@ update: HuZhe: 2022/05/12
 """
 import re
 
+from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.docx_pretreatment.func import FormExtractionFunc
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.database.redis.base_func import RedisBaseOP
@@ -17,7 +18,6 @@ match_start_num = re.compile(r'^\d*[.]\d*')
 match_fh = re.compile(r"[。！!?？]")
 match_num = re.compile(u"[0-9]")
 match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
-default_table_head = ['设计', '实际', '井底地层']
 
 
 class FormExtraction(FormExtractionFunc):
@@ -37,7 +37,7 @@ class FormExtraction(FormExtractionFunc):
         if not table_content or have_fh:
             return
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
-        if (table_content in default_table_head) or 'θ' in table_content:
+        if (table_content in BaseConstant.default_table_head) or 'θ' in table_content:
             table_head = 0
         elif serial_start.match(table_content) and have_chinese:
             if match_start_num.match(table_content):
@@ -199,19 +199,14 @@ class FormExtraction(FormExtractionFunc):
         have_pd_str, only_head_str = self.output_result(table_output)
         return have_pd_str, only_head_str
 
-    def convert_table_to_text(self, table_block):
+    def convert_table_to_text(self, table_block, table_title):
         """表格处理main函数
         :param table_block:
+        :param table_title: 当前标题
         :return:
         """
-        old_table = []
-        # 按行读取表格
-        for row in table_block.rows[:]:
-            try:
-                row_content = [cell.text for cell in row.cells[:]]
-            except:
-                continue
-            old_table.append(row_content)
+        # 读取表格内容
+        old_table = self.get_table_raw_data(table_block, table_title)
         # 把整体的表格进行合并
         merge_list = self.table_merge_cell(old_table)
         # 拆分表格
@@ -263,4 +258,3 @@ class FormExtraction(FormExtractionFunc):
             have_pd_list.append(have_pd_str)
             only_head_list.append(only_head_str)
         return have_pd_list, only_head_list
-

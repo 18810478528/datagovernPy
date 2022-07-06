@@ -5,10 +5,8 @@ import itertools
 
 import pandas as pd
 
+from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.utils.base_func1 import TypeJudgment
-
-
-pp_not_pp_list = ['钻井液体系']
 
 
 class FormExtractionFunc(object):
@@ -196,7 +194,7 @@ class FormExtractionFunc(object):
     def table_cell_pp_not_pp(table_content):
         """单元格内容是pp但不能作为表头
         """
-        for word in pp_not_pp_list:
+        for word in BaseConstant.pp_not_pp_list:
             if word in table_content:
                 return False
         return True
@@ -414,3 +412,24 @@ class FormExtractionFunc(object):
             return first_col_values[0]
         return ''
 
+    @staticmethod
+    def get_table_raw_data(table_block, table_title):
+        old_table = []
+        # 按行读取表格
+        # # 如果有特殊情况，按特殊情况处理
+        if table_title in BaseConstant.special_table_record.keys():
+            for row in table_block.rows[:]:
+                row_content = []
+                for cell in row.cells[:]:
+                    cell_text = cell.text
+                    for special_word in BaseConstant.special_table_record[table_title]:
+                        if cell_text.endswith(special_word):
+                            cell_text = ''
+                            break
+                    row_content.append(cell_text)
+                old_table.append(row_content)
+        else:
+            for row in table_block.rows[:]:
+                row_content = [cell.text for cell in row.cells[:]]
+                old_table.append(row_content)
+        return old_table

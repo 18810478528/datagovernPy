@@ -10,6 +10,8 @@
 UPDATE: HuZhe: 2022/05/12
 """
 import os
+import re
+
 from docx.oxml.table import CT_Tbl
 from docx.oxml.text.paragraph import CT_P
 from docx.shared import RGBColor
@@ -110,10 +112,10 @@ class Pretreatment(object):
         output_file_data = Document()       # 输出数据对象，包含所有内容
         output_file_knowledge = Document()  # 输出知识点对象，表格只包含表头
         extraction_obj = FormExtraction()
-        level = None
+        level, now_head = None, ''
         for style_name, context in article_list:
             if style_name == 'Table':
-                have_pd_list, only_head_list = extraction_obj.convert_table_to_text(context)
+                have_pd_list, only_head_list = extraction_obj.convert_table_to_text(context, now_head)
                 self.table_block_handle(have_pd_list, level, output_file_data)
                 self.table_block_handle(only_head_list, level, output_file_knowledge)
             elif style_name:
@@ -126,7 +128,9 @@ class Pretreatment(object):
                 if level or level == 0:
                     output_file_data.add_heading(context, level=level)
                     output_file_knowledge.add_heading(context, level=level)
+                    now_head = context
                 else:
+                    context = re.sub(r'\s{4,}', '，', context)
                     for min_context in context.split('\n'):
                         output_file_data.add_paragraph(min_context)
                     output_file_knowledge.add_paragraph(context)
@@ -165,5 +169,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx')
     handler.main_function()

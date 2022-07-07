@@ -90,7 +90,7 @@ class TypeJudgment:
         for ch in string:
             if u'\u4e00' <= ch <= u'\u9fff':
                 return True
-            if ch in ['，', '。', '？', '！', '；', '：', '、']:
+            if ch in ['，', '。', '？', '！', '；', '：', '、', ',', ':']:
                 return True
         return False
 

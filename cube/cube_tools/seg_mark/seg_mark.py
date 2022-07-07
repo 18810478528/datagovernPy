@@ -63,6 +63,62 @@ class SegMark(object):
             try_word = try_word1
         return try_word + split_fh
 
+    def double_seg_mark(self, text, split_fh, seg_type):
+        """双重分词
+           即 用基础词分词标注
+        :param text:
+        :param split_fh: 分割符
+        :param seg_type: 0：组合词分词， 剩余词分词
+        :return: 标注好词性的文本
+        """
+        # 设置长词最大长度
+        max_length = 30
+        cx_text = ''
+        len_now = len(text)
+        # 类似 钻井工.程 的问题
+        if len_now == 4 and type_judgment.is_chinese2(text) and self.words_dict.get(text[0:3], None):
+            max_length = 2
+        while len_now > 0:
+            try_word = text[0:max_length]
+            # 解决 369..||00～2.||371 这种情况。不是汉字的弄成一个整体
+            if len(try_word) == 4 and type_judgment.is_chinese2(try_word) == 0:
+                for i in range(len_now - max_length):
+                    if type_judgment.is_chinese2(text[max_length + i]):
+                        try_word = text[0:max_length + i - 1]
+                        break
+            # 正向缩短匹配长度，直到只剩1个字符，或全是非中文，结束该轮匹配
+            while self.words_dict.get(try_word, "") == '':
+                if len(try_word) == 1 or type_judgment.is_chinese2(try_word) == 0:
+                    break
+                try_word = try_word[0:len(try_word) - 1]
+            # 截取剩余文本
+            text = text[len(try_word):]
+            len_now = len(text)
+            # 如果词库里有词性则加标注
+            cx = self.words_dict.get(try_word, "")
+            if seg_type == 1:
+                if cx and isinstance(cx, str):
+                    # 如果是一个字，除了井和a_全是pd
+                    if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh'] and try_word != '井':
+                        cx = 'pd'
+                    is_special = self.special_words_dict.get(try_word)
+                    try_word += type_code_split + cx
+                    # 如果是专用词用'+'标记
+                    if is_special:
+                        try_word += special_split
+                # 识别数字
+                elif TypeJudgment.is_chinese(try_word) == 0:
+                    try_word += type_code_split + 'pd'
+                cx_text += try_word + split_fh
+            else:
+                if len(try_word) == 1:
+                    cx_text += try_word
+                elif cx and text:
+                    cx_text += try_word + split_fh
+                else:
+                    cx_text += try_word
+        return cx_text
+
     def paragraph_seg_mark(self, text):
         """段落分词标注
            用组合词分词标注
@@ -73,8 +129,16 @@ class SegMark(object):
         text = re.sub(pattern3, '', text)
         # 解决单边括号问题
         text = re.sub(re.compile(r'^[0-9][^（(]*?[）,》,),]'), '', text)
-        cx_text = ''
+        cx_text, not_chinese_str = '', ''
         for try_word in jieba.cut(text):
+            # 不是汉字作为一个整体
+            if try_word and TypeJudgment.is_chinese2(try_word) == 0:
+                not_chinese_str += try_word
+                continue
+            elif not_chinese_str:
+                cx_text += not_chinese_str+type_code_split+'pd'+word_split
+                not_chinese_str = ''
+            # 基础词处理
             try_word_len = len(try_word)
             if try_word_len <= 3:
                 # 如果词库里有词性则加标注
@@ -83,6 +147,7 @@ class SegMark(object):
                 if cx == "" and TypeJudgment.is_chinese(try_word):
                     self.record_none_words(try_word, text)
                 cx_text += self.base_word_mark(cx, try_word, word_split)
+            # 组合词处理
             else:
                 cx = self.combine_words_dict.get(try_word, "")
                 if cx:
@@ -95,57 +160,8 @@ class SegMark(object):
                     cx_text += try_word + word_split
                 else:
                     cx_text += self.double_seg_mark(try_word, word_split, 1)
-        return cx_text
-
-    def double_seg_mark(self, text, split_fh, seg_type):
-        """双重分词
-           即 用基础词分词标注
-        :param text:
-        :param split_fh: 分割符
-        :param seg_type: 0：组合词分词， 剩余词分词
-        :return: 标注好词性的文本
-        """
-        cx_text = ''
-        if seg_type == 1:
-            for try_word in jieba.cut(text):
-                # 如果词库里有词性则加标注
-                cx = self.words_dict.get(try_word, "")
-                # 非组合词分词
-                if seg_type == 1:
-                    cx_text += self.base_word_mark(cx, try_word, split_fh)
-        else:
-            # 设置长词最大长度
-            max_length = 30
-            cx_text = ''
-            len_now = len(text)
-            # 类似 钻井工.程 的问题
-            if len_now == 4 and type_judgment.is_chinese2(text) and self.words_dict.get(text[0:3], None):
-                max_length = 2
-            r_text = text  # 记录不存在词
-            while len_now > 0:
-                try_word = text[0:max_length]
-                # 解决 369..||00～2.||371 这种情况。不是汉字的弄成一个整体
-                if len(try_word) == 4 and type_judgment.is_chinese2(try_word) == 0:
-                    for i in range(len_now - max_length):
-                        if type_judgment.is_chinese2(text[max_length + i]):
-                            try_word = text[0:max_length + i - 1]
-                            break
-                # 正向缩短匹配长度，直到只剩1个字符，或全是非中文，结束该轮匹配
-                while self.words_dict.get(try_word, "") == '':
-                    if len(try_word) == 1 or type_judgment.is_chinese2(try_word) == 0:
-                        break
-                    try_word = try_word[0:len(try_word) - 1]
-                # 截取剩余文本
-                text = text[len(try_word):]
-                len_now = len(text)
-                # 如果词库里有词性则加标注
-                cx = self.words_dict.get(try_word, "")
-                if len(try_word) == 1:
-                    cx_text += try_word
-                elif cx and text:
-                    cx_text += try_word + split_fh
-                else:
-                    cx_text += try_word
+        if not_chinese_str:
+            cx_text += not_chinese_str + type_code_split + 'pd' + word_split
         return cx_text
 
     def word_file_seg_mark(self, raw_file):

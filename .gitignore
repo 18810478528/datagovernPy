@@ -1,5 +1,7 @@
 *.docx
 *.xlsx
+*.txt
+*.csv
 *.log
 *.idea
 *__pycache__
@@ -171,9 +173,6 @@ nacos_conf.json
 
 # config
 config.py
-
-# data
-data/thesaurus.csv
 
 # ds_store
 .DS_Store

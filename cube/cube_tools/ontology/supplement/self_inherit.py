@@ -65,8 +65,6 @@ class CODeconstruct(COSegMarkDG):
         cols = data.columns
         for index, row in data.iterrows():
             for col_name in cols:
-                if row['rowID'] == 101606 and col_name == 'concept':
-                    a = 1
                 concept_val = row['concept']
                 col_val = row[col_name]
                 # 不做处理的列

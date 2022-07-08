@@ -1,3 +1,6 @@
+import jieba
+
+from config import BasePathConfig
 from .para import same_kind_score1, same_kind_score2, word_split, type_code_split, and_list, type_code_score
 
 
@@ -191,3 +194,4 @@ class HeadingHandle:
 
 type_judgment = TypeJudgment()
 get_score = GetWordScore()
+jieba_base_word = jieba.Tokenizer(dictionary=BasePathConfig.data_path+'jieba_dict.txt')

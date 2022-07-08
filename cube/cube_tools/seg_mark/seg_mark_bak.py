@@ -172,6 +172,97 @@ class SegMark(object):
         return remote_file_id
 
 
+class COSegMarkDG(object):
+    """专为数据治理概念本体分词（只用基本词分词）
+    """
+    def __init__(self, for_what):
+        self.words_dict_obj = RedisBaseOP()
+        self.words_dict = self.words_dict_obj.get_hash('words_dict', 'base_words')
+        self.words_none = []
+        self.for_what = for_what  # seg：为了拆解本体， find_word: 找不存在的基础词
+
+    def seg_mark(self, text, *args):
+        """给 概念本体分基础词用
+        :param text:
+        :param args: 不存在词在哪个句子中
+        :return:
+        """
+        # 设置长词最大长度
+        raw_text = ''
+        if args:
+            raw_text = args[0]
+        max_length = 4
+        cx_text = []
+        if isinstance(text, str) == 0:
+            return ''
+        len_now = len(text)
+        # 为解决类似 钻井工.程 的问题
+        if len_now == 4 and type_judgment.is_chinese2(text) and self.words_dict.get(text[0:3], None):
+            max_length = 2
+        while len_now > 0:
+            try_word = text[0:max_length]
+            # 正向缩短匹配长度，直到只剩一个字符，或全是非中文，结束该轮匹配
+            while self.words_dict.get(try_word, "") == '':
+                if len(try_word) < 2 or type_judgment.is_chinese2(try_word) == 0:
+                    break
+                try_word = try_word[0:len(try_word) - 1]
+            # 截取剩余文本
+            text = text[len(try_word):]
+            len_now = len(text)
+            # 1个字的去掉
+            if len(try_word) == 1:
+                if len(raw_text) < 10:
+                    self.words_none.append(try_word + '(%s)\n' % raw_text)
+                if self.for_what == 'find_word':
+                    continue
+            # 如果词库里有词性则加标注
+            cx = self.words_dict.get(try_word, "")
+            if cx and isinstance(cx, str):
+                cx_text.append(try_word)
+            # 识别数字
+            elif type_judgment.fun_isdigit(try_word):
+                cx_text.append(try_word)
+            else:
+                if len(raw_text) < 10:
+                    self.words_none.append(try_word+'(%s)\n' % raw_text)
+                if self.for_what == 'seg':
+                    cx_text.append(try_word)
+        return cx_text
+
+    def seg_mark1(self, text, split_fh):
+        """给 拆解后的概念本体标词性用
+        :param text:
+        :param split_fh:
+        :return:
+        """
+        # 设置长词最大长度
+        max_length = 4
+        cx_text = ''
+        if isinstance(text, str) == 0:
+            return ''
+        len_now = len(text)
+        while len_now > 0:
+            try_word = text[0:max_length]
+            # 正向缩短匹配长度，直到只剩一个字符，或全是非中文，结束该轮匹配
+            while self.words_dict.get(try_word, "") == '':
+                if len(try_word) == 1 or type_judgment.is_chinese2(try_word) == 0:
+                    break
+                try_word = try_word[0:len(try_word) - 1]
+            # 截取剩余文本
+            text = text[len(try_word):]
+            len_now = len(text)
+
+            # 如果词库里有词性则加标注
+            cx = self.words_dict.get(try_word, "")
+            if cx and isinstance(cx, str):
+                try_word += type_code_split + cx
+            # 识别数字
+            elif type_judgment.fun_isdigit(try_word):
+                try_word += type_code_split + 'pd'
+            cx_text += try_word + split_fh
+        return cx_text
+
+
 if __name__ == '__main__':
     raw_filename = r'C:\Users\huzhe\Desktop\abc.docx'
     seg_obj = SegMark()

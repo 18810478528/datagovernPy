@@ -1,11 +1,13 @@
 import os
 
+import jieba
 import numpy as np
 import pandas as pd
 
 from config import BasePathConfig
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
+from cube.utils.base_func1 import jieba_base_word
 from cube.utils.para import co_branch_split
 
 
@@ -42,8 +44,10 @@ class WordsToRedis(object):
         txt_path = BasePathConfig.data_path+dict_name+'.txt'
         with open(txt_path, 'w', encoding='utf-8') as f:
             f.write(words_dict_str)
-        import jieba
         jieba.load_userdict(txt_path)
+        if dict_name == 'base_words':
+            jieba.del_word('井井')
+            jieba_base_word.load_userdict(txt_path)
 
     def merge_dict(self, dict_name, words_dict, *args):
         """更新字典

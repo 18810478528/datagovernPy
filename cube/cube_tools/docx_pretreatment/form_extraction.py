@@ -57,8 +57,8 @@ class FormExtraction(FormExtractionFunc):
                 brackets_val = table_content1[-1]
                 brackets_have_chinese = TypeJudgment.is_chinese(brackets_val)
                 table_content = re.sub(match_brackets, '', table_content)
-                if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (
-                        self.unit_words.get(brackets_val, None))):
+                if brackets_val and (brackets_val not in BaseConstant.brackets_val_not_unit) and \
+                        (('/' in brackets_val) or (not brackets_have_chinese) or (self.unit_words.get(brackets_val, None))):
                     table_unit, table_head = brackets_val, 0
                     # 如果该单元格只有单位
                     if table_content == '':

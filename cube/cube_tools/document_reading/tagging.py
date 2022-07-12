@@ -72,6 +72,7 @@ class FourSignTag(FourSignBaseFunc):
         pre_data_elem_list, data_elem = [], self.tag_dict_list
         for i in range(1, len(pp_list) + 1):
             pp_word = '.'.join([i.split(type_code_split)[0] for i in pp_list[-i:] if i]).replace(combine_split, '.')
+            pp_word = r'[.=]{1,2}'.join(pp_word.split('.'))
             if '==' in center:
                 center_re = center
                 re_str = r'%s==[^=]*%s$' % (center_re, pp_word)
@@ -212,7 +213,6 @@ class FourSignTag(FourSignBaseFunc):
 
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
-    major = FourSignTag(docx_path, 'COZJ_11_2_Project_1_4_tagging')
-    major.tagging_main('abcd_para')
+    major = FourSignTag(docx_path, 'COZJ_11_6_H_Project_1_0_tagging')
+    major.tagging_main('6d3449c8ed944ed49dc514b5d52962ce_para')
     # major.get_date()
-

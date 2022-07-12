@@ -148,6 +148,7 @@ class SegMark(object):
                     cx_text += self.double_seg_mark(try_word, word_split, 1)
         if not_chinese_str:
             cx_text += not_chinese_str + type_code_split + 'pd' + word_split
+        cx_text = cx_text.replace('.||.||', '.||')
         return cx_text
 
     def word_file_seg_mark(self, raw_file):
@@ -155,11 +156,11 @@ class SegMark(object):
         word文档分词主函数
         :return: 保存标注文件
         """
-        # suffix = 'docx'
-        # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-        # content_buffer = fast_obj.download_buffer(raw_file)
-        # content = BytesIO(content_buffer)
-        document = Document(raw_file)
+        suffix = 'docx'
+        fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+        content_buffer = fast_obj.download_buffer(raw_file)
+        content = BytesIO(content_buffer)
+        document = Document(content)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             cx_text = self.paragraph_seg_mark(text)
@@ -167,13 +168,12 @@ class SegMark(object):
             # print(paragraph.text)
         document.add_paragraph("不存在词：" + ",".join(self.words_none))
         # 保存
-        # output = BytesIO()
-        # document.save(output)
-        # output.seek(0)
-        # save_bytes = output.getvalue()
-        # remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
-        # return remote_file_id
-        document.save('test2222.docx')
+        output = BytesIO()
+        document.save(output)
+        output.seek(0)
+        save_bytes = output.getvalue()
+        remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
+        return remote_file_id
 
 
 class COSegMark(object):

@@ -110,10 +110,7 @@ class FourSignBaseFunc(object):
             if building_unit_split:
                 val, building_unit = building_unit_split[0], building_unit_split[-1]
                 if len(building_unit_split) > 1:
-                    if key_val.endswith('区块'):
-                        data_elem = '=='.join([key_val, '区块.名称'])
-                    else:
-                        data_elem = '=='.join([key_val, '名称'])
+                    data_elem = '=='.join([key_val, '名称'])
                     elem_list.append((data_elem, val+split_key))
         return elem_list
 

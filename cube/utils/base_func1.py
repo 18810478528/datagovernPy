@@ -194,4 +194,6 @@ class HeadingHandle:
 
 type_judgment = TypeJudgment()
 get_score = GetWordScore()
-jieba_base_word = jieba.Tokenizer(dictionary=BasePathConfig.data_path+'jieba_dict.txt')
+# jieba_dict_path = r'D:\work\code\v1.0-smart-data-govern-py\data\jieba_dict.txt'
+jieba_dict_path = BasePathConfig.data_path+'jieba_dict.txt'
+jieba_base_word = jieba.Tokenizer(dictionary=jieba_dict_path)

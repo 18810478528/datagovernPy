@@ -5,6 +5,7 @@ from docx import Document as Doc
 from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Emu
 
+from cube.utils.base_func1 import TypeJudgment
 from cube.utils.re_expression import pattern1
 
 
@@ -71,7 +72,7 @@ class TitleExtraction(object):
             if style_name == 'Normal' and ('，' in text or '。' in text):
                 normal_font_size.append(font_size)
             # 记录可能成为标题的样式
-            if not text or len(text.replace(' ', '')) >= 20:
+            if not text or len(text.replace(' ', '')) >= 20 or TypeJudgment.is_chinese(text) == 0:
                 continue
             font_style_list.append({"text": text, "position": position, "size": font_size})
         # 正文样式和标题样式
@@ -88,7 +89,7 @@ class TitleExtraction(object):
         """
         if have_title and self.have_catalogue and position > self.have_catalogue:
             return 1
-        if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;’，。、‘：“《》？~！])$", text):
+        if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;；’，。、‘：“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
                 return 0
             try:
@@ -124,7 +125,7 @@ class TitleExtraction(object):
         if not text1:
             return
         # 符合标题格式
-        if re.search(r"^(?![a-z(（]).*(?<![\?,\./;’，。、‘“《》？~！])$", text):
+        if re.search(r"^(?![a-z(（]).*(?<![\?,\./;；’，。、‘“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
                 return
             if title_position is not None:

@@ -27,6 +27,8 @@ class SegMark(object):
         self.special_words_dict = words_dict_obj.get_hash('words_dict', 'base_special_words')
         self.combine_words_dict = words_dict_obj.get_hash('words_dict', 'combine_words')
         self.combine_special_words_dict = words_dict_obj.get_hash('words_dict', 'combine_special_words')
+        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
+        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\combine_words.txt')
 
     def record_none_words(self, try_word, text):
         """记录不存在值
@@ -73,7 +75,7 @@ class SegMark(object):
         """
         # 设置长词最大长度
         cx_text, pre_cx = '', ''
-        for try_word in jieba_base_word.lcut(text):
+        for try_word in jieba_base_word.cut(text):
             if not try_word:
                 continue
             # 如果词库里有词性则加标注

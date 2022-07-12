@@ -69,6 +69,7 @@ class Pretreatment(object):
         res_dict, res_list, head_num, pre_text = dict(), [], 0, ''
         for paragraph in res_file.paragraphs:
             style_name, text = paragraph.style.name, paragraph.text.strip()
+            text = text.replace('.', '_')
             if not text:
                 continue
             if 'Heading' in style_name:
@@ -169,5 +170,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\郑373-8井完井地质总结报告.docx')
     handler.main_function()

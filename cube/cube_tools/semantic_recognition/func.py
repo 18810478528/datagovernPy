@@ -110,6 +110,8 @@ class IdentifyBase(object):
 
 
 class SemanticWebBase(object):
+    """语义网识别基础方法
+    """
     @staticmethod
     def array_combination(list1, combination_len):
         """获取列表组合
@@ -131,8 +133,49 @@ class SemanticWebBase(object):
                 return [(key, SemanticPara.max_related_score)]
         return []
 
+    @staticmethod
+    def related_cql(words, semantic):
+        """关联语句
+        """
+        cql_list = []
+        index = 0
+        for word in words:
+            cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}) with t".format(semantic, word)
+            cql_list.append(cql_min)
+            index += 1
+        cql_str = '\n'.join(cql_list) + " return collect(t.name) as name"
+        return cql_str
+
+    @staticmethod
+    def related_score_cql(center, words, semantic):
+        """计算关联度语句
+        """
+        cql_list = []
+        index = 0
+        for word in words:
+            if index == 0:
+                if word == center:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with 0.01 as f".format(semantic, word, center)
+                else:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with r.sum as f".format(semantic, word, center)
+            else:
+                if word == center:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with 0.01+f as f".format(semantic, word, center)
+                else:
+                    cql_min = "MATCH (s: {0}{{name:'{1}'}})-[r]-(t:{0}{{name:'{2}'}}) " \
+                              "with r.sum+f as f".format(semantic, word, center)
+            cql_list.append(cql_min)
+            index += 1
+        cql_str = '\n'.join(cql_list) + " return f"
+        return cql_str
+
 
 class FindOntologyBase(object):
+    """查找本体基础方法
+    """
     @staticmethod
     def judge_is_contain(co_str, word):
         """判断该词是否在本体字符串中
@@ -153,7 +196,7 @@ class FindOntologyBase(object):
         center_keys = center_words.keys()
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())
-            # 个数必须大于
+            # 个数必须大于4，如果是表格且原词小于6
             min_contain_num = SemanticPara.min_contain_num
             if table_end and 3 <= original_len < 6:
                 min_contain_num = 3

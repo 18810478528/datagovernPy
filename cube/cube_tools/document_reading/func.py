@@ -5,7 +5,10 @@ from cube.utils.para import type_code_split, word_split, combine_split, special_
 
 class IndexingPara:
     default_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+    article_data_elem = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
     wells_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块==井==井号'
+    oil_field_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田'
+    stratum_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块==井==地层'
     key_name_list = [('坳陷', '盆地==一级.构造.单元'), ('凹陷', '盆地==一级.构造.单元==二级.构造.单元'),
                      ('带', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元'),
                      ('盘', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==局部.构造.单元'),
@@ -113,4 +116,81 @@ class FourSignBaseFunc(object):
                     data_elem = '=='.join([key_val, '名称'])
                     elem_list.append((data_elem, val+split_key))
         return elem_list
+
+    @staticmethod
+    def index_row_dict(data_elem, data_elem_pd, file_id, head_index, table_mark_num, table_row_num):
+        """标引一行
+        """
+        res_dict = {'base_info': '', 'data_elem': data_elem, 'data': data_elem_pd,
+                    'title': file_id, 'position': head_index, 't': table_mark_num, 'r': table_row_num}
+        return res_dict
+
+    @staticmethod
+    def get_object_value(text, key_word):
+        """获取对象的值
+        """
+        text = text.replace(special_split, '')
+        text_split = text.split(word_split)
+        pre_min_word, pre_min_type, object_value = '', '', ''
+        for word in text_split:
+            min_word, min_type = word.split(type_code_split)[0], word.split(type_code_split)[-1]
+            if min_word == key_word and pre_min_type in ['pd', 'l_', 'po']:
+                object_value = pre_min_word
+                break
+            pre_min_word, pre_min_type = min_word, min_type
+        if object_value:
+            object_value = object_value + key_word
+        return object_value
+
+    def get_object_index_row(self, text, key_word, data_elem):
+        """特殊对象一行标引
+        """
+        result_list = []
+        if key_word in text:
+            data_elem_pd = self.get_object_value(text, key_word)
+            index_row = self.index_row_dict(data_elem, data_elem_pd, '', '-1', '', '')
+            result_list.append(index_row)
+        return result_list
+
+    def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words):
+        """构造名称处理
+        """
+        result_list = []
+        split_elem_list = self.split_structure_name(data_elem_pd)
+        article_words.extend([j for i, j in split_elem_list])
+        for min_elem, min_elem_pd in split_elem_list:
+            res_dict = self.index_row_dict(min_elem, min_elem_pd, '', head_index, table_mark_num1, table_row_num)
+            result_list.append(res_dict)
+        return result_list
+
+    def stratum_name_handle(self, data_elem, data_elem_pd, head_index):
+        """地层 界系统组段 处理
+        """
+        result_list = []
+        last_elem = {'界': '界==名称', '系': '界==系==名称', '统': '界==系==统==名称',
+                     '组': '界==系==统==组==名称', '段': '界==系==统==组==段==名称'}
+        min_elem = IndexingPara.stratum_elem + '==' + last_elem[data_elem.split('==')[-1]]
+        res_dict = self.index_row_dict(min_elem, data_elem_pd, '', head_index, '', '')
+        result_list.append(res_dict)
+        return result_list
+
+    @staticmethod
+    def well_info_dict(info_type, wells_info, data_elem, data_elem_pd, well_id, file_id):
+        if info_type == 0:
+            if not wells_info.get('buildingUnit') and data_elem.endswith('构造.名称'):
+                wells_info['buildingUnit'] = data_elem_pd
+            if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
+                if not well_id:
+                    well_id = data_elem_pd
+                wells_info['wells'] = well_id
+        else:
+            if not wells_info.get('wells'):
+                wells_info['wells'] = well_id
+            wells_info['fileid'] = str(file_id)
+            for key in ["basin", "buildingZone", "buildingUnit", "block"]:
+                if not wells_info.get(key, None):
+                    wells_info[key] = ''
+        return well_id, wells_info
+
+
 

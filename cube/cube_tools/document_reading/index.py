@@ -18,6 +18,64 @@ class FourSignIndex(FourSignBaseFunc):
         # 文件输入
         self.file_path = file_path
 
+    def title_handle(self, well_id, art_type, have_wj, text):
+        """文章标题处理
+        """
+        # title中的井号
+        if not well_id:
+            well_id = self.get_well_id(text)
+        # 文章类型
+        if '完井' in text:
+            art_type, have_wj = '完井.地质.总结', 1
+        if have_wj == 0 and '井史' in text:
+            art_type = '钻井.井史'
+        result_list = self.get_object_index_row(text, '油田', IndexingPara.oil_field_elem)
+        return well_id, art_type, have_wj, result_list
+
+    def heading_handle(self, text, style_name, art_type, head_index):
+        """标题处理
+        """
+        result_list = []
+        # Heading标引
+        default_elem = IndexingPara.default_elem
+        text = self.get_title(text)
+        data_elem = '=='.join([default_elem, art_type, text])
+        if style_name == 'Heading 7':
+            pass
+        else:
+            head_index += 1
+        res_dict = self.index_row_dict(data_elem, '##', '', head_index, '', '')
+        result_list.append(res_dict)
+        return head_index, result_list
+
+    @staticmethod
+    def table_mark_handle(text, is_table, table_mark_num, table_row_num):
+        """表格标记处理
+        """
+        if text.startswith('$$$$'):
+            is_table = 0
+        elif text.startswith('$$$'):
+            is_table, table_mark_num, table_row_num = 1, table_mark_num + 1, 0
+        if is_table:
+            table_mark_num1, table_row_num = table_mark_num, table_row_num + 1
+        else:
+            table_mark_num1, table_row_num = '', ''
+        return is_table, table_mark_num, table_row_num, table_mark_num1
+
+    def special_indexing_handle(self, data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words):
+        """指定数据元处理
+        """
+        result_list = []
+        # 拆分局部构造名称
+        if data_elem.endswith('构造.名称') and data_elem_pd:
+            structure_result_list = self.structure_name_handle(data_elem_pd, head_index, table_mark_num1, table_row_num, article_words)
+            result_list.extend(structure_result_list)
+        # 界系统组
+        if re.search(r'.*==[界系统组段]$', data_elem) and data_elem_pd:
+            stratum_result_list = self.stratum_name_handle(data_elem, data_elem_pd, head_index)
+            result_list.extend(stratum_result_list)
+        return result_list
+
     def indexing_main(self, file_id):
         """
         标引主函数
@@ -31,83 +89,43 @@ class FourSignIndex(FourSignBaseFunc):
             style_name = paragraph.style.name
             # 文章title处理
             if style_name == 'Title':
-                # title中的井号
-                if not well_id:
-                    well_id = self.get_well_id(text)
-                if '完井' in text:
-                    art_type, have_wj = '完井.地质.总结', 1
-                if have_wj == 0 and '井史' in text:
-                    art_type = '钻井.井史'
+                well_id, art_type, have_wj, title_result_list = self.title_handle(well_id, art_type, have_wj, text)
+                result_list.extend(title_result_list)
             # 各级title处理
             elif 'Heading' in style_name:
-                # Heading标引
-                default_elem = IndexingPara.default_elem
-                text = self.get_title(text)
-                data_elem = '=='.join([default_elem, art_type, text])
-                if style_name == 'Heading 7':
-                    pass
-                else:
-                    head_index += 1
-                res_dict = {'base_info': '', 'data_elem': data_elem, 'data': '##',
-                            'title': '', 'position': head_index, 't': '', 'r': ''}
-                result_list.append(res_dict)
+                head_index, head_result_list = self.heading_handle(text, style_name, art_type, head_index)
+                result_list.extend(head_result_list)
             elif style_name == 'Normal':
-                if text.startswith('$$$$'):
-                    is_table = 0
-                elif text.startswith('$$$'):
-                    is_table, table_mark_num, table_row_num = 1, table_mark_num + 1, 0
-                if is_table:
-                    table_mark_num1, table_row_num = table_mark_num, table_row_num+1
-                else:
-                    table_mark_num1, table_row_num = '', ''
+                is_table, table_mark_num, table_row_num, table_mark_num1 = self.table_mark_handle(text, is_table, table_mark_num, table_row_num)
                 # 获取每段话的标注
                 data_elem_list = re.findall(r'[【](.*?)[】]', paragraph.text)
-                if data_elem_list:
-                    for data_elem in data_elem_list:
-                        # 一行
-                        data_elem, data_elem_pd = data_elem, self.get_data_elem_pd(text, data_elem, is_table)
-                        if data_elem.endswith('井号'):
-                            data_elem_pd = data_elem_pd.replace('井', '')
-                        res_dict = {'base_info': '', 'data_elem': data_elem, 'data': data_elem_pd,
-                                    'title': '', 'position': head_index, 't': table_mark_num1, 'r': table_row_num}
-                        # 拆分局部构造名称
-                        if data_elem.endswith('构造.名称') and data_elem_pd:
-                            split_elem_list = self.split_structure_name(data_elem_pd)
-                            article_words.extend([j for i, j in split_elem_list])
-                            for min_elem, min_elem_pd in split_elem_list:
-                                res_dict = {'base_info': '', 'data_elem': min_elem, 'data': min_elem_pd,
-                                            'title': '', 'position': head_index, 't': table_mark_num1,
-                                            'r': table_row_num}
-                                result_list.append(res_dict)
-                        if res_dict == pre_res_dict:
-                            pass
-                        else:
-                            result_list.append(res_dict)
-                        pre_res_dict = res_dict
-                        # 获取井信息
-                        if not wells_info.get('buildingUnit') and data_elem.endswith('构造.名称'):
-                            wells_info['buildingUnit'] = data_elem_pd
-                        if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
-                            if not well_id:
-                                well_id = data_elem_pd
-                            wells_info['wells'] = well_id
+                if not data_elem_list:
+                    object_result_list = self.get_object_index_row(text, '盆地', '盆地==名称')
+                    result_list.extend(object_result_list)
+                    continue
+                for data_elem in data_elem_list:
+                    # 一行
+                    data_elem_pd = self.get_data_elem_pd(text, data_elem, is_table)
+                    if data_elem.endswith('井号'):
+                        data_elem_pd = data_elem_pd.replace('井', '')
+                    res_dict = self.index_row_dict(data_elem, data_elem_pd, '', head_index, table_mark_num1, table_row_num)
+                    special_indexing_list = self.special_indexing_handle(data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words)
+                    result_list.extend(special_indexing_list)
+                    if res_dict == pre_res_dict:
+                        pass
+                    else:
+                        result_list.append(res_dict)
+                    pre_res_dict = res_dict
+                    # 获取井信息
+                    well_id, wells_info = self.well_info_dict(0, wells_info, data_elem, data_elem_pd, well_id, file_id)
         if not well_id:
             raise Exception("well_id_not_found")
-        if not wells_info.get('wells'):
-            wells_info['wells'] = well_id
-        wells_info['fileid'] = str(file_id)
-        for key in ["basin", "buildingZone", "buildingUnit", "block"]:
-            if not wells_info.get(key, None):
-                wells_info[key] = ''
+        # 井信息
+        well_id, wells_info = self.well_info_dict(1, wells_info, '', '', well_id, file_id)
         # # 输出结果
-        # 为防止识别结果为空添加的井号标引
-        if len(result_list) < 1:
-            fix_dict = {'base_info': well_id, 'data_elem': IndexingPara.wells_elem, 'data': well_id,
-                        'title': str(file_id), 'position': -1, 't': '', 'r': ''}
-            result_list.append(fix_dict)
         # 确保有井号
-        result_list.insert(0, {'base_info': '', 'data_elem': IndexingPara.wells_elem,
-                               'data': well_id, 'title': '', 'position': -1, 't': '', 'r': ''})
+        fix_dict = self.index_row_dict(IndexingPara.wells_elem, well_id, str(file_id), -1, '', '')
+        result_list.insert(0, fix_dict)
         res = pd.DataFrame(result_list)
         res['base_info'] = well_id
         res['title'] = str(file_id)
@@ -132,7 +150,7 @@ class FourSignIndex(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    handler = FourSignIndex('./result_tagging6.docx')
+    handler = FourSignIndex(r'C:\Users\huzhe\Desktop\测试区块关系1_2_四标 (1).docx')
     a, art_type, article_words, wells_info = handler.indexing_main(1)
     print(a, art_type, article_words)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')

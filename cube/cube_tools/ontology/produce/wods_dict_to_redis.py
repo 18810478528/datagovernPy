@@ -74,11 +74,8 @@ class WordsToRedis(object):
         # 基础词
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) <= 3]
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
-        words_dict['。'] = 'jh'
-        words_dict['，'] = 'fh'
-        words_dict['、'] = 'a_'
-        words_dict['；'] = 'fh'
-        words_dict['：'] = 'fh'
+        words_dict['。'],  words_dict['，'], words_dict[','], words_dict['、'] = 'jh', 'fh', 'fh', 'a_'
+        words_dict['；'], words_dict[';'], words_dict['：'], words_dict[':'] = 'fh', 'fh', 'fh', 'fh'
         self.merge_dict('base_words', words_dict, 1)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']

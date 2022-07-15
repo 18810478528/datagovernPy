@@ -32,8 +32,6 @@ class FourSignTag(FourSignBaseFunc):
         mongo_obj = MongoDBOP()
         # 标注字典列表
         self.tag_dict_list = mongo_obj.get_to_dataframe(project_label_name, ['dataMeta'])
-        # 文章元数据
-        self.base_message_list = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
 
     def get_article_metadata(self):
         """对文章元数据进行处理
@@ -54,7 +52,7 @@ class FourSignTag(FourSignBaseFunc):
                 if not text or '$$$' in text:
                     continue
                 # 根据文章类型获取文章源数据
-                for word in self.base_message_list:
+                for word in IndexingPara.article_data_elem:
                     if word in text:
                         if word == '井号':
                             fix = IndexingPara.wells_elem

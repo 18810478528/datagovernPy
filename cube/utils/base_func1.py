@@ -1,3 +1,6 @@
+import jieba
+
+from config import BasePathConfig
 from .para import same_kind_score1, same_kind_score2, word_split, type_code_split, and_list, type_code_score
 
 
@@ -55,6 +58,18 @@ class TypeJudgment:
         return False
 
     @staticmethod
+    def is_all_chinese(string):
+        """检查整个字符串是否包含中文, for find_bt_words
+        :param string: 需要检查的字符串
+        :return: bool
+        """
+        for ch in string:
+            if u'\u4e00' <= ch <= u'\u9fff':
+                continue
+            return False
+        return True
+
+    @staticmethod
     def is_chinese1(string):
         """检查整个字符串是否包含中文, for SimpleOntology
         :param string: 需要检查的字符串
@@ -78,7 +93,7 @@ class TypeJudgment:
         for ch in string:
             if u'\u4e00' <= ch <= u'\u9fff':
                 return True
-            if ch in ['，', '。', '？', '！', '；', '：', '、']:
+            if ch in ['，', '。', '？', '！', '；', '：', '、', ',', ':']:
                 return True
         return False
 
@@ -160,5 +175,25 @@ class GetWordScore:
         return new_text
 
 
+class HeadingHandle:
+    @staticmethod
+    def heading_record(paragraph_style, heading_dict, text):
+        """标题记录
+        """
+        # 标题记录
+        if heading_dict:
+            heading_dict[paragraph_style] = text
+            heading_copy = heading_dict.copy()
+            for heading in heading_copy:
+                if heading > paragraph_style:
+                    del heading_dict[heading]
+        else:
+            heading_dict[paragraph_style] = text
+        return heading_dict
+
+
 type_judgment = TypeJudgment()
 get_score = GetWordScore()
+# jieba_dict_path = r'D:\work\code\v1.0-smart-data-govern-py\data\jieba_dict.txt'
+jieba_dict_path = BasePathConfig.data_path+'jieba_dict.txt'
+jieba_base_word = jieba.Tokenizer(dictionary=jieba_dict_path)

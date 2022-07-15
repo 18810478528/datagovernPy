@@ -1,6 +1,15 @@
 import re
 
-from cube.utils.para import type_code_split, word_split, combine_split
+from cube.utils.para import type_code_split, word_split, combine_split, special_split
+
+
+class IndexingPara:
+    default_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块==井==井筒.工程==钻井.工程'
+    wells_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块==井==井号'
+    key_name_list = [('坳陷', '盆地==一级.构造.单元'), ('凹陷', '盆地==一级.构造.单元==二级.构造.单元'),
+                     ('带', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元'),
+                     ('盘', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==局部.构造.单元'),
+                     ('块', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==区块')]
 
 
 class FourSignBaseFunc(object):
@@ -30,8 +39,8 @@ class FourSignBaseFunc(object):
         """
         去除字符串标点符号
         """
-        punctuation = '!,;:?"\'、，；./+_|opdbmsfh%j【】c'
-        text = re.sub(r'[{}]+'.format(punctuation), '', text)
+        punctuation = r'\./.*?\|\||[!,;:：?，；.%]'
+        text = re.sub(punctuation, '', text)
         return text.strip()
 
     @staticmethod
@@ -47,17 +56,16 @@ class FourSignBaseFunc(object):
     def get_well_id(text):
         """获取井号
         """
-        if re.search(r'\d井', text):
-            pass
-        else:
-            return ''
-        my_list = []
+        text = text.replace(special_split, '')
         text_split = text.split(word_split)
-        for i in text_split:
-            my_list.append(i.split(type_code_split)[0].replace('\n', '').replace('\t', '').replace(combine_split, ''))
-        res = ''.join(my_list).replace('钻井', '').replace('井史', '').replace('完井', '') \
-            .replace('地质', '').replace('总结', '').replace('报告', '').replace('技术', '').replace('井', '')
-        return res
+        pre_min_word, pre_min_type, well_id = '', '', ''
+        for word in text_split:
+            min_word, min_type = word.split(type_code_split)[0], word.split(type_code_split)[-1]
+            if min_word == '井' and pre_min_type == 'pd':
+                well_id = pre_min_word
+                break
+            pre_min_word, pre_min_type = min_word, min_type
+        return well_id
 
     @staticmethod
     def get_data_elem_pd(sentence, data_elem, is_table):
@@ -92,3 +100,16 @@ class FourSignBaseFunc(object):
                         return data.replace(combine_split, '')
         return ''
 
+    @staticmethod
+    def split_structure_name(building_unit):
+        """切分构造名称
+        """
+        elem_list = []
+        for split_key, key_val in IndexingPara.key_name_list:
+            building_unit_split = building_unit.split(split_key)
+            if building_unit_split:
+                val, building_unit = building_unit_split[0], building_unit_split[-1]
+                if len(building_unit_split) > 1:
+                    data_elem = '=='.join([key_val, '名称'])
+                    elem_list.append((data_elem, val+split_key))
+        return elem_list

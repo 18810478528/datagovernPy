@@ -1,10 +1,13 @@
 import os
 
+import jieba
 import numpy as np
 import pandas as pd
 
+from config import BasePathConfig
 from cube.database.mongo.base_func import MongoDBOP
 from cube.database.redis.base_func import RedisBaseOP
+from cube.utils.base_func1 import jieba_base_word
 from cube.utils.para import co_branch_split
 
 
@@ -32,11 +35,24 @@ class WordsToRedis(object):
         data.fillna('', inplace=True)
         self.data = data
         self.hash_name = 'words_dict'
-        
-    def merge_dict(self, dict_name, words_dict):
+
+    @staticmethod
+    def jieba_dict_txt(dict_name, words_dict):
+        """jieba字典
+        """
+        words_dict_str = '\n'.join(words_dict.keys())
+        txt_path = BasePathConfig.data_path+dict_name+'.txt'
+        with open(txt_path, 'w', encoding='utf-8') as f:
+            f.write(words_dict_str)
+        jieba.load_userdict(txt_path)
+        if dict_name == 'base_words':
+            jieba.del_word('井井')
+            jieba_base_word.load_userdict(txt_path)
+
+    def merge_dict(self, dict_name, words_dict, *args):
         """更新字典
         :param words_dict: 
-        :param dict_name: 
+        :param dict_name:
         :return: 
         """
         if self.co_label_name.startswith('CO_'):
@@ -48,6 +64,8 @@ class WordsToRedis(object):
                 old_words_dict = {}
         old_words_dict.update(words_dict)
         self.redis_obj.store_hash(self.hash_name, dict_name, old_words_dict)
+        if args:
+            self.jieba_dict_txt(dict_name, old_words_dict)
 
     def type_code_special(self):
         """类型代码，专用
@@ -61,7 +79,7 @@ class WordsToRedis(object):
         words_dict['、'] = 'a_'
         words_dict['；'] = 'fh'
         words_dict['：'] = 'fh'
-        self.merge_dict('base_words', words_dict)
+        self.merge_dict('base_words', words_dict, 1)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']
         words_dict = base_data.set_index(['concept'])['special'].to_dict()
@@ -69,7 +87,7 @@ class WordsToRedis(object):
         # 组合词
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) > 3]
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
-        self.merge_dict('combine_words', words_dict)
+        self.merge_dict('combine_words', words_dict, 1)
         del words_dict
         base_data = base_data[base_data['special'] == 'Y']
         words_dict = base_data.set_index(['concept'])['special'].to_dict()

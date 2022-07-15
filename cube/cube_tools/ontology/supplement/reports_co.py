@@ -1,3 +1,4 @@
+import re
 import time
 from datetime import datetime
 import random
@@ -8,6 +9,8 @@ from config import MongoDBConfig
 from cube.database.mongo.base_func import MongoDBOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import co_head, word_split, type_code_split, combine_split, special_split, type_code_dict, ontology_word_split
+
+match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
 
 
 class ReportsSupplementCO(object):
@@ -50,7 +53,6 @@ class ReportsSupplementCO(object):
         """获取一行本体的值
         """
         row_id = self.get_row_id()
-        condition = []
         # 获取概念
         para_words_len = len(para_words)
         # 如果para_words是1个词， concept为本体name该词
@@ -64,6 +66,7 @@ class ReportsSupplementCO(object):
             concept = ontology_word_split.join(
                 [word.split(type_code_split)[0].replace(combine_split, ontology_word_split) for word in
                  para_words])
+        concept = re.split(r':：', concept)[0]
         # 判断再本体中是否存在
         re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (name, name, name, name)
         exist_co = self.co_mongo_obj.get_some(self.co_label_name,
@@ -84,7 +87,7 @@ class ReportsSupplementCO(object):
         co_row = self.co_row_val(row_id, concept, type_code, name, condition, 'Y')
         return co_row
 
-    def normal_supplement(self, name, normal_context, s_words, is_table):
+    def normal_supplement(self, name, normal_context, is_table):
         """正文补充本体
         """
         normal_context = normal_context.replace('-&-', '，'+word_split)
@@ -141,20 +144,25 @@ class ReportsSupplementCO(object):
         # # 循环标题
         as_name = ''   # 标题作为识别结果
         for head_name, head_context in s_context.items():
+            head_context = re.split(r'pd\.\|\|井', head_context)[-1]
+            head_context = re.sub(match_brackets, '', head_context)
+            head_context = re.split('[:：]', head_context)[0]
             if head_name.startswith('Heading'):
                 # word_split切割标题
-                head_context_split = [i for i in head_context.split(word_split) if i]
+                head_context_split = [i for i in head_context.split(word_split) if i.split(type_code_split)[0]]
                 last_word = head_context_split[-1]
                 # 如果标题最后有标点符号
                 if last_word.endswith('fh') or last_word.endswith('jh'):
                     last_word = head_context_split[-2]
                     head_context_split = head_context_split[:-1]
                 last_type_code = last_word.split(type_code_split)[-1].replace(special_split, '')
-                type_code = 'po' if last_type_code in ['pp'] else last_type_code
                 # 将识别结果设置为 标题
                 name = ontology_word_split.join(
                     [word.split(type_code_split)[0].replace(combine_split, ontology_word_split)
                      for word in head_context_split])
+                type_code = 'po' if last_type_code in ['pp'] else last_type_code
+                if last_type_code in ['pp']:
+                    name = name+'.数据'
                 # 如果是短标题, 可以作为识别结果：标题切割小于等于2，且最后的词的词类型为['o_', 'po', 'v_', 'pm']
                 # 或者是表格的标题
                 if ((len(head_context_split) <= 2) and last_type_code in ['o_', 'po', 'v_', 'pm']) or is_table:
@@ -164,7 +172,8 @@ class ReportsSupplementCO(object):
                     else:
                         as_name = ontology_word_split.join([title_name, name])
                 # 看在本体中是否已经存在
-                re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (title_name, title_name, title_name, title_name)
+                # re_inherit = r'^%s$|^%s;.*|.*;%s;.*|.*;%s$' % (title_name, title_name, title_name, title_name)
+                re_inherit = r'..*?'
                 exist_co = self.co_mongo_obj.get_some(self.co_label_name,
                                                       {'concept': name, 'inherit': {'$regex': re_inherit}},
                                                       {'_id': 1}, 1)
@@ -175,7 +184,7 @@ class ReportsSupplementCO(object):
                 # 一行本体
                 row_id = self.get_row_id()
                 co_row = self.co_row_val(row_id, name, type_code, title_name, '', special_val)
-                if co_row:
+                if co_row and name not in ['地层', '构造']:
                     co_data.append(co_row)
                 title_name = name
         return co_data, as_name
@@ -212,12 +221,12 @@ class ReportsSupplementCO(object):
             if name == '无':
                 # 如果标题作为了本体，补充参数
                 if as_name:
-                    co_data = self.normal_supplement(as_name, normal_context, s_words, is_table)
+                    co_data = self.normal_supplement(as_name, normal_context, is_table)
                     if co_data:
                         supplement_co.extend(co_data)
             # 如果有识别结果，补充参数
             else:
-                co_data = self.normal_supplement(name, normal_context, s_words, is_table)
+                co_data = self.normal_supplement(name, normal_context, is_table)
                 if co_data:
                     supplement_co.extend(co_data)
         # 插入mongo
@@ -229,6 +238,5 @@ class ReportsSupplementCO(object):
 
 
 if __name__ == '__main__':
-    n_obj = ReportsSupplementCO('COZJ_10_9', 'be36add6f72948b3b429c57859815ef4_knowledge')
-    n_obj.report_supplement_co('abcde')
-
+    n_obj = ReportsSupplementCO('COZJ_11_2', 'abcd_knowledge')
+    n_obj.report_supplement_co('abcd')

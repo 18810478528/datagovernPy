@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import re
 
 from docx import Document
 
 from config import MongoDBConfig
 from cube.cube_tools.semantic_recognition.func import IdentifyBase
-from cube.cube_tools.semantic_recognition.semantic_ontology import SemanticWebRelated, FindOntology
+from cube.cube_tools.semantic_recognition.ontology_recognition import FindOntology
+from cube.cube_tools.semantic_recognition.semantic_recognition import SemanticWebRelated
 from cube.database.mongo.base_func import MongoDBOP
-from cube.utils.para import word_split
 
 
 class IdentifyKnowledge(IdentifyBase):
@@ -27,78 +28,75 @@ class IdentifyKnowledge(IdentifyBase):
         word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
-        normal_words, normal_list, pre_paragraph, heading_dict,  = [], [], '', {}     # 原文档基础词， 前一段内容
+        normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
         # 每段
         identify_res = []
-        table_mark = 0
+        table_mark, table_end, heading_ontology, heading_words = 0, 0, '', []
         title_modify = {'name': 'title'}  # 标题
+        have_heading, have_catalogue, have_wj = 0, 0, 0
         for paragraph in document.paragraphs:
             paragraph_style = paragraph.style.name
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            if re.search(r'\t\d', text):
+                continue
             # 遇到标题重新积累original_words
             if 'Heading' in paragraph_style:
-                normal_words, normal_list = [], []
-                if heading_dict:
-                    heading_dict[paragraph_style] = text
-                    heading_copy = heading_dict.copy()
-                    for heading in heading_copy:
-                        if heading > paragraph_style:
-                            del heading_dict[heading]
-                else:
-                    heading_dict[paragraph_style] = text
+                normal_words, normal_list, heading_words, heading_ontology, have_heading = [], [], [], '', 1
+                heading_dict, heading_words, heading_ontology = self.heading_handle(paragraph_style, heading_dict, text)
+            # 有目录的文章，直到遇到标题再识别
+            if text in ['目录./po.||', '目次./po.||']:
+                have_catalogue, identify_res = 1, []
+            if have_catalogue == 1 and have_heading == 0:
+                continue
             # 表格标记
             if text.startswith('$$$$'):
-                table_mark = 0
+                table_mark, table_end = 0, 1
             elif text.startswith('$$$'):
-                table_mark = 1
-                normal_words, normal_list = [], []
+                table_mark, normal_words, normal_list = 1, [], []
                 continue
             # 遇到正文
             if paragraph_style == 'Normal':
                 # 两段相同
-                if text == pre_paragraph:
+                if text == pre_paragraph and pre_heading_dict == heading_dict:
                     continue
                 if '$$$' in text:
                     pass
                 else:
-                    pre_paragraph = text
+                    pre_paragraph, pre_heading_dict = text, heading_dict.copy()
                 # 每句
                 has_ontology = 0   # 有无识别到本体
                 for sentence in text.split('。'):
-                    sentence_normal_words = self.get_text_words(sentence)
-                    normal_words.extend(sentence_normal_words)
-                    normal_words = list(set(normal_words))
-                    normal_list.append(sentence)
-                    heading_text = word_split.join(heading_dict.values())
-                    heading_words = self.get_text_words(heading_text)
-                    # 语义网识别相关点
-                    original_words = {'heading': heading_words, 'normal': normal_words}
-                    if table_mark == 1:
-                        continue
-                    real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words)
-                    # 如果识别成功，去找本体
-                    if real_words and center_words:
-                        heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                        ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words)
-                        if ontology_res:
-                            # 保存到mongo
-                            data_modify = dict()
-                            data_modify['name'] = ontology_res[0][0]
-                            s_context_dict = heading_dict.copy()
-                            s_context_dict["Normal"] = '-&-'.join(normal_list)
-                            data_modify['s_context'] = s_context_dict
-                            data_modify['s_words'] = [i for i in s_words.keys()]
-                            data_modify['insert_context'] = []
-                            identify_res.append(data_modify)
-                            has_ontology = 1
-                            # 清空正文
-                            normal_words, normal_list = [], []
-                            # print(s_context_dict)
-                            # print('中心点===', center_words)
-                            # print('原文===', real_words)
-                            # print('本体===', ontology_res)
-                            # print('本体包含===', s_words)
-                            # print('===============================')
+                    ontology_res, s_words = [], {}
+                    normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list)
+                    if heading_ontology and sentence and table_end:
+                        ontology_res, s_words = [(heading_ontology, 20)], {heading_ontology: 1}
+                    else:
+                        # 语义网识别相关点
+                        original_words = {'heading': heading_words, 'normal': normal_words}
+                        if table_mark == 1:
+                            continue
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
+                        # 如果识别成功，去找本体
+                        if real_words and center_words:
+                            heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
+                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
+                    if ontology_res:
+                        # 保存到mongo
+                        data_modify = dict()
+                        data_modify['name'] = ontology_res[0][0]
+                        s_context_dict = heading_dict.copy()
+                        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
+                            normal_list.append('$$$$./pd.||')
+                        s_context_dict["Normal"] = '-&-'.join(normal_list)
+                        data_modify['s_context'] = s_context_dict
+                        data_modify['s_words'] = [i for i in s_words.keys()]
+                        data_modify['insert_context'] = []
+                        identify_res.append(data_modify)
+                        has_ontology = 1
+                        # 清空正文
+                        normal_words, normal_list = [], []
+                if table_end:
+                    table_end = 0
                 # 没有找到本体的的情况
                 if (text.startswith('$$$$') and has_ontology == 0) or \
                         (normal_list and has_ontology == 0 and
@@ -110,6 +108,8 @@ class IdentifyKnowledge(IdentifyBase):
                         data_modify = dict()
                         data_modify['name'] = '无'
                         s_context_dict = heading_dict.copy()
+                        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
+                            normal_list.append('$$$$./pd.||')
                         s_context_dict["Normal"] = '-&-'.join(normal_list)
                         data_modify['s_context'] = s_context_dict
                         data_modify['s_words'] = []
@@ -124,8 +124,8 @@ class IdentifyKnowledge(IdentifyBase):
                     normal_words, normal_list = [], []
             elif paragraph_style == 'Title':
                 if '完井' in text:
-                    title_modify['s_words'] = ['完井.报告']
-                else:
+                    title_modify['s_words'], have_wj = ['完井.地质.总结'], 1
+                elif have_wj == 0:
                     title_modify['s_words'] = ['钻井.井史']
         identify_res.append(title_modify)
         # 保存到mongo
@@ -138,4 +138,5 @@ class IdentifyKnowledge(IdentifyBase):
 
 if __name__ == '__main__':
     recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
+

@@ -6,6 +6,7 @@ update: HuZhe: 2022/05/12
 """
 import re
 
+from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.docx_pretreatment.func import FormExtractionFunc
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.database.redis.base_func import RedisBaseOP
@@ -17,7 +18,6 @@ match_start_num = re.compile(r'^\d*[.]\d*')
 match_fh = re.compile(r"[。！!?？]")
 match_num = re.compile(u"[0-9]")
 match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
-default_table_head = ['设计', '实际', '井底地层']
 
 
 class FormExtraction(FormExtractionFunc):
@@ -37,7 +37,7 @@ class FormExtraction(FormExtractionFunc):
         if not table_content or have_fh:
             return
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
-        if (table_content in default_table_head) or 'θ' in table_content:
+        if (table_content in BaseConstant.default_table_head) or 'θ' in table_content:
             table_head = 0
         elif serial_start.match(table_content) and have_chinese:
             if match_start_num.match(table_content):
@@ -57,8 +57,8 @@ class FormExtraction(FormExtractionFunc):
                 brackets_val = table_content1[-1]
                 brackets_have_chinese = TypeJudgment.is_chinese(brackets_val)
                 table_content = re.sub(match_brackets, '', table_content)
-                if brackets_val and (('/' in brackets_val) or (not brackets_have_chinese) or (
-                        self.unit_words.get(brackets_val, None))):
+                if brackets_val and (brackets_val not in BaseConstant.brackets_val_not_unit) and \
+                        (('/' in brackets_val) or (not brackets_have_chinese) or (self.unit_words.get(brackets_val, None))):
                     table_unit, table_head = brackets_val, 0
                     # 如果该单元格只有单位
                     if table_content == '':
@@ -119,7 +119,7 @@ class FormExtraction(FormExtractionFunc):
         pre_row = None
         for index, row in enumerate(table_output):
             row_head_len = len([i for i in row if i[1] == 0])
-            for table_cell in row:
+            for cell_index, table_cell in enumerate(row):
                 cell_content, cell_head, cell_unit = table_cell[0], table_cell[1], table_cell[7]
                 # 该行表头数超过2，则该行所有单元格都赋值为表头
                 if not cell_content or TypeJudgment.is_chinese(cell_content) == 0:
@@ -137,7 +137,11 @@ class FormExtraction(FormExtractionFunc):
                             cell_unit = pre_row_cell[7] if pre_row_cell[7] else cell_unit
                             break
                 table_cell[0], table_cell[1], table_cell[7] = cell_content, cell_head, cell_unit
-                self.y_header(table_cell, pre_row)
+                try:
+                    next_cell = row[cell_index+1]
+                except:
+                    next_cell = None
+                self.y_header(table_cell, next_cell, pre_row)
             pre_row = row
         # # 输出
         have_pd_str, only_head_str = self.output_result(table_output)
@@ -183,27 +187,26 @@ class FormExtraction(FormExtractionFunc):
         pre_row = None
         for row in table_output:
             pre_cell = None
-            for table_cell in row:
+            for cell_index, table_cell in enumerate(row):
                 self.x_header(table_cell, pre_cell)
-                self.y_header(table_cell, pre_row)
+                try:
+                    next_cell = row[cell_index+1]
+                except:
+                    next_cell = None
+                self.y_header(table_cell, next_cell, pre_row)
                 pre_cell = table_cell
             pre_row = row
         have_pd_str, only_head_str = self.output_result(table_output)
         return have_pd_str, only_head_str
 
-    def convert_table_to_text(self, table_block):
+    def convert_table_to_text(self, table_block, table_title):
         """表格处理main函数
         :param table_block:
+        :param table_title: 当前标题
         :return:
         """
-        old_table = []
-        # 按行读取表格
-        for row in table_block.rows[:]:
-            try:
-                row_content = [cell.text for cell in row.cells[:]]
-            except:
-                continue
-            old_table.append(row_content)
+        # 读取表格内容
+        old_table = self.get_table_raw_data(table_block, table_title)
         # 把整体的表格进行合并
         merge_list = self.table_merge_cell(old_table)
         # 拆分表格
@@ -216,6 +219,10 @@ class FormExtraction(FormExtractionFunc):
                     self.measuring_unit(table_cell)
             # 行列数
             row_num, cols_num, table_output_new = self.count_cols_number(table_output)
+            # 提取表格中的标题
+            table_heading = ''
+            if cols_num > 2 and row_num > 1:
+                table_heading = self.extract_table_heading(table_output)
             # 如果表格只有两列
             if cols_num == 2:
                 table_output_new = self.tow_cols_table(table_output_new)
@@ -243,6 +250,11 @@ class FormExtraction(FormExtractionFunc):
                 else:
                     # 复杂表
                     have_pd_str, only_head_str = self.no_dimensional_table(table_output)
+            if table_heading:
+                have_pd_str = have_pd_str.replace(table_heading, '')
+                have_pd_list.append('&&'+table_heading)
+                only_head_str = only_head_str.replace(table_heading, '')
+                only_head_list.append('&&'+table_heading)
             have_pd_list.append(have_pd_str)
             only_head_list.append(only_head_str)
-        return ''.join(have_pd_list), '，'.join(only_head_list)
+        return have_pd_list, only_head_list

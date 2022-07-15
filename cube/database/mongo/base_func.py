@@ -1,5 +1,5 @@
-import pymongo
 import pandas as pd
+from pymongo import MongoClient
 
 from config import MongoDBConfig
 
@@ -8,11 +8,12 @@ class MongoDBOP(object):
     """mongo操作
     """
     def __init__(self, *args):
-        url = "mongodb://{0}:{1}@{2}:{3}/".format(MongoDBConfig.user, MongoDBConfig.pwd,
-                                                  MongoDBConfig.host, MongoDBConfig.port)
-        self.client = pymongo.MongoClient(url)
         db_name = args[0] if args else MongoDBConfig.db
-        self.db = self.client[db_name]
+        user_name = MongoDBConfig.user1 if args else MongoDBConfig.user
+        pwd = MongoDBConfig.pwd1 if args else MongoDBConfig.pwd
+        client = MongoClient(MongoDBConfig.host, int(MongoDBConfig.port))
+        self.db = client[db_name]
+        self.db.authenticate(user_name, pwd, mechanism='SCRAM-SHA-1')
 
     def delete_collection_all(self, collection_name):
         """删除集合的所有内容

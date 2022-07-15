@@ -15,7 +15,7 @@ class SegMarkPD(object):
         :return:
         """
         sentence_words = [i.replace(special_split, '') for i in sentence.split(word_split) if i]
-        if 'pp' in sentence and (re.search(r'[(].*[)]\.\/pd', sentence) or 'pd' not in sentence):
+        if 'pp' in sentence and (re.search(r'[(].*[)]\./pd', sentence) or 'pd' not in sentence):
             if 2 <= len(sentence_words) <= 3:
                 if sentence_words[-1].split(type_code_split)[-1] == 'pp' or\
                         sentence_words[-2].split(type_code_split)[-1] == 'pp':
@@ -32,33 +32,44 @@ class SegMarkPD(object):
         :param paragraph:
         :return:
         """
-        pattern = re.compile(r'[，。？！；：]\./(fh|jh)')
-        pd_str = type_code_split+'pd'+word_split
-        pre_sentence_is_para = 0   # 前一小句是参数
-        for sentence in re.split(pattern, paragraph):
-            if sentence in [word_split, 'jh', 'fh']:
-                continue
-            # 如果参数单独占一小句
-            if self.judge_is_para_sentence(sentence):
-                pre_sentence_is_para = 1
-                continue
-            # 如果上一小句是参数，而且当前句不是参数
-            if pre_sentence_is_para == 1 and 'pp' not in sentence:
-                new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
-                new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
-                paragraph = paragraph.replace(sentence, new_sentence)
-                pre_sentence_is_para = 0
-                continue
-            # 如果一句话里有一个pp
-            if 'pp' in sentence and sentence.count('pp') == 1:
-                pd_sentence = sentence.split('pp')[-1]
-                new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
-                if new_pd_sentence == word_split:
+        pattern = re.compile(r'[。？！；]\./(fh|jh)')
+        pattern1 = re.compile(r'\./fh')
+        for jh_sentence in re.split(pattern, paragraph):
+            pd_str, pre_sentence_is_para = type_code_split + 'pd' + word_split, 0  # 前一小句是参数
+            for sentence in re.split(pattern1, jh_sentence):
+                # 结尾是否是冒号
+                is_mao = 0
+                if re.match(r'.*[,，:：]$', sentence):
+                    if sentence and sentence[-1] in [':', '：']:
+                        is_mao = 1
+                    sentence = sentence[:-1]
+                if sentence in [word_split, 'jh', 'fh', '']:
                     continue
-                new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
-                new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
-                paragraph = paragraph.replace(sentence, new_sentence)
-            pre_sentence_is_para = 0
+                # 如果参数单独占一小句
+                if self.judge_is_para_sentence(sentence):
+                    pre_sentence_is_para = 1
+                    continue
+                # 如果上一小句是参数，而且当前句不是参数
+                if pre_sentence_is_para == 1 and 'pp' not in sentence:
+                    new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
+                    new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
+                    paragraph = paragraph.replace(sentence, new_sentence)
+                    pre_sentence_is_para = 0
+                    continue
+                # 如果一句话里有一个pp
+                if 'pp' in sentence and sentence.count('pp') == 1:
+                    pd_sentence = sentence.split('pp')[-1]
+                    new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
+                    if new_pd_sentence == word_split:
+                        continue
+                    new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
+                    new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
+                    paragraph = paragraph.replace(sentence, new_sentence)
+                if is_mao:
+                    pre_sentence_is_para = 1
+                else:
+                    pre_sentence_is_para = 0
+        paragraph = self.handle_pd_combine(paragraph)
         return paragraph
 
     @staticmethod
@@ -79,6 +90,33 @@ class SegMarkPD(object):
         # print(paragraph)
         return paragraph
 
+    @staticmethod
+    def handle_pd_combine(text):
+        """合并数据
+        """
+        pre_min_word, pre_type_code = '', ''
+        new_words, text_split = [], [i for i in text.split(word_split)]
+        text_len = len(text_split)
+        for index, word in enumerate(text_split):
+            min_word_split = word.split(type_code_split)
+            min_word, type_code = min_word_split[0], min_word_split[-1]
+            # 紧挨的pd、t_合并
+            if pre_type_code in ['pd', 't_'] and type_code in ['pd', 't_']:
+                new_words.pop()
+                word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
+            # a_的前后都是pd或t_
+            elif index < text_len-1 and type_code == 'a_' and pre_type_code in ['pd', 't_'] \
+                    and text_split[index+1].split(type_code_split)[-1] in ['pd', 't_']:
+                new_words.pop()
+                min_word = pre_min_word + min_word
+                word, type_code = min_word+'./pd', 'pd'
+                new_words.append(word)
+            else:
+                new_words.append(word)
+            pre_min_word, pre_type_code = min_word, type_code
+        return word_split.join(new_words)
+
     def docx_seg_mark_pd(self, mark_file):
         """mark文档标注数据
         :return: 保存标注文件
@@ -91,9 +129,11 @@ class SegMarkPD(object):
         # document = Document(mark_file)
         for paragraph in document.paragraphs:
             style_name = paragraph.style.name
-            if 'Heading' in style_name or 'Title' in style_name:
-                continue
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            if 'Heading' in style_name or 'Title' in style_name:
+                cx_text = self.handle_pd_combine(text)
+                paragraph.text = cx_text
+                continue
             if '--' in text and '/=' in text:
                 text = text.replace('--./fh.||', '--').replace('/=./pd.||', '/=')
                 text = re.sub(r'[(（《].*?[）》)]\./pd|[(（《].*?[）》)]', '', text)
@@ -101,80 +141,18 @@ class SegMarkPD(object):
             else:
                 text = re.sub(r'[(（《].*?[）》)]\./pd', '', text)
                 cx_text = self.paragraph_seg_mark_pd(text)
-                # paragraph.text = cx_text
-                # 解决参数独占一小句问题
-                if ':' or '：' in cx_text and './pp' not in cx_text and './t_' not in cx_text:
-                    my_list = []
-                    my_str = ''
-                    cx_sp = cx_text.split('||')
-                    for sp in cx_sp:
-                        sp_2 = sp.split('./')[0]
-                        my_list.append(sp_2)
-                    cx_text = ''.join(my_list)
-                    cx_text = cx_text.replace(':', './pp.||').replace('，', './pd.||，./fh.||')
             paragraph.text = cx_text
-            # paragraph.text = self.fix_date(paragraph.text)
-            if self.fix_date(paragraph.text):
-                paragraph.text = self.fix_date(paragraph.text)
-            else:
-                paragraph.text = cx_text
-            # print(paragraph.text)
-        output = BytesIO()
         # document.save('4565.docx')
+        output = BytesIO()
         document.save(output)
         output.seek(0)
         save_bytes = output.getvalue()
         remote_file_id = fast_obj.upload_buffer(save_bytes, suffix)
         return remote_file_id
 
-    def fix_date(self, text):
-        """
-        :param text:
-        :return:
-        """
-        # 非贪婪模式匹配
-        pattern = re.compile(r'../pd.\|\|../t_.\|\|')
-        matches = pattern.findall(text)
-        pattern_ = re.compile(r"./t_.*?./pd")
-        res = ''
-        # 针对匹配结果进行替换
-        if matches:
-            for item in matches:
-                new_res = item.replace('./t_', '').replace('.||', '').replace('./pd', '')
-                if item in matches[-1]:
-                    new_res = new_res + item[-7:]
-                res = text.replace(item, new_res, 1)
-                text = res.replace(item, new_res, 1)
-            # print(res)
-            matches_ = pattern_.findall(res)
-            # 特殊情况替换处理
-            if matches_:
-                # res = te
-                for item in matches_:
-                    if './' not in item.replace('./pd', '').replace('./t_', ''):
-                        item_res = item.replace('./t_', '').replace('.||', '')
-                        res = res.replace(item, item_res)
-                # print(res)
-                return res
-            else:
-                # print(res)
-                return res
-        # 两个挨着的pd情况处理
-        pattern__ = re.compile(r"./pd.*?./pd")
-        matches__ = pattern__.findall(text)
-        # 特殊情况替换处理
-        if matches__:
-            # print(matches__)
-            res = text
-            for item in matches__:
-                if './' not in item.replace('./pd', ''):
-                    item_res = item.replace('./pd', '').replace('.||', '') + item[-4:]
-                    res = res.replace(item, item_res)
-            # print(res)
-            return res
-
 
 if __name__ == '__main__':
-    mark_file = '123.docx'
+    mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    seg_obj.docx_seg_mark_pd(mark_file)
+    b = seg_obj.docx_seg_mark_pd(mark_file)
+    print(b)

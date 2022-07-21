@@ -25,10 +25,11 @@ class SemanticPara:
     special_title_words = ['日志', '日数据', '月志', '月数据']
     ontology_key_words = [('地层.分层.数据', ['地层', '岩性']), ('设备', ['设备', '情况']), ('井口.装置', ['井口', ' 装置']),
                           ('钻具.组合', ['钻具', '组合']), ('钻具.检查', ['钻具.%检查']), ('钻时.数据', ['钻时', '录井']),
-                          ('钻井液', ['钻井液', '性能', '分段']), ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据']),
-                          ('全烃.异常.数据表', ['全烃.%异常']), ('电缆.重复.测试.数据表', ['电缆', '重复'])]
+                          ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据']), ('全烃.异常.数据表', ['全烃.%异常']),
+                          ('电缆.重复.测试.数据表', ['电缆', '重复'])]
     semantic_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构'])]
     # ontology_key_words = []
+    common_base_words = ['基础', '基本', '数据']
 
 
 class IdentifyBase(object):
@@ -186,7 +187,7 @@ class FindOntologyBase(object):
         return False
 
     @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words, center_words, table_end):
+    def get_inherit_score(normal_words_len, inherit_original_dict, head_words, center_words, table_end, *args):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
@@ -194,12 +195,14 @@ class FindOntologyBase(object):
         head_words_len = len(head_words)
         center_words = {k: v for k, v in center_words}
         center_keys = center_words.keys()
+        # 个数必须大于等于4，如果是表格且原词小于6,则必须大于等于3
+        min_contain_num = SemanticPara.min_contain_num
+        if table_end and 3 <= normal_words_len < 6:
+            min_contain_num = 3
+        elif args and normal_words_len > 10:
+            min_contain_num = normal_words_len/2
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())
-            # 个数必须大于4，如果是表格且原词小于6
-            min_contain_num = SemanticPara.min_contain_num
-            if table_end and 3 <= original_len < 6:
-                min_contain_num = 3
             if original_len < min_contain_num:
                 continue
             # 必须有一个专业词
@@ -211,11 +214,12 @@ class FindOntologyBase(object):
             for i in original:
                 if i in head_words:
                     original_score += round(
-                        SemanticPara.origin_is_head_score * (head_words.index(i) + 1 / head_words_len), 3)
-            # 本体中有标题里的词+；本体中有中心词里的词+
+                        SemanticPara.origin_is_head_score * ((head_words.index(i) + 1) / head_words_len), 3)
+            # 本体中有中心词里的词+；本体中有标题里的词+
             for min_word in word.split(ontology_word_split):
-                if min_word in center_keys:
-                    original_score += round(120 * center_words.get(min_word), 3)
+                if (min_word in center_keys) or (min_word in head_words):
+                    # original_score += round(120 * center_words.get(min_word), 3)
+                    original_score += SemanticPara.origin_is_head_score
             res_dict[word] = round(original_score, 2)
         res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         return res

@@ -21,18 +21,18 @@ class SemanticWebRelated(SemanticWebBase):
         self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
         self.graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
 
-    def get_real_words(self, words, table_end):
+    def get_real_words(self, words, heading_words, table_end):
         """获取上语义网的词
         """
         # 在语义网上的点和重度，并排序
         real_words = {}
         for word in words:
-            major = self.major_dict.get(word, None)
-            # 重度>0,重度<0但词性是pp
-            if major:
-                if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['a_'])
-                                      or (self.base_dict.get(word, '') in ['pp', 't_'])):
-                    real_words[word] = major
+            major, word_type_code = self.major_dict.get(word, None), self.base_dict.get(word, '')
+            # 重度>0,重度<0但词性是pp, 或在标题里但不
+            if major and len(word) > 1 and word_type_code not in ['a_'] and \
+                    (major > 0 or (word_type_code in ['pp', 't_']) or
+                     (word in heading_words and word not in SemanticPara.common_base_words)):
+                real_words[word] = major
         # 必须有至少5个词去， 如果是表格且词<=6, 3个词一组
         combination_len = SemanticPara.array_combination_len
         if table_end and len(real_words.keys()) <= 6:
@@ -116,7 +116,7 @@ class SemanticWebRelated(SemanticWebBase):
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
-        real_words, real_words_array, semantic_words_len = self.get_real_words(words, table_end)
+        real_words, real_words_array, semantic_words_len = self.get_real_words(words, heading_words, table_end)
         # 有特殊标题，特别处理
         center_words = self.special_heading_handle(heading_words)
         if real_words is None:

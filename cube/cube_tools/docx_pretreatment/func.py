@@ -6,12 +6,18 @@ import itertools
 import pandas as pd
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
+from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.utils.base_func1 import TypeJudgment
 
 
 class FormExtractionFunc(object):
     """表格加工处理基础函数
     """
+    def __init__(self):
+        self.paragraph_seg_mark = SegMark()
+        redis_obj = self.paragraph_seg_mark.words_dict_obj
+        self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+
     @staticmethod
     def row_col_merge(row_col, *args):
         """
@@ -80,6 +86,11 @@ class FormExtractionFunc(object):
                 content = pd1.iloc[i, j]  # 一个内容
                 if content is None:
                     continue
+                # 解决 油气显示统计\n米/层 的问题
+                last_row_word = content.split('\n')[-1]
+                if self.unit_words.get(last_row_word, None):
+                    content = content.replace(last_row_word, '，'+last_row_word)
+                # 替换空格和空行
                 content = re.sub('[\\u3000\n]', '', content)
                 content = content.replace(' ', '')
                 # 分别获取 [x方向下标列表]、[y方向下标列表]

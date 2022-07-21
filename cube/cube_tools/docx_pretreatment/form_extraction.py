@@ -8,8 +8,6 @@ import re
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.docx_pretreatment.func import FormExtractionFunc
-from cube.cube_tools.seg_mark.seg_mark import SegMark
-from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import word_split, special_split
 
@@ -21,10 +19,10 @@ match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
 
 
 class FormExtraction(FormExtractionFunc):
+    """表格加工抽取
+    """
     def __init__(self):
-        redis_obj = RedisBaseOP()
-        self.paragraph_seg_mark = SegMark()
-        self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+        super().__init__()
 
     def measuring_unit(self, table_cell):
         """

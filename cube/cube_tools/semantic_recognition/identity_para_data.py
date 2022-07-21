@@ -68,6 +68,8 @@ class IdentifyParaData(IdentifyBase):
                 # 每句
                 has_ontology = 0  # 有无识别到本体
                 for sentence in text.split('。'):
+                    if not sentence:
+                        continue
                     ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
                     if heading_ontology and sentence and table_end:
@@ -75,13 +77,15 @@ class IdentifyParaData(IdentifyBase):
                     else:
                         # 语义网识别相关点
                         original_words = {'heading': heading_words, 'normal': normal_words}
-                        if table_mark == 1:
+                        if table_mark == 1 or len(normal_words) < 3:
                             continue
                         real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
-                            heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
+                            # heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
+                            heading_words = [i for i in heading_words if i in [k[0] for k in real_words]]
+                            normal_words_len = len(normal_words)
+                            ontology_res, s_words = ontology_obj.find_ontology(normal_words_len, real_words, center_words, heading_words, table_end)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()
@@ -116,5 +120,5 @@ class IdentifyParaData(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyParaData('COZJ_SGN_11_2_2', 'COZJ_11_2')
+    recognition_obj = IdentifyParaData('COZJ_SGN_11_6_H', 'COZJ_11_6_H')
     recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')

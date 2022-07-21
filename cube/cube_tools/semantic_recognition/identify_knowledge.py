@@ -78,8 +78,10 @@ class IdentifyKnowledge(IdentifyBase):
                         real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
-                            heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
+                            # heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
+                            heading_words = [i for i in heading_words if i in [k[0] for k in real_words]]
+                            normal_words_len = len(normal_words)
+                            ontology_res, s_words = ontology_obj.find_ontology(normal_words_len, real_words, center_words, heading_words, table_end, 1)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()
@@ -101,7 +103,7 @@ class IdentifyKnowledge(IdentifyBase):
                 if (text.startswith('$$$$') and has_ontology == 0) or \
                         (normal_list and has_ontology == 0 and
                          (table_mark == 0 and (len(normal_words) > 8 and len(text) > 140))):
-                    if normal_list == ['$$$$./pd.||']:
+                    if normal_list == ['$$$$./pd.||'] or len(normal_words) < 3:
                         pass
                     else:
                         # 保存到mongo
@@ -137,6 +139,6 @@ class IdentifyKnowledge(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
+    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_6_H', 'COZJ_11_6_H')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告_test100_知识点标注.docx', 'abcd')
 

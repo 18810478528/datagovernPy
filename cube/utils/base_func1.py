@@ -160,7 +160,6 @@ class GetWordScore:
         :param text: 标注文本
         :return: 重度标注文本
         """
-
         new_text = ''
         words = text.split(word_split)
         for word in words:
@@ -194,6 +193,6 @@ class HeadingHandle:
 
 type_judgment = TypeJudgment()
 get_score = GetWordScore()
-# jieba_dict_path = r'D:\work\code\v1.0-smart-data-govern-py\data\jieba_dict.txt'
-jieba_dict_path = BasePathConfig.data_path+'jieba_dict.txt'
+jieba_dict_path = r'D:\work\code\v1.0-smart-data-govern-py\data\jieba_dict.txt'
+# jieba_dict_path = BasePathConfig.data_path+'jieba_dict.txt'
 jieba_base_word = jieba.Tokenizer(dictionary=jieba_dict_path)

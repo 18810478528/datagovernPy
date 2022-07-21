@@ -22,14 +22,14 @@ class SegMark(object):
     def __init__(self):
         self.words_none = []  # 词库中没有的词
         # 加载词库
-        words_dict_obj = RedisBaseOP()
-        self.words_dict = words_dict_obj.get_hash('words_dict', 'base_words')
-        self.special_words_dict = words_dict_obj.get_hash('words_dict', 'base_special_words')
-        self.combine_words_dict = words_dict_obj.get_hash('words_dict', 'combine_words')
-        self.combine_special_words_dict = words_dict_obj.get_hash('words_dict', 'combine_special_words')
-        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
-        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\combine_words.txt')
-        # jieba_base_word.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
+        self.words_dict_obj = RedisBaseOP()
+        self.words_dict = self.words_dict_obj.get_hash('words_dict', 'base_words')
+        self.special_words_dict = self.words_dict_obj.get_hash('words_dict', 'base_special_words')
+        self.combine_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_words')
+        self.combine_special_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_special_words')
+        jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
+        jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\combine_words.txt')
+        jieba_base_word.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
 
     def record_none_words(self, try_word, text):
         """记录不存在值
@@ -74,9 +74,17 @@ class SegMark(object):
         :param seg_type: 0：组合词分词， 剩余词分词
         :return: 标注好词性的文本
         """
-        # 设置长词最大长度
         cx_text, pre_cx = '', ''
-        for try_word in jieba_base_word.cut(text):
+        # 4个字的特殊处理
+        try_word_list = jieba_base_word.lcut(text)
+        for index, word in enumerate(try_word_list):
+            if index > 0 and len(word) == 1 and type_judgment.is_chinese2(word) and len(try_word_list[index-1]) == 3:
+                pre_word = try_word_list[index-1]
+                first_word, second_word = pre_word[:2], pre_word[-1]+word
+                if self.words_dict.get(second_word, None) and self.words_dict.get(first_word):
+                    try_word_list[index-1], try_word_list[index] = first_word, second_word
+        # 循环标注
+        for try_word in try_word_list:
             if not try_word:
                 continue
             # 如果词库里有词性则加标注

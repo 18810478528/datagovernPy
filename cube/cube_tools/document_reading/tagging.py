@@ -70,13 +70,13 @@ class FourSignTag(FourSignBaseFunc):
         pre_data_elem_list, data_elem = [], self.tag_dict_list
         for i in range(1, len(pp_list) + 1):
             pp_word = '.'.join([i.split(type_code_split)[0] for i in pp_list[-i:] if i]).replace(combine_split, '.')
-            pp_word = r'[.=]{1,2}'.join(pp_word.split('.'))
+            pp_word = r'[.=]{0,2}'.join(pp_word.split('.'))
             if '==' in center:
                 center_re = center
                 re_str = r'%s==[^=]*%s$' % (center_re, pp_word)
             else:
-                center_re = r'[.=]{1,2}'.join(center.split('.'))
-                re_str = r'%s[.=]{1,2}.*%s$' % (center_re, pp_word)
+                center_re = r'[.=]{0,2}'.join(center.split('.'))
+                re_str = r'%s[.=]{0,2}.*%s$' % (center_re, pp_word)
             data_elem = data_elem[data_elem.dataMeta.str.contains(re_str, regex=True)]
             data_elem_list = data_elem['dataMeta'].to_list()
             if len(data_elem_list) == 1:

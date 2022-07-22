@@ -134,6 +134,7 @@ class FourSignTag(FourSignBaseFunc):
         if not text or '$$$' in text:
             return text
         none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
+        none_pd_sentence = '-&-./jh.||'.join([i for i in none_pd_sentence.split('。./jh.||') if i])
         identify_dict = None
         for item in identify_dict_list:
             if heading_dict == item['head'] and none_pd_sentence in item['normal']:
@@ -212,5 +213,5 @@ class FourSignTag(FourSignBaseFunc):
 if __name__ == '__main__':
     docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
     major = FourSignTag(docx_path, 'COZJ_11_6_H_Project_1_0_tagging')
-    major.tagging_main('6d3449c8ed944ed49dc514b5d52962ce_para')
+    major.tagging_main('abcd_para')
     # major.get_date()

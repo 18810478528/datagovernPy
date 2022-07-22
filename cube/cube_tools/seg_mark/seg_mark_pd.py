@@ -34,6 +34,7 @@ class SegMarkPD(object):
         """
         pattern = re.compile(r'[。？！；]\./(fh|jh)')
         pattern1 = re.compile(r'\./fh')
+        pattern2 = re.compile(r'pp.{0,2}\.\|\|.{1,2}\./a_')
         for jh_sentence in re.split(pattern, paragraph):
             pd_str, pre_sentence_is_para = type_code_split + 'pd' + word_split, 0  # 前一小句是参数
             for sentence in re.split(pattern1, jh_sentence):
@@ -56,10 +57,15 @@ class SegMarkPD(object):
                     paragraph = paragraph.replace(sentence, new_sentence)
                     pre_sentence_is_para = 0
                     continue
+                # 如果有pp+a_的情况
+                pd_sentence = None
+                if re.search(pattern2, sentence):
+                    pd_sentence = re.split(pattern2, sentence)[-1]
                 # 如果一句话里有一个pp
-                if 'pp' in sentence and sentence.count('pp') == 1:
+                elif 'pp' in sentence and sentence.count('pp') == 1:
                     pd_sentence = sentence.split('pp')[-1]
-                    new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
+                if pd_sentence:
+                    new_pd_sentence = re.sub(r'\./..|\.%', '', pd_sentence.replace(special_split, ''))
                     if new_pd_sentence == word_split:
                         continue
                     new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
@@ -154,5 +160,6 @@ class SegMarkPD(object):
 if __name__ == '__main__':
     mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    b = seg_obj.docx_seg_mark_pd(mark_file)
+    a = '构造.%位置./pp.+.||为./a_.||济./pd.||阳./pd.||坳陷./o_.+.||东./pd.||营./pd.||凹陷./o_.+.||坨./pd.||-./pd.||胜./pd.||-./pd.||永./pd.||断裂.%构造带./po.+'
+    b = seg_obj.paragraph_seg_mark_pd(a)
     print(b)

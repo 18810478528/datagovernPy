@@ -47,7 +47,7 @@ class WordsToRedis(object):
             for word in words_dict.keys():
                 is_speial = self.base_special_words.get(word, None)
                 if len(word) == 2 and is_speial:
-                    word += ' 20000'
+                    word += ' 200'
                 words.append(word)
             words_dict_str = '\n'.join(words)
         else:

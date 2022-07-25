@@ -13,8 +13,7 @@ class CODeconstruct(COSegMarkDG):
     """概念本体用基础词拆解
     """
     def __init__(self):
-        super(CODeconstruct, self).__init__('seg')
-        self.combine_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_words')
+        super().__init__('seg')
 
     @staticmethod
     def replace_handle(str_val):
@@ -93,7 +92,8 @@ class CODeconstruct(COSegMarkDG):
                     # 三个字提取
                     elif seg_len == 1 and len(concept_val) == 3:
                         min_word = concept_val[:2]
-                        if self.words_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']:
+                        if (self.words_dict.get(min_word, '') in ['b_', 'o_', 'v_', 'po']) \
+                                and self.special_words_dict.get(min_word, ''):
                             data.loc[index, 'inherit'] = min_word+co_branch_split+raw_jc
                             row['inherit'] = min_word + co_branch_split + raw_jc
                     else:
@@ -101,7 +101,7 @@ class CODeconstruct(COSegMarkDG):
                             # 如果基础词个数>1,不是最后一个词，且词性是行业、活动、对象、结构，放继承
                             min_word = '.'.join(seg_mark_list[:min_index-1])
                             cx = self.get_name_type_code(min_word)
-                            if cx and cx in ['b_', 'o_', 'v_', 'po']:
+                            if cx and (cx in ['b_', 'o_', 'v_', 'po']) and self.combine_words_dict.get(min_word, ''):
                                 jc_new_val = min_word+co_branch_split+raw_jc
                                 data.loc[index, 'inherit'] = jc_new_val
                                 row['inherit'] = jc_new_val
@@ -228,3 +228,7 @@ class ParameterPlusObject(object):
             redis_obj.store_hash('words_dict_test', 'para_condition_concept_dict', words_dict_new)
 
 
+if __name__ == '__main__':
+    a = r'C:\Users\huzhe\Desktop\test.csv'
+    test_obj = CODeconstruct()
+    test_obj.co_deconstruct(a)

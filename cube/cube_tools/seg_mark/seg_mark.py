@@ -47,7 +47,7 @@ class SegMark(object):
         # 基础词词性
         if cx and isinstance(cx, str):
             # 如果是一个字，除了井和a_全是pd
-            if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh'] and try_word != '井':
+            if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh', 't_'] and try_word != '井':
                 cx = 'pd'
             is_special = self.special_words_dict.get(try_word)
             try_word += type_code_split + cx
@@ -77,12 +77,12 @@ class SegMark(object):
         cx_text, pre_cx = '', ''
         # 4个字的特殊处理
         try_word_list = jieba_base_word.lcut(text)
-        for index, word in enumerate(try_word_list):
-            if index > 0 and len(word) == 1 and type_judgment.is_chinese2(word) and len(try_word_list[index-1]) == 3:
-                pre_word = try_word_list[index-1]
-                first_word, second_word = pre_word[:2], pre_word[-1]+word
-                if self.words_dict.get(second_word, None) and self.words_dict.get(first_word):
-                    try_word_list[index-1], try_word_list[index] = first_word, second_word
+        # for index, word in enumerate(try_word_list):
+        #     if index > 0 and type_judgment.is_chinese2(word) and (len(word) == 1 and len(try_word_list[index-1]) == 3):
+        #         pre_word = try_word_list[index-1]
+        #         first_word, second_word = pre_word[:2], pre_word[-1]+word
+        #         if self.words_dict.get(second_word, None) and self.words_dict.get(first_word, None):
+        #             try_word_list[index-1], try_word_list[index] = first_word, second_word
         # 循环标注
         for try_word in try_word_list:
             if not try_word:
@@ -90,7 +90,7 @@ class SegMark(object):
             # 如果词库里有词性则加标注
             cx = self.words_dict.get(try_word, "")
             # 如果是一个字，除了井和a_全是pd
-            if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh'] and try_word != '井':
+            if len(try_word) == 1 and cx not in ['a_', 'jh', 'fh', 't_'] and try_word != '井':
                 cx = 'pd'
             if seg_type == 1:
                 if cx and isinstance(cx, str):
@@ -229,9 +229,7 @@ class COSegMarkDG(SegMark):
     """专为数据治理概念本体分词（只用基本词分词）
     """
     def __init__(self, for_what):
-        self.words_dict_obj = RedisBaseOP()
-        self.words_dict = self.words_dict_obj.get_hash('words_dict', 'base_words')
-        self.words_none = []
+        super().__init__()
         self.for_what = for_what  # seg：为了拆解本体， find_word: 找不存在的基础词
 
     def seg_mark(self, text, *args):
@@ -298,5 +296,6 @@ class COSegMarkDG(SegMark):
 
 if __name__ == "__main__":
     raw_filename = r'C:\Users\huzhe\Desktop\abc.docx'
-    # seg_obj = SegMark()
-    # seg_obj.word_file_seg_mark(raw_filename)
+    seg_obj = COSegMarkDG('seg')
+    b = seg_obj.seg_mark('井下复杂情况及故障处理')
+    print(b)

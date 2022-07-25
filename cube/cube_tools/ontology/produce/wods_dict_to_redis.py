@@ -35,18 +35,29 @@ class WordsToRedis(object):
         data.fillna('', inplace=True)
         self.data = data
         self.hash_name = 'words_dict'
+        self.base_special_words = {}
 
-    @staticmethod
-    def jieba_dict_txt(dict_name, words_dict):
+    def jieba_dict_txt(self, dict_name, words_dict):
         """jieba字典
         """
-        words_dict_str = '\n'.join(words_dict.keys())
-        txt_path = BasePathConfig.data_path+dict_name+'.txt'
+        txt_path = BasePathConfig.data_path + dict_name + '.txt'
+        # 基础词字典设置频度
+        if dict_name == 'base_words':
+            words = []
+            for word in words_dict.keys():
+                is_speial = self.base_special_words.get(word, None)
+                if len(word) == 2 and is_speial:
+                    word += ' 20000'
+                words.append(word)
+            words_dict_str = '\n'.join(words)
+        else:
+            words_dict_str = '\n'.join(words_dict.keys())
+        # 写入文件
         with open(txt_path, 'w', encoding='utf-8') as f:
             f.write(words_dict_str)
         jieba.load_userdict(txt_path)
+        # jieba基础词实例加载
         if dict_name == 'base_words':
-            jieba.del_word('井井')
             jieba_base_word.load_userdict(txt_path)
 
     def merge_dict(self, dict_name, words_dict, *args):
@@ -64,8 +75,12 @@ class WordsToRedis(object):
                 old_words_dict = {}
         old_words_dict.update(words_dict)
         self.redis_obj.store_hash(self.hash_name, dict_name, old_words_dict)
+        # 基础词和组合词字典载入结巴
         if args:
             self.jieba_dict_txt(dict_name, old_words_dict)
+        # 基础词专用字典 用于jieba txt
+        if dict_name == 'base_special_words':
+            self.base_special_words = old_words_dict
 
     def type_code_special(self):
         """类型代码，专用
@@ -73,14 +88,15 @@ class WordsToRedis(object):
         """
         # 基础词
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) <= 3]
+        base_special_data = base_data[base_data['special'] == 'Y']
+        words_dict = base_special_data.set_index(['concept'])['special'].to_dict()
+        self.merge_dict('base_special_words', words_dict)
+        del words_dict
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()
         words_dict['。'],  words_dict['，'], words_dict[','], words_dict['、'] = 'jh', 'fh', 'fh', 'a_'
         words_dict['；'], words_dict[';'], words_dict['：'], words_dict[':'] = 'fh', 'fh', 'fh', 'fh'
         self.merge_dict('base_words', words_dict, 1)
         del words_dict
-        base_data = base_data[base_data['special'] == 'Y']
-        words_dict = base_data.set_index(['concept'])['special'].to_dict()
-        self.merge_dict('base_special_words', words_dict)
         # 组合词
         base_data = self.data[self.data['concept'].apply(lambda x: len(str(x))) > 3]
         words_dict = base_data.set_index(['concept'])['type_code'].to_dict()

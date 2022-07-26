@@ -104,11 +104,13 @@ class SemanticWebRelated(SemanticWebBase):
                 continue
             relate_rate = round(cql_score / center_relate_score, 5)
             set_len = round(len(words_set) / semantic_words_len, 3)
+            if set_len < 1 and relate_rate < SemanticPara.max_related_score:
+                continue
             score = round(set_len * relate_rate, 5)
             if center_word in heading_words:
                 score += SemanticPara.center_in_head_score
-            if set_len == 1 or score >= SemanticPara.max_related_score:
-                center_words[center_word] = score
+            # if set_len == 1 or score >= SemanticPara.max_related_score:
+            center_words[center_word] = score
         return center_words
 
     def semantic_web_related(self, original_words, important_words, combine_words, table_end):

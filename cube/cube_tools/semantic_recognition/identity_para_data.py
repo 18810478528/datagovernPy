@@ -25,7 +25,6 @@ class IdentifyParaData(IdentifyBase):
         document = Document(docx_path)
         important_words, combine_words = self.get_document_important_words(document, 1)
         relate_obj = SemanticWebRelated(self.semantic)
-        word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
         normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容

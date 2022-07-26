@@ -100,7 +100,7 @@ class FourSignIndex(FourSignBaseFunc):
                 # 获取每段话的标注
                 data_elem_list = re.findall(r'[【](.*?)[】]', paragraph.text)
                 if not data_elem_list:
-                    object_result_list = self.get_object_index_row(text, '盆地', '盆地==名称')
+                    object_result_list = self.get_object_index_row(text, '盆地', '盆地==盆地.名称')
                     result_list.extend(object_result_list)
                     continue
                 for data_elem in data_elem_list:
@@ -111,7 +111,10 @@ class FourSignIndex(FourSignBaseFunc):
                     res_dict = self.index_row_dict(data_elem, data_elem_pd, '', head_index, table_mark_num1, table_row_num)
                     special_indexing_list = self.special_indexing_handle(data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words)
                     result_list.extend(special_indexing_list)
+                    # 标引重复， 或者构造单元和区块重复
                     if res_dict == pre_res_dict:
+                        pass
+                    elif len(special_indexing_list) == 1 and special_indexing_list[0]['data'] == data_elem_pd:
                         pass
                     else:
                         result_list.append(res_dict)
@@ -150,7 +153,7 @@ class FourSignIndex(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    handler = FourSignIndex(r'C:\Users\huzhe\Desktop\测试区块关系1_2_四标 (1).docx')
+    handler = FourSignIndex(r'C:\Users\huzhe\Desktop\abc.docx')
     a, art_type, article_words, wells_info = handler.indexing_main(1)
     print(a, art_type, article_words)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')

@@ -78,7 +78,7 @@ class IdentifyBase(object):
         heading_values = list(heading_dict.values())
         last_heading = heading_values[-1] if heading_values else ''
         heading_ontology = ''
-        # 如果有专用词，并且只有一个词的对象或活动
+        # 如果有专用词，并且只有一个词的对象或活动; 或最后一个标题是2个词且是专用词的对象或活动
         if special_split in last_heading:
             last_heading_split = [i for i in re.split(word_combine_split_re, last_heading) if i]
             if len(last_heading_split) == 1 and \

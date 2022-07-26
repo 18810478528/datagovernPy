@@ -23,9 +23,8 @@ class IdentifyKnowledge(IdentifyBase):
         """
         # 准备工作
         document = Document(docx_path)
-        important_words, combine_words = self.get_document_important_words(document)
+        document_all_words = self.get_document_important_words(document)
         relate_obj = SemanticWebRelated(self.semantic)
-        word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
         normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
@@ -75,13 +74,10 @@ class IdentifyKnowledge(IdentifyBase):
                         original_words = {'heading': heading_words, 'normal': normal_words}
                         if table_mark == 1:
                             continue
-                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, document_all_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
-                            # heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            heading_words = [i for i in heading_words if i in [k[0] for k in real_words]]
-                            normal_words_len = len(normal_words)
-                            ontology_res, s_words = ontology_obj.find_ontology(normal_words_len, real_words, center_words, heading_words, table_end, 1)
+                            ontology_res, s_words = ontology_obj.find_ontology(original_words, real_words, center_words, table_end, 1)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()

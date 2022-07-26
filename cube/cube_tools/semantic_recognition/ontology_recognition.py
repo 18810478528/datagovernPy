@@ -58,16 +58,19 @@ class FindOntology(FindOntologyBase):
                                 inherit_original_dict[inherit] = {contain_word: score}
         return inherit_original_dict
 
-    def find_ontology(self, normal_words_len, original_words, center_words, head_words, table_end, *args):
+    def find_ontology(self, original_words, real_words, center_words, is_table, *args):
         """找本体
         """
+        heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
+        heading_words = [i for i in heading_words if i in [k[0] for k in real_words]]
+        normal_words_len = len(normal_words)
         # 获取本体
         for center_word in center_words:
             # 获取父本体
-            inherit_original_dict = self.get_inherit_contain(original_words, center_word[0])
+            inherit_original_dict = self.get_inherit_contain(real_words, center_word[0])
             is_knowledge = 1 if args else None
             ontology_names = self.get_inherit_score(normal_words_len, inherit_original_dict,
-                                                    head_words, center_words, table_end, is_knowledge)
+                                                    heading_words, center_words, is_table, is_knowledge)
             if ontology_names:
                 return ontology_names[:3], inherit_original_dict[ontology_names[0][0]]
         return [], None

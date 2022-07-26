@@ -40,7 +40,7 @@ class IdentifyBase(object):
         """获取文档中所有重要词
            在后面的步骤中，找出中心点后要判断在文中有没有出现过
         """
-        combine_words, important_words = [], []
+        all_words = []
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "").replace(special_split, '')
             if args:
@@ -50,12 +50,11 @@ class IdentifyBase(object):
                     word, type_code = value.split(type_code_split)[0], value.split(type_code_split)[1]
                     # 组合词中的基础词没有词性，所以特殊处理
                     if combine_split in word:
-                        combine_words.append(word)
+                        all_words.append(word)
                     elif type_code in SemanticPara.type_code_list:
-                        important_words.append(word)
-        combine_words = '.'.join(combine_words)
-        important_words = set(important_words)
-        return important_words, combine_words
+                        all_words.append(word)
+        document_all_words = '.'.join(set(all_words))
+        return document_all_words
 
     @staticmethod
     def get_text_words(text):

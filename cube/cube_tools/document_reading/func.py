@@ -86,21 +86,16 @@ class FourSignBaseFunc(object):
                         return data_elem_pd.replace(combine_split, '')
             return ''
         else:
-            data_list = sentence.split(word_split)
-            source_index = 0
-            # 找数据源的位置
-            for element in data_list:
-                if data_elem in element:
-                    source_index = data_list.index(element)
+            min_sentence = sentence.split(data_elem)[1]
+            index = 0
+            for word in min_sentence.split(word_split):
+                if index > 2:
                     break
-            # 找数据的位置
-            for data_data in data_list:
-                if './pd' in data_data:
-                    pd_index = data_list.index(data_data)
-                    if 0 < (pd_index - source_index) <= 4:
-                        data = data_data.split('./pd')[0]
-                        data = re.sub(r'[【](.*?)[】]', '', data)
-                        return data.replace(combine_split, '')
+                if './pd' in word:
+                    data = word.split('./pd')[0]
+                    data = re.sub(r'[【](.*?)[】]', '', data)
+                    return data.replace(combine_split, '')
+                index += 1
         return ''
 
     @staticmethod

@@ -68,7 +68,7 @@ class FindOntology(FindOntologyBase):
         for center_word in center_words:
             # 获取父本体
             inherit_original_dict = self.get_inherit_contain(real_words, center_word[0])
-            is_knowledge = 1 if args else None
+            is_knowledge = 1 if args else 0
             ontology_names = self.get_inherit_score(normal_words_len, inherit_original_dict,
                                                     heading_words, center_words, is_table, is_knowledge)
             if ontology_names:

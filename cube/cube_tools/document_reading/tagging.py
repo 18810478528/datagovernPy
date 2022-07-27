@@ -37,14 +37,15 @@ class FourSignTag(FourSignBaseFunc):
         """对文章元数据进行处理
         """
         document = Document(self.file_path)
-        # 文章类型 即拼接数据源继承，钻井井史or完井报告
-        art_type, article_meta_dict = '', {}
-        # 文章原数据前边数据源
+        # 文章类型 元数据字典
+        art_type, article_meta_dict, have_wj = '', {}, 0
         para_source = IndexingPara.default_elem
         for paragraph in document.paragraphs:
             # 获取文章类型
-            if paragraph.style.name == "Title":
+            if paragraph.style.name == "Title" and have_wj == 0:
                 art_type = '完井.地质.总结' if '完井' in paragraph.text else '钻井.井史'
+                if art_type == '完井.地质.总结':
+                    have_wj = 1
             elif 'Heading' in paragraph.style.name:
                 break
             elif paragraph.style.name == 'Normal':
@@ -125,7 +126,7 @@ class FourSignTag(FourSignBaseFunc):
                     elem_item_record.append(elem_item)
         return None
 
-    def normal_add_tagging(self, text, heading_dict, identify_dict_list):
+    def normal_add_tagging(self, text, identify_dict_list, is_table):
         """正文添加标注
         """
         # 如果没有识别结果
@@ -133,24 +134,26 @@ class FourSignTag(FourSignBaseFunc):
             return text
         if not text or '$$$' in text:
             return text
-        none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
-        none_pd_sentence = '-&-./jh.||'.join([i for i in none_pd_sentence.split('。./jh.||') if i])
-        identify_dict = None
+        identify_dict, min_identify_dict_list = None, []
+        # 如果是表格，去掉pd去匹配
+        if is_table:
+            none_pd_sentence = re.sub(r'--.*?\./pd', '--./pp.||', text)
+        else:
+            none_pd_sentence = text
+        # 匹配识别结果
         for item in identify_dict_list:
-            if heading_dict == item['head'] and none_pd_sentence in item['normal']:
+            if none_pd_sentence in item['normal']:
                 identify_dict = item
                 break
         if not identify_dict:
             return text
+        # 循环每小句标注
         for sentence in re.split(pattern1, text):
             raw_sentence = sentence
             # 获取这句话得pp
             pp_words = self.get_para_pp(sentence)
             # 循环这句话中的pp
             for pp_list in pp_words:
-                # 如果pp在 res['s_word']
-                # last_word = pp_list[-1].split(combine_split)[-1] if combine_split in pp_list[-1] else pp_list[-1]
-                # if last_word in identify_dict['s_words']:
                 data_elem = self.get_data_elem(identify_dict['name'], pp_list)
                 if data_elem:
                     replace_word = word_split.join(pp_list)
@@ -167,14 +170,14 @@ class FourSignTag(FourSignBaseFunc):
     def tagging_main(self, para_label_name):
         """打标注
         """
-        # 新文件实例化
-        new_file = docx.Document()
         article_metadata, raw_document = self.get_article_metadata()
         # 循环标注文档中得每一部分
         # 识别字典列表
         identify_mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 'head', 'normal']))
-        heading_dict = {}
+        # 新文件实例化
+        new_file = docx.Document()
+        heading_dict, head_identify_dict_list = {}, []
         for paragraph in raw_document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             style_name = paragraph.style.name
@@ -190,12 +193,26 @@ class FourSignTag(FourSignBaseFunc):
                 heading_dict = HeadingHandle.heading_record(style_name, heading_dict, text)
                 level = int(style_name.split(' ')[1])
                 new_file.add_heading(text, level=level)
+                # 用标题筛选识别结果
+                head_identify_dict_list = []
+                for item in identify_dict_list:
+                    if heading_dict == item['head']:
+                        head_identify_dict_list.append(item)
             # 正文打标注
             elif style_name == "Normal":
                 if article_metadata.get(text, None):
                     tagging_text = article_metadata.get(text)
                 else:
-                    tagging_text = self.normal_add_tagging(text, heading_dict, identify_dict_list)
+                    is_table = 1 if '--./pp' in text else 0
+                    if is_table == 0:
+                        # 不是表格用句号切分
+                        tagging_sentences = []
+                        for sentence in text.split('。'):
+                            tagging_sentence = self.normal_add_tagging(sentence, head_identify_dict_list, is_table)
+                            tagging_sentences.append(tagging_sentence)
+                        tagging_text = '。'.join(tagging_sentences)
+                    else:
+                        tagging_text = self.normal_add_tagging(text, head_identify_dict_list, is_table)
                 new_file.add_paragraph(tagging_text)
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         store_path = BasePathConfig.upload_path
@@ -211,7 +228,7 @@ class FourSignTag(FourSignBaseFunc):
 
 
 if __name__ == '__main__':
-    docx_path = r'C:\Users\huzhe\Desktop\abc.docx'
-    major = FourSignTag(docx_path, 'COZJ_11_6_H_Project_1_0_tagging')
+    docx_path = r'C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告_test101_数据标注.docx'
+    major = FourSignTag(docx_path, 'COZJ_11_7_Project_1_0_tagging')
     major.tagging_main('abcd_para')
     # major.get_date()

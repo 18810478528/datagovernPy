@@ -108,6 +108,20 @@ class IdentifyBase(object):
             normal_list.append(sentence)
         return normal_words, normal_list
 
+    @staticmethod
+    def identify_res_row(ontology_res, heading_dict, normal_list, table_mark, s_words):
+        """一行识别结果
+        """
+        data_modify = dict()
+        data_modify['name'] = ontology_res[0][0]
+        data_modify['head'] = heading_dict.copy()
+        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
+            normal_list.append('$$$$./pd.||')
+        normal_val = '-&-'.join(normal_list)
+        data_modify["normal"] = re.sub(r'--.*?\./pd', '--./pp.||', normal_val)
+        data_modify['s_words'] = [i for i in s_words.keys()]
+        return data_modify
+
 
 class SemanticWebBase(object):
     """语义网识别基础方法
@@ -198,7 +212,7 @@ class FindOntologyBase(object):
         min_contain_num = SemanticPara.min_contain_num
         if table_end and 3 <= normal_words_len < 6:
             min_contain_num = 3
-        elif args and normal_words_len > 10:
+        elif args[0] and normal_words_len > 10:
             min_contain_num = normal_words_len/2
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())

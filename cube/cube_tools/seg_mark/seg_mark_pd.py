@@ -47,11 +47,11 @@ class SegMarkPD(object):
                 if sentence in [word_split, 'jh', 'fh', '']:
                     continue
                 # 如果参数单独占一小句
-                if self.judge_is_para_sentence(sentence):
-                    pre_sentence_is_para = 1
+                if self.judge_is_para_sentence(sentence) or is_mao:
+                    pre_sentence_is_para = 2 if is_mao else 1
                     continue
-                # 如果上一小句是参数，而且当前句不是参数
-                if pre_sentence_is_para == 1 and 'pp' not in sentence:
+                # 如果上一小句是参数，而且当前句不是参数;或上一句以冒号结尾
+                if (pre_sentence_is_para == 1 and 'pp' not in sentence) or pre_sentence_is_para == 2:
                     new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
                     new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
                     paragraph = paragraph.replace(sentence, new_sentence)
@@ -71,10 +71,7 @@ class SegMarkPD(object):
                     new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
                     new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
                     paragraph = paragraph.replace(sentence, new_sentence)
-                if is_mao:
-                    pre_sentence_is_para = 1
-                else:
-                    pre_sentence_is_para = 0
+                pre_sentence_is_para = 0
         paragraph = self.handle_pd_combine(paragraph)
         return paragraph
 
@@ -160,6 +157,6 @@ class SegMarkPD(object):
 if __name__ == '__main__':
     mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    a = '构造.%位置./pp.+.||为./a_.||济./pd.||阳./pd.||坳陷./o_.+.||东./pd.||营./pd.||凹陷./o_.+.||坨./pd.||-./pd.||胜./pd.||-./pd.||永./pd.||断裂.%构造带./po.+'
+    a = ''
     b = seg_obj.paragraph_seg_mark_pd(a)
     print(b)

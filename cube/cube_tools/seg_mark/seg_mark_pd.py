@@ -62,8 +62,8 @@ class SegMarkPD(object):
                 if re.search(pattern2, sentence):
                     pd_sentence = re.split(pattern2, sentence)[-1]
                 # 如果一句话里有一个pp
-                elif 'pp' in sentence and sentence.count('pp') == 1:
-                    pd_sentence = sentence.split('pp')[-1]
+                # elif 'pp' in sentence and sentence.count('pp') == 1:
+                #     pd_sentence = sentence.split('pp')[-1]
                 if pd_sentence:
                     new_pd_sentence = re.sub(r'\./..|\.%', '', pd_sentence.replace(special_split, ''))
                     if new_pd_sentence == word_split:
@@ -157,6 +157,6 @@ class SegMarkPD(object):
 if __name__ == '__main__':
     mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    a = ''
+    a = '下入./pd.||物./pd.||华./pd.||产./pd.||外径./pp.||339.7mm./pd.||表层.%套管./po.+.||33./pd.||根./pd.||，./fh.||下深./pp.+.||357.58m./pd.||，./fh.||阻流环.%深./pp.+.||344.92m./pd.||'
     b = seg_obj.paragraph_seg_mark_pd(a)
     print(b)

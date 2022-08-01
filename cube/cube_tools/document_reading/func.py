@@ -140,12 +140,12 @@ class FourSignBaseFunc(object):
     def get_object_index_row(self, text, key_word, data_elem):
         """特殊对象一行标引
         """
-        result_list = []
+        result_list, data_elem_pd = [], ''
         if key_word in text:
             data_elem_pd = self.get_object_value(text, key_word)
             index_row = self.index_row_dict(data_elem, data_elem_pd, '', '-1', '', '')
             result_list.append(index_row)
-        return result_list
+        return result_list, data_elem_pd
 
     def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words):
         """构造名称处理
@@ -187,5 +187,33 @@ class FourSignBaseFunc(object):
                     wells_info[key] = ''
         return well_id, wells_info
 
+    @staticmethod
+    def well_info_dict(info_type, wells_info, data_elem, data_elem_pd, well_id, file_id):
+        if info_type == 0:
+            if not wells_info.get('buildingUnit', None) and data_elem.endswith('构造.名称'):
+                wells_info['buildingUnit'] = data_elem_pd
+            if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
+                if not well_id:
+                    well_id = data_elem_pd
+                wells_info['wells'] = well_id
+        else:
+            if not wells_info.get('wells'):
+                wells_info['wells'] = well_id
+            wells_info['fileid'] = str(file_id)
+            for key in ["basin", "buildingZone", "buildingUnit", "block"]:
+                if not wells_info.get(key, None):
+                    wells_info[key] = ''
+        return well_id, wells_info
 
+    @staticmethod
+    def drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name):
+        """钻井液信息
+        """
+        drilling_fluid_info = {}
+        if data_elem_pd and well_id and (data_elem.endswith('钻井液.体系') or data_elem.endswith('钻井液.类型')):
+            drilling_fluid_info['drilling_fluid'] = data_elem_pd
+            drilling_fluid_info['well_id'] = well_id
+            drilling_fluid_info['basin_name'] = basin_name
+            drilling_fluid_info['oil_name'] = oil_name
+        return drilling_fluid_info
 

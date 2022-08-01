@@ -102,7 +102,7 @@ class FourSignTag(FourSignBaseFunc):
         if len(pp_list) == 1 and combine_split in pp_list[-1]:
             # pp_list = pp_list[-1].split(combine_split)
             pp_list[-1] = pp_list[-1].replace(combine_split, '.')
-            if pp_list[-1] in ['构造.名称', '区域.构造.位置', '局部.构造.位置']:
+            if pp_list[-1] in ['构造.名称', '区域.构造.位置', '局部.构造.位置', '构造.位置']:
                 pp_list[-1] = '局部.构造.名称'
         data_elem = self.get_data_elem_min(center, pp_list)
         if data_elem:

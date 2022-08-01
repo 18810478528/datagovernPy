@@ -29,8 +29,8 @@ class FourSignIndex(FourSignBaseFunc):
             art_type, have_wj = '完井.地质.总结', 1
         if have_wj == 0 and '井史' in text:
             art_type = '钻井.井史'
-        result_list = self.get_object_index_row(text, '油田', IndexingPara.oil_field_elem)
-        return well_id, art_type, have_wj, result_list
+        result_list, oil_name = self.get_object_index_row(text, '油田', IndexingPara.oil_field_elem)
+        return well_id, oil_name, art_type, have_wj, result_list
 
     def heading_handle(self, text, style_name, art_type, head_index):
         """标题处理
@@ -83,14 +83,17 @@ class FourSignIndex(FourSignBaseFunc):
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, ''
         is_table, have_wj, table_mark_num, table_row_num, head_index, article_words = 0, 0, 0, 0, -1, []
+        basin_name, oil_name, drilling_fluid_info_list = '', '', []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             style_name = paragraph.style.name
             # 文章title处理
             if style_name == 'Title':
-                well_id, art_type, have_wj, title_result_list = self.title_handle(well_id, art_type, have_wj, text)
+                well_id, title_oil_name, art_type, have_wj, title_result_list = self.title_handle(well_id, art_type, have_wj, text)
                 result_list.extend(title_result_list)
+                if title_oil_name:
+                    oil_name = title_oil_name
             # 各级title处理
             elif 'Heading' in style_name:
                 head_index, head_result_list = self.heading_handle(text, style_name, art_type, head_index)
@@ -100,8 +103,10 @@ class FourSignIndex(FourSignBaseFunc):
                 # 获取每段话的标注
                 data_elem_list = re.findall(r'[【](.*?)[】]', paragraph.text)
                 if not data_elem_list:
-                    object_result_list = self.get_object_index_row(text, '盆地', '盆地==盆地.名称')
+                    object_result_list, object_basin_name = self.get_object_index_row(text, '盆地', '盆地==盆地.名称')
                     result_list.extend(object_result_list)
+                    if object_basin_name:
+                        basin_name = object_basin_name
                     continue
                 for data_elem in data_elem_list:
                     # 一行
@@ -121,6 +126,10 @@ class FourSignIndex(FourSignBaseFunc):
                     pre_res_dict = res_dict
                     # 获取井信息
                     well_id, wells_info = self.well_info_dict(0, wells_info, data_elem, data_elem_pd, well_id, file_id)
+                    # 获取钻井液信息
+                    drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name)
+                    if drilling_fluid_info:
+                        drilling_fluid_info_list.append(drilling_fluid_info)
         if not well_id:
             raise Exception("well_id_not_found")
         # 井信息
@@ -149,13 +158,13 @@ class FourSignIndex(FourSignBaseFunc):
         del res['base_info']
         mongo_obj.insert_dataframe(well_id, res, title=str(file_id))
         article_words.append(well_id)
-        return res_path, art_type.replace('.', ''), list(set(article_words)), wells_info
+        return res_path, art_type.replace('.', ''), list(set(article_words)), wells_info, drilling_fluid_info_list
 
 
 if __name__ == '__main__':
-    handler = FourSignIndex(r'C:\Users\huzhe\Desktop\abc.docx')
-    a, art_type, article_words, wells_info = handler.indexing_main(1)
-    print(a, art_type, article_words)
+    handler = FourSignIndex(r'C:\Users\huzhe\Desktop\标识标注-坨斜XX井完井地质总结报告.docx')
+    a, art_type, article_words, wells_info, drilling_fluid_info_list = handler.indexing_main(1)
+    print(a, art_type, article_words, wells_info, drilling_fluid_info_list)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')
     # del data['基本信息']
     # del data['位置']

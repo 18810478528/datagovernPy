@@ -128,7 +128,7 @@ class FourSignIndex(FourSignBaseFunc):
                     well_id, wells_info = self.well_info_dict(0, wells_info, data_elem, data_elem_pd, well_id, file_id)
                     # 获取钻井液信息
                     drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name)
-                    if drilling_fluid_info:
+                    if drilling_fluid_info and drilling_fluid_info not in drilling_fluid_info_list:
                         drilling_fluid_info_list.append(drilling_fluid_info)
         if not well_id:
             raise Exception("well_id_not_found")

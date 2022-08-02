@@ -29,12 +29,11 @@ class FourSignBaseFunc(object):
                     match_list.append([word.split(type_code_split)[0]])
                 else:
                     pp_list.append(word.split(type_code_split)[0])
+                    pp_list = pp_list[-3:]
                     match_list.append(pp_list)
                 pp_list = []
             else:
                 pp_list.append(word)
-                if len(pp_list) == 3:
-                    pp_list = []
         return match_list
 
     @staticmethod
@@ -75,7 +74,7 @@ class FourSignBaseFunc(object):
         """获取距离最近的数据
         """
         if is_table:
-            data_elem_re = data_elem+r'】\./.*?\.\|\|--\./pp\.\|\|，\./fh\.\|\|'
+            data_elem_re = data_elem+r'】\./.{2,5}\.\|\|--\./pp\.\|\|，\./fh\.\|\|'
             sentence_split = re.split(data_elem_re, sentence)
             for index, data_elem_pd in enumerate(sentence_split):
                 if (index+1) % 2 != 0:

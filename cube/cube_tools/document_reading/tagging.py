@@ -81,13 +81,13 @@ class FourSignTag(FourSignBaseFunc):
             data_elem = data_elem[data_elem.dataMeta.str.contains(re_str, regex=True)]
             data_elem_list = data_elem['dataMeta'].to_list()
             if len(data_elem_list) == 1:
-                return data_elem_list[0]
+                return min(data_elem_list, key=len)
             if pre_data_elem_list and not data_elem_list:
-                return pre_data_elem_list[0]
+                return min(pre_data_elem_list, key=len)
             if not pre_data_elem_list and not data_elem_list:
                 break
             if len(pp_list) == 1 and data_elem_list:
-                return data_elem_list[0]
+                return min(data_elem_list, key=len)
             pre_data_elem_list = data_elem_list
         return None
 

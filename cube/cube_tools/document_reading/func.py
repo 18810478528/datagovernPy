@@ -6,6 +6,7 @@ from cube.utils.para import type_code_split, word_split, combine_split, special_
 class IndexingPara:
     default_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井筒.工程==钻井.工程'
     article_data_elem = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
+    basin_data_elem = '盆地==名称'
     wells_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井号'
     oil_field_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田.名称'
     stratum_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==地层'
@@ -73,6 +74,7 @@ class FourSignBaseFunc(object):
     def get_data_elem_pd(sentence, data_elem, is_table):
         """获取距离最近的数据
         """
+        data_elem_pd = ''
         if is_table:
             data_elem_re = data_elem+r'】\./.{2,5}\.\|\|--\./pp\.\|\|，\./fh\.\|\|'
             sentence_split = re.split(data_elem_re, sentence)
@@ -82,8 +84,7 @@ class FourSignBaseFunc(object):
                 if './pd，./fh' in data_elem_pd:
                     data_elem_pd = data_elem_pd.split('./pd')[0]
                     if data_elem_pd:
-                        return data_elem_pd.replace(combine_split, '')
-            return ''
+                        break
         else:
             min_sentence = sentence.split(data_elem)[1]
             index = 0
@@ -91,11 +92,13 @@ class FourSignBaseFunc(object):
                 if index > 2:
                     break
                 if './pd' in word:
-                    data = word.split('./pd')[0]
-                    data = re.sub(r'[【](.*?)[】]', '', data)
-                    return data.replace(combine_split, '')
+                    data_elem_pd = word.split('./pd')[0]
+                    data_elem_pd = re.sub(r'[【](.*?)[】]', '', data_elem_pd)
+                    break
                 index += 1
-        return ''
+        if data_elem_pd:
+            data_elem_pd = data_elem_pd.replace(combine_split, '').replace('--./pp.||', '--')
+        return data_elem_pd
 
     @staticmethod
     def split_structure_name(building_unit):
@@ -106,6 +109,9 @@ class FourSignBaseFunc(object):
             building_unit_split = building_unit.split(split_key)
             if building_unit_split:
                 val, building_unit = building_unit_split[0], building_unit_split[-1]
+                # 的开头，去掉的
+                if val.startswith('的'):
+                    val = val[1:]
                 if len(building_unit_split) > 1:
                     data_elem = '=='.join([key_val, '名称'])
                     elem_list.append((data_elem, val+split_key))
@@ -167,24 +173,6 @@ class FourSignBaseFunc(object):
         res_dict = self.index_row_dict(min_elem, data_elem_pd, '', head_index, '', '')
         result_list.append(res_dict)
         return result_list
-
-    @staticmethod
-    def well_info_dict(info_type, wells_info, data_elem, data_elem_pd, well_id, file_id):
-        if info_type == 0:
-            if not wells_info.get('buildingUnit') and data_elem.endswith('构造.名称'):
-                wells_info['buildingUnit'] = data_elem_pd
-            if not wells_info.get('wells') and data_elem == IndexingPara.wells_elem:
-                if not well_id:
-                    well_id = data_elem_pd
-                wells_info['wells'] = well_id
-        else:
-            if not wells_info.get('wells'):
-                wells_info['wells'] = well_id
-            wells_info['fileid'] = str(file_id)
-            for key in ["basin", "buildingZone", "buildingUnit", "block"]:
-                if not wells_info.get(key, None):
-                    wells_info[key] = ''
-        return well_id, wells_info
 
     @staticmethod
     def well_info_dict(info_type, wells_info, data_elem, data_elem_pd, well_id, file_id):

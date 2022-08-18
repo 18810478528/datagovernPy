@@ -103,7 +103,7 @@ class FourSignIndex(FourSignBaseFunc):
                 # 获取每段话的标注
                 data_elem_list = re.findall(r'[【](.*?)[】]', paragraph.text)
                 if not data_elem_list:
-                    object_result_list, object_basin_name = self.get_object_index_row(text, '盆地', '盆地==盆地.名称')
+                    object_result_list, object_basin_name = self.get_object_index_row(text, '盆地', IndexingPara.basin_data_elem)
                     result_list.extend(object_result_list)
                     if object_basin_name:
                         basin_name = object_basin_name

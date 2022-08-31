@@ -151,7 +151,7 @@ class FourSignTag(FourSignBaseFunc):
         for sentence in re.split(pattern1, text):
             raw_sentence = sentence
             # 获取这句话得pp
-            pp_words = self.get_para_pp(sentence)
+            pp_words = self.get_para_pp(sentence, is_table)
             # 循环这句话中的pp
             for pp_list in pp_words:
                 data_elem = self.get_data_elem(identify_dict['name'], pp_list)

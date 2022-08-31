@@ -17,12 +17,12 @@ class GetNacosYaml(object):
         BasePathConfig.upload_path = base_root_path+base_path_dict['upload_path']
         BasePathConfig.data_path = base_root_path+base_path_dict['data_path']
         # mysql
-        mysql_dict = yaml_config_dict['mysql']
-        MysqlConfig.host = mysql_dict['host']
-        MysqlConfig.port = mysql_dict['port']
-        MysqlConfig.db_name = mysql_dict['db_name']
-        MysqlConfig.mysql_user = mysql_dict['mysql_user']
-        MysqlConfig.mysql_password = mysql_dict['mysql_password']
+        # mysql_dict = yaml_config_dict['mysql']
+        # MysqlConfig.host = mysql_dict['host']
+        # MysqlConfig.port = mysql_dict['port']
+        # MysqlConfig.db_name = mysql_dict['db_name']
+        # MysqlConfig.mysql_user = mysql_dict['mysql_user']
+        # MysqlConfig.mysql_password = mysql_dict['mysql_password']
         # neo4j
         graph_dict = yaml_config_dict['neo4j']
         GraphDBConfig.db = graph_dict['db']
@@ -66,6 +66,12 @@ class GetNacosYaml(object):
         GunicornConfig.timeout = gunicorn_dict['timeout']
         GunicornConfig.loglevel = gunicorn_dict['loglevel']
         GunicornConfig.worker_class = gunicorn_dict['worker_class']
+        GunicornConfig.logconfig_dict['handlers']['error_file']['maxBytes'] = LoggingConfig.maxBytes
+        GunicornConfig.logconfig_dict['handlers']['error_file']['backupCount'] = LoggingConfig.backup_count
+        GunicornConfig.logconfig_dict['handlers']['error_file']['filename'] = BasePathConfig.logs_path + 'error.log'
+        GunicornConfig.logconfig_dict['handlers']['access_file']['maxBytes'] = LoggingConfig.maxBytes
+        GunicornConfig.logconfig_dict['handlers']['access_file']['backupCount'] = LoggingConfig.backup_count
+        GunicornConfig.logconfig_dict['handlers']['access_file']['filename'] = BasePathConfig.logs_path + 'access.log'
 
 
 if __name__ == '__main__':

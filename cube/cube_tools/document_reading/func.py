@@ -18,23 +18,32 @@ class IndexingPara:
 
 class FourSignBaseFunc(object):
     @staticmethod
-    def get_para_pp(sentence):
+    def get_para_pp(sentence, is_table):
         """获取句子pp
         """
         words, match_list, pp_list = sentence.split(word_split), [], []
+        # 是否为表格表头
+        is_table_head = 1 if (is_table == 1 and ('--./pp.||' in sentence)) else 0
         for word in words:
-            if '--' in word or './fh' in word or './jh' in word:
+            if './fh' in word or './jh' in word:
+                pp_list = []
                 continue
-            if "pp" in word or "t_" in word:
+            min_word = word.split(type_code_split)[0]
+            # 不是表格表头 遇到pp或t，
+            if is_table_head == 0 and ("pp" in word or "t_" in word):
                 if combine_split in word:
-                    match_list.append([word.split(type_code_split)[0]])
+                    match_list.append([min_word])
                 else:
-                    pp_list.append(word.split(type_code_split)[0])
+                    pp_list.append(min_word)
                     pp_list = pp_list[-3:]
                     match_list.append(pp_list)
                 pp_list = []
-            else:
-                pp_list.append(word)
+            # 是表格表头 遇到--
+            elif is_table_head == 1 and '--' in word:
+                pp_list = pp_list[-3:]
+                match_list.append(pp_list)
+            elif min_word:
+                pp_list.append(min_word)
         return match_list
 
     @staticmethod
@@ -78,11 +87,11 @@ class FourSignBaseFunc(object):
         if is_table:
             data_elem_re = data_elem+r'】\./.{2,5}\.\|\|--\./pp\.\|\|，\./fh\.\|\|'
             sentence_split = re.split(data_elem_re, sentence)
-            for index, data_elem_pd in enumerate(sentence_split):
+            for index, text in enumerate(sentence_split):
                 if (index+1) % 2 != 0:
                     continue
-                if './pd，./fh' in data_elem_pd:
-                    data_elem_pd = data_elem_pd.split('./pd')[0]
+                if './pd，./fh' in text:
+                    data_elem_pd = text.split('./pd')[0]
                     if data_elem_pd:
                         break
         else:

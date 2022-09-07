@@ -180,6 +180,7 @@ class FourSignTag(FourSignBaseFunc):
         heading_dict, head_identify_dict_list = {}, []
         for paragraph in raw_document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
+            text = text.replace('【', '[').replace('】', ']')
             style_name = paragraph.style.name
             if not text:
                 continue

@@ -65,8 +65,8 @@ class FourSignBaseFunc(object):
         return res
 
     @staticmethod
-    def get_well_id(text):
-        """获取井号
+    def title_get_well_id(text):
+        """标题获取井号
         """
         text = text.replace(special_split, '')
         text_split = text.split(word_split)
@@ -77,6 +77,14 @@ class FourSignBaseFunc(object):
                 well_id = pre_min_word
                 break
             pre_min_word, pre_min_type = min_word, min_type
+        return well_id
+
+    @staticmethod
+    def file_name_get_well_id(text):
+        """文件名获取井号
+        """
+        text = re.sub(r'【.*?】|\.docx', '', text)
+        well_id = text.split('_')[0].strip()
         return well_id
 
     @staticmethod

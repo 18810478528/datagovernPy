@@ -23,7 +23,7 @@ class FourSignIndex(FourSignBaseFunc):
         """
         # title中的井号
         if not well_id:
-            well_id = self.get_well_id(text)
+            well_id = self.title_get_well_id(text)
         # 文章类型
         if '完井' in text:
             art_type, have_wj = '完井.地质.总结', 1
@@ -76,7 +76,7 @@ class FourSignIndex(FourSignBaseFunc):
             result_list.extend(stratum_result_list)
         return result_list
 
-    def indexing_main(self, file_id):
+    def indexing_main(self, file_id, file_name):
         """
         标引主函数
         """
@@ -130,6 +130,9 @@ class FourSignIndex(FourSignBaseFunc):
                     drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name)
                     if drilling_fluid_info and drilling_fluid_info not in drilling_fluid_info_list:
                         drilling_fluid_info_list.append(drilling_fluid_info)
+        # 如果没有井号，从文件名获取井号
+        if not well_id:
+            well_id = self.file_name_get_well_id(file_name)
         if not well_id:
             raise Exception("well_id_not_found")
         # 井信息
@@ -163,7 +166,7 @@ class FourSignIndex(FourSignBaseFunc):
 
 if __name__ == '__main__':
     handler = FourSignIndex(r'C:\Users\huzhe\Desktop\标识标注-坨斜XX井完井地质总结报告.docx')
-    a, art_type, article_words, wells_info, drilling_fluid_info_list = handler.indexing_main(1)
+    a, art_type, article_words, wells_info, drilling_fluid_info_list = handler.indexing_main(1, 'a.docx')
     print(a, art_type, article_words, wells_info, drilling_fluid_info_list)
     # data = pd.read_csv(r'C:\Users\huzhe\Desktop\坨126-5620220609121810\坨126-5620220609121810\标签标引-坨126-56.csv')
     # del data['基本信息']

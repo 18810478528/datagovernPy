@@ -137,10 +137,12 @@ class FormExtractionFunc(object):
             elif pre_row and (len(row) == 1 or len(row) < (len(pre_row)-1)/2):
                 # 有的是因为空单元格导致的这种情况，把这种情况去掉
                 all_start_y = set([i[2][0] for i in row])
-                if len(all_start_y) == 1:
+                if len(all_start_y) == 1 and row[0][0] != '钻井液类型':
                     if table_output:
                         table_output_list.append(table_output)
                     table_output = [new_row]
+                else:
+                    table_output.append(new_row)
             else:
                 table_output.append(new_row)
             pre_row = row

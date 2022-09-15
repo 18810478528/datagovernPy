@@ -83,7 +83,7 @@ class FourSignIndex(FourSignBaseFunc):
         # 最终结果列表, title字符串, 记录position字典
         result_list, well_id, heading_dict, wells_info, pre_res_dict, art_type = [], '', {}, {}, {}, ''
         is_table, have_wj, table_mark_num, table_row_num, head_index, article_words = 0, 0, 0, 0, -1, []
-        basin_name, oil_name, drilling_fluid_info_list = '', '', []
+        basin_name, oil_name, stratum, drilling_fluid_info_list = '', '', '', []
         document = Document(self.file_path)
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
@@ -127,7 +127,10 @@ class FourSignIndex(FourSignBaseFunc):
                     # 获取井信息
                     well_id, wells_info = self.well_info_dict(0, wells_info, data_elem, data_elem_pd, well_id, file_id)
                     # 获取钻井液信息
-                    drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name)
+                    # # 获取地层
+                    if not stratum:
+                        stratum = self.get_stratum_name(data_elem, data_elem_pd)
+                    drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name, stratum)
                     if drilling_fluid_info and drilling_fluid_info not in drilling_fluid_info_list:
                         drilling_fluid_info_list.append(drilling_fluid_info)
         # 如果没有井号，从文件名获取井号

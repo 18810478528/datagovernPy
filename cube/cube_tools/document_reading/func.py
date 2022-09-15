@@ -210,14 +210,24 @@ class FourSignBaseFunc(object):
         return well_id, wells_info
 
     @staticmethod
-    def drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name):
+    def drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name, stratum):
         """钻井液信息
         """
         drilling_fluid_info = {}
         if data_elem_pd and well_id and (data_elem.endswith('钻井液.体系') or data_elem.endswith('钻井液.类型')):
-            drilling_fluid_info['drilling_fluid'] = data_elem_pd
+            drilling_fluid_info['drilling_fluid'] = data_elem_pd.replace('m', '')
             drilling_fluid_info['well_id'] = well_id
             drilling_fluid_info['basin_name'] = basin_name
             drilling_fluid_info['oil_name'] = oil_name
+            drilling_fluid_info['stratum'] = stratum
         return drilling_fluid_info
+
+    @staticmethod
+    def get_stratum_name(data_elem, data_elem_pd):
+        """钻井液信息
+        """
+        stratum = ''
+        if data_elem_pd and (data_elem.endswith('目的层') or data_elem.endswith('完钻.层位') or data_elem.endswith('井底.地层')):
+            stratum = data_elem_pd
+        return stratum
 

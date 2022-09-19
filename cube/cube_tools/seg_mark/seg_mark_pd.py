@@ -108,6 +108,11 @@ class SegMarkPD(object):
                 new_words.pop()
                 word, min_word = pre_min_word + word, pre_min_word + min_word
                 new_words.append(word)
+            # 一个字的没有词性的字和pd、t_合并
+            elif len(pre_min_word) == 1 and pre_min_word == pre_type_code and type_code in ['pd', 't_']:
+                new_words.pop()
+                word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
             # a_的前后都是pd或t_
             elif index < text_len-1 and type_code == 'a_' and pre_type_code in ['pd', 't_'] \
                     and text_split[index+1].split(type_code_split)[-1] in ['pd', 't_']:

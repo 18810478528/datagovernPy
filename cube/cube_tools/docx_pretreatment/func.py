@@ -121,6 +121,8 @@ class FormExtractionFunc(object):
         for row in merge_list:
             have_he_ji, have_chinese = 0, 0
             new_row = [[r[0], 1, r[1], r[2], '', '', '', ''] for r in row]
+            if not new_row:
+                continue
             # 如果一行有合计，而且其他单元格没有汉字
             row_len = len(row)-1
             for cell_index, table_cell in enumerate(row):

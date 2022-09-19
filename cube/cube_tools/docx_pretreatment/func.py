@@ -382,7 +382,7 @@ class FormExtractionFunc(object):
                 col_count += 1
                 if table_cell[1] == 0:
                     col_head_count += 1
-                    if table_cell[0] != '合计':
+                    if table_cell[0] not in ['合计', '备注']:
                         col_head_list.append(table_cell[0])
                 if index == 1:
                     break

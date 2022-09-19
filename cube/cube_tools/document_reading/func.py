@@ -231,3 +231,26 @@ class FourSignBaseFunc(object):
             stratum = data_elem_pd
         return stratum
 
+    @staticmethod
+    def get_oil_name(data_elem, data_elem_pd):
+        """钻井液信息
+        """
+        oil_name = ''
+        if data_elem_pd and data_elem.endswith('所属.油田'):
+            oil_name = data_elem_pd
+        return oil_name
+
+    @staticmethod
+    def get_block_name(data_elem, data_elem_pd, special_indexing_list):
+        """钻井液信息
+        """
+        block_name = ''
+        if data_elem_pd and data_elem.endswith('区块==名称'):
+            block_name = data_elem_pd
+        elif special_indexing_list:
+            for special_indexing in special_indexing_list:
+                if special_indexing['data'] and special_indexing['data_elem'].endswith('区块==名称'):
+                    block_name = special_indexing['data']
+                    break
+        return block_name
+

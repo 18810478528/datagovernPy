@@ -130,6 +130,12 @@ class FourSignIndex(FourSignBaseFunc):
                     # # 获取地层
                     if not stratum:
                         stratum = self.get_stratum_name(data_elem, data_elem_pd)
+                    # # 获取油田
+                    if not oil_name:
+                        oil_name = self.get_oil_name(data_elem, data_elem_pd)
+                    # # 获取区块
+                    if not basin_name:
+                        basin_name = self.get_block_name(data_elem, data_elem_pd, special_indexing_list)
                     drilling_fluid_info = self.drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name, stratum)
                     if drilling_fluid_info and drilling_fluid_info not in drilling_fluid_info_list:
                         drilling_fluid_info_list.append(drilling_fluid_info)

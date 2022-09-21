@@ -121,6 +121,8 @@ class FourSignIndex(FourSignBaseFunc):
                         pass
                     elif len(special_indexing_list) == 1 and special_indexing_list[0]['data'] == data_elem_pd and '地层' not in special_indexing_list[0]['data_elem']:
                         pass
+                    elif data_elem == IndexingPara.wells_elem:
+                        pass
                     else:
                         result_list.append(res_dict)
                     pre_res_dict = res_dict

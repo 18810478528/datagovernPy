@@ -71,8 +71,8 @@ class FourSignIndex(FourSignBaseFunc):
             structure_result_list = self.structure_name_handle(data_elem_pd, head_index, table_mark_num1, table_row_num, article_words)
             result_list.extend(structure_result_list)
         # 界系统组
-        if re.search(r'.*==[界系统组段]$', data_elem) and data_elem_pd:
-            stratum_result_list = self.stratum_name_handle(data_elem, data_elem_pd, head_index)
+        if re.search(r'.*==[界系统组段]$|地层\.分层$', data_elem) and data_elem_pd:
+            stratum_result_list = self.stratum_name_handle(data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num)
             result_list.extend(stratum_result_list)
         return result_list
 
@@ -119,7 +119,7 @@ class FourSignIndex(FourSignBaseFunc):
                     # 标引重复， 或者构造单元和区块重复
                     if res_dict == pre_res_dict:
                         pass
-                    elif len(special_indexing_list) == 1 and special_indexing_list[0]['data'] == data_elem_pd:
+                    elif len(special_indexing_list) == 1 and special_indexing_list[0]['data'] == data_elem_pd and '地层' not in special_indexing_list[0]['data_elem']:
                         pass
                     else:
                         result_list.append(res_dict)

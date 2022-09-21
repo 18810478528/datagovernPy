@@ -9,7 +9,7 @@ class IndexingPara:
     basin_data_elem = '盆地==名称'
     wells_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井号'
     oil_field_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田.名称'
-    stratum_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==地层'
+    stratum_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井筒.工程==地质.录井==录井.资料.解释==岩性.地层.解释==地质.层位.解释==地层.分层.数据==地层'
     key_name_list = [('坳陷', '盆地==一级.构造.单元'), ('凹陷', '盆地==一级.构造.单元==二级.构造.单元'),
                      ('带', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元'),
                      ('盘', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==局部.构造.单元'),
@@ -180,15 +180,19 @@ class FourSignBaseFunc(object):
             result_list.append(res_dict)
         return result_list
 
-    def stratum_name_handle(self, data_elem, data_elem_pd, head_index):
+    def stratum_name_handle(self, data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num):
         """地层 界系统组段 处理
         """
         result_list = []
         last_elem = {'界': '界==名称', '系': '界==系==名称', '统': '界==系==统==名称',
                      '组': '界==系==统==组==名称', '段': '界==系==统==组==段==名称'}
-        min_elem = IndexingPara.stratum_elem + '==' + last_elem[data_elem.split('==')[-1]]
-        res_dict = self.index_row_dict(min_elem, data_elem_pd, '', head_index, '', '')
-        result_list.append(res_dict)
+        # min_elem = IndexingPara.stratum_elem + '==' + last_elem[data_elem.split('==')[-1]]
+        last_elem_key_filter = list(filter(lambda x: x in data_elem_pd, last_elem))
+        if last_elem_key_filter:
+            last_elem_key = last_elem_key_filter[0]
+            min_elem = IndexingPara.stratum_elem + '==' + last_elem[last_elem_key]
+            res_dict = self.index_row_dict(min_elem, data_elem_pd, '', head_index, table_mark_num1, table_row_num)
+            result_list.append(res_dict)
         return result_list
 
     @staticmethod

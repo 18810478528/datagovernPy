@@ -131,7 +131,7 @@ class Pretreatment(object):
                     output_file_knowledge.add_heading(context, level=level)
                     now_head = context
                 else:
-                    context = re.sub(r'\s{4,}', '，', context)
+                    context = re.sub(r'\s{5,}', '，', context)
                     for min_context in context.split('\n'):
                         output_file_data.add_paragraph(min_context)
                     output_file_knowledge.add_paragraph(context)

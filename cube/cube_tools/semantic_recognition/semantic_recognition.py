@@ -62,7 +62,9 @@ class SemanticWebRelated(SemanticWebBase):
                 if (word in SemanticPara.not_center_words) or (major <= 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
-                if word not in document_all_words:
+                if word == '单井':
+                    pass
+                elif word not in document_all_words:
                     continue
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in SemanticPara.type_code_list:

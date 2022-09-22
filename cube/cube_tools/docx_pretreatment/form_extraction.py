@@ -95,6 +95,9 @@ class FormExtraction(FormExtractionFunc):
         if table_head == 0:
             table_content = re.sub(r'[:：]', '', table_content)
         table_cell[0], table_cell[1], table_cell[7] = table_content, table_head, table_unit
+        # 钻井液体系特殊情况
+        if '钻井液体系' in table_content and len(table_content) > 6:
+            table_cell[1] = 1
 
     def measuring_unit_small(self, table_cell):
         """最后一个pd是计量单位的情况

@@ -32,7 +32,7 @@ class FormExtraction(FormExtractionFunc):
         table_content, table_head, table_unit = table_cell[0], table_cell[1], table_cell[7]
         have_fh = match_fh.findall(table_content)
         have_chinese = TypeJudgment.is_chinese(table_content)
-        if not table_content or have_fh or len(table_content) >= 15 or len(table_content) == 1:
+        if not table_content or have_fh or len(table_content) >= 19 or len(table_content) == 1:
             return
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
         if (table_content in BaseConstant.default_table_head) or 'θ' in table_content:

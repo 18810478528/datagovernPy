@@ -69,6 +69,11 @@ class FourSignTag(FourSignBaseFunc):
         """
         # 先用中心词+pp 匹配, 如果多个，用前面的词过滤。
         pre_data_elem_list, data_elem = [], self.tag_dict_list
+        # 将特殊的词做处理, 改变参数词的位置
+        pp_list_last = pp_list[-1] if pp_list else ''
+        if len(pp_list) > 1 and pp_list_last in ['实际', '设计', '累计', '本井']:
+            pp_list.pop()
+            pp_list.insert(0, pp_list_last)
         for i in range(1, len(pp_list) + 1):
             pp_word = '.'.join([i.split(type_code_split)[0] for i in pp_list[-i:] if i]).replace(combine_split, '.')
             pp_word = r'[.=]{0,2}'.join(pp_word.split('.'))
@@ -156,14 +161,15 @@ class FourSignTag(FourSignBaseFunc):
             for pp_list in pp_words:
                 data_elem = self.get_data_elem(identify_dict['name'], pp_list)
                 if data_elem:
-                    replace_word = word_split.join(pp_list)
+                    replace_word = r"\.\/[a-z]{0,2}\.\|\|".join(pp_list)
                     if '】' in sentence:
                         sentence_split = sentence.split('】')
                         min_sentence = sentence_split[-1].replace(replace_word, replace_word + '【' + data_elem + '】')
                         sentence_split[-1] = min_sentence
                         sentence = '】'.join(sentence_split)
                     else:
-                        sentence = sentence.replace(replace_word, replace_word + '【' + data_elem + '】')
+                        sentence = re.sub(replace_word, '.'.join(pp_list) + '【' + data_elem + '】', sentence)
+                        sentence = sentence.replace('】./pd', '】./pp')
             text = text.replace(raw_sentence, sentence)
         return text
 

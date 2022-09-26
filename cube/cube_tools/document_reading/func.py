@@ -184,8 +184,8 @@ class FourSignBaseFunc(object):
         """地层 界系统组段 处理
         """
         result_list = []
-        last_elem = {'界': '界==名称', '系': '界==系==名称', '统': '界==系==统==名称',
-                     '组': '界==系==统==组==名称', '段': '界==系==统==组==段==名称'}
+        last_elem = {'界': '宇==界==名称', '系': '宇==界==系==名称', '统': '宇==界==系==统==名称',
+                     '组': '宇==界==系==统==组==名称', '段': '宇==界==系==统==组==段==名称'}
         # min_elem = IndexingPara.stratum_elem + '==' + last_elem[data_elem.split('==')[-1]]
         last_elem_key_filter = list(filter(lambda x: x in data_elem_pd, last_elem))
         if last_elem_key_filter:

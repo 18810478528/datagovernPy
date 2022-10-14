@@ -22,13 +22,14 @@ class SemanticPara:
     not_center_words = ['井', '井筒', '深度', '钻井', '测试']
     not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进', '钻井.地质.设计', '钻头.运行.数据',
                          '钻进', '完钻', '钻井液.完井液.损害.油层.室内.评价', '钻井液.性能.调配.及.固相.控制', "地质.录井"]
-    special_title_words = ['日志', '日数据', '月志', '月数据']
+    special_title_words = []
     ontology_key_words = [('地层.分层.数据', ['地层', '岩性']), ('设备', ['设备', '情况']), ('井口.装置', ['井口', ' 装置']),
                           ('钻具.组合', ['钻具', '组合']), ('钻具.检查', ['钻具.%检查']), ('钻时.数据', ['钻时', '录井']),
-                          ('钻井液', ['钻井液', '性能', '分段']), ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据']),
-                          ('全烃.异常.数据表', ['全烃.%异常']), ('电缆.重复.测试.数据表', ['电缆', '重复'])]
-    semantic_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构'])]
+                          ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据']), ('全烃.异常.数据表', ['全烃.%异常']),
+                          ('电缆.重复.测试.数据表', ['电缆', '重复'])]
+    semantic_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构']), ('钻时', ['钻时'])]
     # ontology_key_words = []
+    common_base_words = ['基础', '基本', '数据']
 
 
 class IdentifyBase(object):
@@ -39,7 +40,7 @@ class IdentifyBase(object):
         """获取文档中所有重要词
            在后面的步骤中，找出中心点后要判断在文中有没有出现过
         """
-        combine_words, important_words = [], []
+        all_words = []
         for paragraph in document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "").replace(special_split, '')
             if args:
@@ -49,12 +50,11 @@ class IdentifyBase(object):
                     word, type_code = value.split(type_code_split)[0], value.split(type_code_split)[1]
                     # 组合词中的基础词没有词性，所以特殊处理
                     if combine_split in word:
-                        combine_words.append(word)
+                        all_words.append(word)
                     elif type_code in SemanticPara.type_code_list:
-                        important_words.append(word)
-        combine_words = '.'.join(combine_words)
-        important_words = set(important_words)
-        return important_words, combine_words
+                        all_words.append(word)
+        document_all_words = '.'.join(set(all_words))
+        return document_all_words
 
     @staticmethod
     def get_text_words(text):
@@ -77,7 +77,7 @@ class IdentifyBase(object):
         heading_values = list(heading_dict.values())
         last_heading = heading_values[-1] if heading_values else ''
         heading_ontology = ''
-        # 如果有专用词，并且只有一个词的对象或活动
+        # 如果有专用词，并且只有一个词的对象或活动; 或最后一个标题是2个词且是专用词的对象或活动
         if special_split in last_heading:
             last_heading_split = [i for i in re.split(word_combine_split_re, last_heading) if i]
             if len(last_heading_split) == 1 and \
@@ -107,6 +107,20 @@ class IdentifyBase(object):
         if sentence:
             normal_list.append(sentence)
         return normal_words, normal_list
+
+    @staticmethod
+    def identify_res_row(ontology_res, heading_dict, normal_list, table_mark, s_words):
+        """一行识别结果
+        """
+        data_modify = dict()
+        data_modify['name'] = ontology_res[0][0]
+        data_modify['head'] = heading_dict.copy()
+        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
+            normal_list.append('$$$$./pd.||')
+        normal_val = '-&-'.join(normal_list)
+        data_modify["normal"] = re.sub(r'--.*?\./pd', '--./pp.||', normal_val)
+        data_modify['s_words'] = [i for i in s_words.keys()]
+        return data_modify
 
 
 class SemanticWebBase(object):
@@ -186,7 +200,7 @@ class FindOntologyBase(object):
         return False
 
     @staticmethod
-    def get_inherit_score(inherit_original_dict, head_words, center_words, table_end):
+    def get_inherit_score(normal_words_len, inherit_original_dict, head_words, center_words, table_end, *args):
         """获取涉及到的继承的得分
         """
         # 计算父本体得分，原文词种数+中心词个数
@@ -194,12 +208,14 @@ class FindOntologyBase(object):
         head_words_len = len(head_words)
         center_words = {k: v for k, v in center_words}
         center_keys = center_words.keys()
+        # 个数必须大于等于4，如果是表格且原词小于6,则必须大于等于3
+        min_contain_num = SemanticPara.min_contain_num
+        if table_end and 3 <= normal_words_len < 6:
+            min_contain_num = 3
+        elif args[0] and normal_words_len > 10:
+            min_contain_num = normal_words_len/2
         for word, original in inherit_original_dict.items():
             original_len = len(original.keys())
-            # 个数必须大于4，如果是表格且原词小于6
-            min_contain_num = SemanticPara.min_contain_num
-            if table_end and 3 <= original_len < 6:
-                min_contain_num = 3
             if original_len < min_contain_num:
                 continue
             # 必须有一个专业词
@@ -211,11 +227,12 @@ class FindOntologyBase(object):
             for i in original:
                 if i in head_words:
                     original_score += round(
-                        SemanticPara.origin_is_head_score * (head_words.index(i) + 1 / head_words_len), 3)
-            # 本体中有标题里的词+；本体中有中心词里的词+
+                        SemanticPara.origin_is_head_score * ((head_words.index(i) + 1) / head_words_len), 3)
+            # 本体中有中心词里的词+；本体中有标题里的词+
             for min_word in word.split(ontology_word_split):
-                if min_word in center_keys:
-                    original_score += round(120 * center_words.get(min_word), 3)
+                if (min_word in center_keys) or (min_word in head_words):
+                    # original_score += round(120 * center_words.get(min_word), 3)
+                    original_score += SemanticPara.origin_is_head_score
             res_dict[word] = round(original_score, 2)
         res = sorted(res_dict.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
         return res

@@ -8,8 +8,6 @@ import re
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.docx_pretreatment.func import FormExtractionFunc
-from cube.cube_tools.seg_mark.seg_mark import SegMark
-from cube.database.redis.base_func import RedisBaseOP
 from cube.utils.base_func1 import TypeJudgment
 from cube.utils.para import word_split, special_split
 
@@ -21,10 +19,10 @@ match_brackets = re.compile(r'[(（](.*?)[）)]', re.S)
 
 
 class FormExtraction(FormExtractionFunc):
+    """表格加工抽取
+    """
     def __init__(self):
-        redis_obj = RedisBaseOP()
-        self.paragraph_seg_mark = SegMark()
-        self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+        super().__init__()
 
     def measuring_unit(self, table_cell):
         """
@@ -34,7 +32,7 @@ class FormExtraction(FormExtractionFunc):
         table_content, table_head, table_unit = table_cell[0], table_cell[1], table_cell[7]
         have_fh = match_fh.findall(table_content)
         have_chinese = TypeJudgment.is_chinese(table_content)
-        if not table_content or have_fh:
+        if not table_content or have_fh or len(table_content) >= 19 or len(table_content) == 1:
             return
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
         if (table_content in BaseConstant.default_table_head) or 'θ' in table_content:
@@ -97,6 +95,9 @@ class FormExtraction(FormExtractionFunc):
         if table_head == 0:
             table_content = re.sub(r'[:：]', '', table_content)
         table_cell[0], table_cell[1], table_cell[7] = table_content, table_head, table_unit
+        # 钻井液体系特殊情况
+        if '钻井液体系' in table_content and len(table_content) > 6:
+            table_cell[1] = 1
 
     def measuring_unit_small(self, table_cell):
         """最后一个pd是计量单位的情况

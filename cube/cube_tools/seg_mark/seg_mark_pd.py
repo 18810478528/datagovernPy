@@ -34,6 +34,7 @@ class SegMarkPD(object):
         """
         pattern = re.compile(r'[。？！；]\./(fh|jh)')
         pattern1 = re.compile(r'\./fh')
+        pattern2 = re.compile(r'pp.{0,2}\.\|\|.{1,2}\./a_')
         for jh_sentence in re.split(pattern, paragraph):
             pd_str, pre_sentence_is_para = type_code_split + 'pd' + word_split, 0  # 前一小句是参数
             for sentence in re.split(pattern1, jh_sentence):
@@ -46,29 +47,31 @@ class SegMarkPD(object):
                 if sentence in [word_split, 'jh', 'fh', '']:
                     continue
                 # 如果参数单独占一小句
-                if self.judge_is_para_sentence(sentence):
-                    pre_sentence_is_para = 1
+                if self.judge_is_para_sentence(sentence) or is_mao:
+                    pre_sentence_is_para = 2 if is_mao else 1
                     continue
-                # 如果上一小句是参数，而且当前句不是参数
-                if pre_sentence_is_para == 1 and 'pp' not in sentence:
+                # 如果上一小句是参数，而且当前句不是参数;或上一句以冒号结尾
+                if (pre_sentence_is_para == 1 and 'pp' not in sentence) or pre_sentence_is_para == 2:
                     new_sentence = re.sub(r'\./..', '', sentence.replace(special_split, ''))
                     new_sentence = word_split+new_sentence.replace(word_split, '') + pd_str
                     paragraph = paragraph.replace(sentence, new_sentence)
                     pre_sentence_is_para = 0
                     continue
+                # 如果有pp+a_的情况
+                pd_sentence = None
+                if re.search(pattern2, sentence):
+                    pd_sentence = re.split(pattern2, sentence)[-1]
                 # 如果一句话里有一个pp
-                if 'pp' in sentence and sentence.count('pp') == 1:
-                    pd_sentence = sentence.split('pp')[-1]
-                    new_pd_sentence = re.sub(r'\./..', '', pd_sentence.replace(special_split, ''))
+                # elif 'pp' in sentence and sentence.count('pp') == 1:
+                #     pd_sentence = sentence.split('pp')[-1]
+                if pd_sentence:
+                    new_pd_sentence = re.sub(r'\./..|\.%', '', pd_sentence.replace(special_split, ''))
                     if new_pd_sentence == word_split:
                         continue
                     new_pd_sentence = word_split+new_pd_sentence.replace(word_split, '') + pd_str
                     new_sentence = sentence.replace(pd_sentence, new_pd_sentence)
                     paragraph = paragraph.replace(sentence, new_sentence)
-                if is_mao:
-                    pre_sentence_is_para = 1
-                else:
-                    pre_sentence_is_para = 0
+                pre_sentence_is_para = 0
         paragraph = self.handle_pd_combine(paragraph)
         return paragraph
 
@@ -102,6 +105,11 @@ class SegMarkPD(object):
             min_word, type_code = min_word_split[0], min_word_split[-1]
             # 紧挨的pd、t_合并
             if pre_type_code in ['pd', 't_'] and type_code in ['pd', 't_']:
+                new_words.pop()
+                word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
+            # 一个字的没有词性的字和pd、t_合并
+            elif len(pre_min_word) == 1 and pre_min_word == pre_type_code and type_code in ['pd', 't_']:
                 new_words.pop()
                 word, min_word = pre_min_word + word, pre_min_word + min_word
                 new_words.append(word)
@@ -154,5 +162,6 @@ class SegMarkPD(object):
 if __name__ == '__main__':
     mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    b = seg_obj.docx_seg_mark_pd(mark_file)
+    a = '下入./pd.||物./pd.||华./pd.||产./pd.||外径./pp.||339.7mm./pd.||表层.%套管./po.+.||33./pd.||根./pd.||，./fh.||下深./pp.+.||357.58m./pd.||，./fh.||阻流环.%深./pp.+.||344.92m./pd.||'
+    b = seg_obj.paragraph_seg_mark_pd(a)
     print(b)

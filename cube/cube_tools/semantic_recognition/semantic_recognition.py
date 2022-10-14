@@ -21,22 +21,19 @@ class SemanticWebRelated(SemanticWebBase):
         self.node_relate_score = mongo_obj.db[semantic+'_node_relate'].find_one()
         self.graph = Graph(GraphDBConfig.url, name=GraphDBConfig.db, auth=GraphDBConfig.auth)
 
-    def get_real_words(self, words, table_end):
+    def get_real_words(self, words, heading_words, combination_len):
         """获取上语义网的词
         """
         # 在语义网上的点和重度，并排序
         real_words = {}
         for word in words:
-            major = self.major_dict.get(word, None)
-            # 重度>0,重度<0但词性是pp
-            if major:
-                if len(word) > 1 and ((major > 0 and self.base_dict.get(word, '') not in ['a_'])
-                                      or (self.base_dict.get(word, '') in ['pp', 't_'])):
-                    real_words[word] = major
-        # 必须有至少5个词去， 如果是表格且词<=6, 3个词一组
-        combination_len = SemanticPara.array_combination_len
-        if table_end and len(real_words.keys()) <= 6:
-            combination_len = 3
+            major, word_type_code = self.major_dict.get(word, None), self.base_dict.get(word, '')
+            # 重度>0,重度<0但词性是pp, 或在标题里但不
+            if major and len(word) > 1 and word_type_code not in ['a_'] and \
+                    (major > 0 or (word_type_code in ['pp', 't_']) or
+                     (word in heading_words and word not in SemanticPara.common_base_words)):
+                real_words[word] = major
+        # 必须有至少5个词去
         if len(real_words) < combination_len:
             return None, None, None
         # 词数超过10个只取前10个
@@ -49,7 +46,7 @@ class SemanticWebRelated(SemanticWebBase):
         semantic_words_len = len(real_words)
         return real_words1, real_words_array, semantic_words_len
 
-    def get_related_words(self, real_words_array, important_words, combine_words):
+    def get_related_words(self, real_words_array, document_all_words):
         """获取所有相关词
         """
         center_words_dict = {}
@@ -57,7 +54,7 @@ class SemanticWebRelated(SemanticWebBase):
             cql_str = self.related_cql(words_array, self.semantic)
             data = self.graph.run(cql_str).data()[0]
             data = list(set(data['name']))
-            # 关联出的点，按关联度排序
+            # 筛选关联出的点并记录
             for word in data:
                 major = self.major_dict.get(word, 0)
                 # 不能作为中心点的词
@@ -65,7 +62,9 @@ class SemanticWebRelated(SemanticWebBase):
                 if (word in SemanticPara.not_center_words) or (major <= 0) or (len(word) == 1):
                     continue
                 # # 没有在原文中出现的词
-                if (word not in important_words) and (word not in combine_words):
+                if word == '单井':
+                    pass
+                elif word not in document_all_words:
                     continue
                 # # 不是b_、o_、po、v_、pm的词
                 if self.base_dict.get(word, '') not in SemanticPara.type_code_list:
@@ -104,19 +103,26 @@ class SemanticWebRelated(SemanticWebBase):
                 continue
             relate_rate = round(cql_score / center_relate_score, 5)
             set_len = round(len(words_set) / semantic_words_len, 3)
+            if set_len < 1 and relate_rate < SemanticPara.max_related_score:
+                continue
             score = round(set_len * relate_rate, 5)
             if center_word in heading_words:
                 score += SemanticPara.center_in_head_score
-            if set_len == 1 or score >= SemanticPara.max_related_score:
-                center_words[center_word] = score
+            # if set_len == 1 or score >= SemanticPara.max_related_score:
+            center_words[center_word] = score
         return center_words
 
-    def semantic_web_related(self, original_words, important_words, combine_words, table_end):
+    def semantic_web_related(self, original_words, document_all_words, is_table):
         """语义网关联相关词
         """
         heading_words, normal_words = original_words.get('heading'), original_words.get('normal')
         words = set(heading_words+normal_words)
-        real_words, real_words_array, semantic_words_len = self.get_real_words(words, table_end)
+        # 最少几个词一组，必须有至少5个词去， 如果是表格且正文词<=6, 3个词一组
+        combination_len = SemanticPara.array_combination_len
+        if is_table and len(normal_words) <= 6:
+            combination_len = 3
+        # 筛选词
+        real_words, real_words_array, semantic_words_len = self.get_real_words(words, heading_words, combination_len)
         # 有特殊标题，特别处理
         center_words = self.special_heading_handle(heading_words)
         if real_words is None:
@@ -124,7 +130,7 @@ class SemanticWebRelated(SemanticWebBase):
         elif center_words:
             return real_words, center_words
         # 关联词
-        center_words_dict = self.get_related_words(real_words_array, important_words, combine_words)
+        center_words_dict = self.get_related_words(real_words_array, document_all_words)
         center_words = self.get_related_words_score(center_words_dict, semantic_words_len, heading_words)
         # 中心词如果在该句中，分值更高
         if center_words:

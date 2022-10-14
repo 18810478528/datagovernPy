@@ -115,7 +115,7 @@ class TitleExtraction(object):
             return 1
         return 0
 
-    def add_heading_style_by_font(self, paragraph, text, title_position, font_size):
+    def add_heading_style_by_font(self, paragraph, text, position, title_position, font_size):
         """通过判断字体大小添加heading
         """
         # 续表
@@ -128,7 +128,7 @@ class TitleExtraction(object):
         if re.search(r"^(?![a-z(（]).*(?<![\?,\./;；’，。、‘“《》？~！])$", text):
             if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
                 return
-            if title_position is not None:
+            if title_position is not None and position > title_position:
                 level = self.font_size_dict.get(font_size, None)
                 if level is None:
                     level = 1
@@ -169,7 +169,7 @@ class TitleExtraction(object):
                 if self.catalogue:
                     self.add_heading_style_by_catalogue(paragraph, text)
                 else:
-                    self.add_heading_style_by_font(paragraph, text, title_position, max_font_size)
+                    self.add_heading_style_by_font(paragraph, text, position, title_position, max_font_size)
             return
         # 根据字体判断等级
         level = 0
@@ -197,7 +197,7 @@ class TitleExtraction(object):
                     if is_add or 'Heading' in paragraph.style.name:
                         continue
                 # 如果目录没有，再用字体判断
-                self.add_heading_style_by_font(paragraph, text, title_position, size)
+                self.add_heading_style_by_font(paragraph, text, position, title_position, size)
 
     def working_with_doc_content(self):
         """
@@ -218,7 +218,7 @@ class TitleExtraction(object):
 
 
 if __name__ == '__main__':
-    in_file_path = r"C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test12.docx"
+    in_file_path = r"C:\Users\huzhe\Desktop\高43-更平4 (1).docx"
     t_extra = TitleExtraction(in_file_path=in_file_path)
     t_extra.extract_process()
     a = Doc(r"test.docx")

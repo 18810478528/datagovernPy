@@ -6,12 +6,18 @@ import itertools
 import pandas as pd
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
+from cube.cube_tools.seg_mark.seg_mark import SegMark
 from cube.utils.base_func1 import TypeJudgment
 
 
 class FormExtractionFunc(object):
     """表格加工处理基础函数
     """
+    def __init__(self):
+        self.paragraph_seg_mark = SegMark()
+        redis_obj = self.paragraph_seg_mark.words_dict_obj
+        self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+
     @staticmethod
     def row_col_merge(row_col, *args):
         """
@@ -80,6 +86,11 @@ class FormExtractionFunc(object):
                 content = pd1.iloc[i, j]  # 一个内容
                 if content is None:
                     continue
+                # 解决 油气显示统计\n米/层 的问题
+                last_row_word = content.split('\n')[-1]
+                if self.unit_words.get(last_row_word, None):
+                    content = content.replace(last_row_word, '，'+last_row_word)
+                # 替换空格和空行
                 content = re.sub('[\\u3000\n]', '', content)
                 content = content.replace(' ', '')
                 # 分别获取 [x方向下标列表]、[y方向下标列表]
@@ -110,6 +121,8 @@ class FormExtractionFunc(object):
         for row in merge_list:
             have_he_ji, have_chinese = 0, 0
             new_row = [[r[0], 1, r[1], r[2], '', '', '', ''] for r in row]
+            if not new_row:
+                continue
             # 如果一行有合计，而且其他单元格没有汉字
             row_len = len(row)-1
             for cell_index, table_cell in enumerate(row):
@@ -126,10 +139,12 @@ class FormExtractionFunc(object):
             elif pre_row and (len(row) == 1 or len(row) < (len(pre_row)-1)/2):
                 # 有的是因为空单元格导致的这种情况，把这种情况去掉
                 all_start_y = set([i[2][0] for i in row])
-                if len(all_start_y) == 1:
+                if len(all_start_y) == 1 and row[0][0] != '钻井液类型':
                     if table_output:
                         table_output_list.append(table_output)
                     table_output = [new_row]
+                else:
+                    table_output.append(new_row)
             else:
                 table_output.append(new_row)
             pre_row = row
@@ -369,7 +384,7 @@ class FormExtractionFunc(object):
                 col_count += 1
                 if table_cell[1] == 0:
                     col_head_count += 1
-                    if table_cell[0] != '合计':
+                    if table_cell[0] not in ['合计', '备注']:
                         col_head_list.append(table_cell[0])
                 if index == 1:
                     break

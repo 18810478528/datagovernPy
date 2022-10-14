@@ -5,7 +5,7 @@ import re
 from docx import Document
 
 from config import MongoDBConfig
-from cube.cube_tools.semantic_recognition.func import IdentifyBase
+from cube.cube_tools.semantic_recognition.func import IdentifyBase, SemanticPara
 from cube.cube_tools.semantic_recognition.ontology_recognition import FindOntology
 from cube.cube_tools.semantic_recognition.semantic_recognition import SemanticWebRelated
 from cube.database.mongo.base_func import MongoDBOP
@@ -23,9 +23,8 @@ class IdentifyParaData(IdentifyBase):
         """
         # 准备工作
         document = Document(docx_path)
-        important_words, combine_words = self.get_document_important_words(document, 1)
+        document_all_words = self.get_document_important_words(document, 1)
         relate_obj = SemanticWebRelated(self.semantic)
-        word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
         normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
@@ -68,44 +67,49 @@ class IdentifyParaData(IdentifyBase):
                 # 每句
                 has_ontology = 0  # 有无识别到本体
                 for sentence in text.split('。'):
+                    if not sentence:
+                        continue
                     ontology_res, s_words = [], {}
                     normal_words, normal_list = self.get_original_words(sentence, normal_words, normal_list, 1)
-                    if heading_ontology and sentence and table_end:
+                    # 如果是表格且标题作为识别结果
+                    if heading_ontology and table_end:
                         ontology_res, s_words = [(heading_ontology, 20)], {i: 1 for i in normal_words[:5]}
                     else:
                         # 语义网识别相关点
                         original_words = {'heading': heading_words, 'normal': normal_words}
-                        if table_mark == 1:
+                        if table_mark == 1 or len(normal_words) < 3:
                             continue
-                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
+                        # 识别最相关词
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, document_all_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
-                            heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
+                            ontology_res, s_words = ontology_obj.find_ontology(original_words, real_words, center_words, table_end)
                     if ontology_res:
-                        # 保存到mongo
-                        data_modify = dict()
-                        data_modify['name'] = ontology_res[0][0]
-                        data_modify['head'] = heading_dict.copy()
-                        if table_mark == 1 and '$$$$./pd.||' not in normal_list:
-                            normal_list.append('$$$$./pd.||')
-                        normal_val = '-&-'.join(normal_list)
-                        data_modify["normal"] = re.sub(r'--.*?\./pd', '--./pp.||', normal_val)
-                        data_modify['s_words'] = [i for i in s_words.keys()]
+                        data_modify = self.identify_res_row(ontology_res, heading_dict, normal_list, table_mark, s_words)
                         identify_res.append(data_modify)
-                        has_ontology = 1
                         # 清空正文
-                        normal_words, normal_list = [], []
+                        normal_words, normal_list, has_ontology = [], [], 1
+                # 表格结束
                 if table_end:
                     table_end = 0
-                # 没有找到本体的的情况
-                if (text.startswith('$$$$') and has_ontology == 0) or \
+                # 如果是文本并且有部分句子有识别结果
+                if table_end == 0 and table_mark == 0 and normal_list and has_ontology:
+                    ontology_res, s_words = [], {}
+                    normal_words, normal_list = self.get_original_words(text, [], [], 1)
+                    original_words = {'heading': heading_words, 'normal': normal_words}
+                    real_words, center_words = relate_obj.semantic_web_related(original_words, document_all_words, table_end)
+                    if real_words and center_words:
+                        ontology_res, s_words = ontology_obj.find_ontology(original_words, real_words, center_words, table_end)
+                    if ontology_res:
+                        data_modify = self.identify_res_row(ontology_res, heading_dict, normal_list, table_mark, s_words)
+                        identify_res.append(data_modify)
+                    # 清空正文
+                    normal_words, normal_list, has_ontology = [], [], 1
+                # 没有找到本体的的情况: 表格结束；没有找到本体的正文，且正文词数大于8，正文字数大于140
+                if text.startswith('$$$$') or \
                         (normal_list and has_ontology == 0 and
                          (table_mark == 0 and (len(normal_words) > 8 and len(text) > 140))):
                     # 清空正文
-                    normal_words, normal_list = [], []
-                # 表格结束
-                if text.startswith('$$$$'):
                     normal_words, normal_list = [], []
         # 保存到mongo
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
@@ -116,5 +120,5 @@ class IdentifyParaData(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyParaData('COZJ_SGN_11_2_2', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\abc.docx', 'abcd')
+    recognition_obj = IdentifyParaData('COZJ_SGN_11_7', 'COZJ_11_7')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告_test101_数据标注.docx', 'abcd')

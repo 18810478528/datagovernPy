@@ -23,9 +23,8 @@ class IdentifyKnowledge(IdentifyBase):
         """
         # 准备工作
         document = Document(docx_path)
-        important_words, combine_words = self.get_document_important_words(document)
+        document_all_words = self.get_document_important_words(document)
         relate_obj = SemanticWebRelated(self.semantic)
-        word_score_dict = relate_obj.major_dict
         ontology_obj = FindOntology(self.co_label_name, None)
         # 识别
         normal_words, normal_list, pre_paragraph, heading_dict, pre_heading_dict = [], [], '', {}, {}     # 原文档基础词， 前一段内容
@@ -75,11 +74,10 @@ class IdentifyKnowledge(IdentifyBase):
                         original_words = {'heading': heading_words, 'normal': normal_words}
                         if table_mark == 1:
                             continue
-                        real_words, center_words = relate_obj.semantic_web_related(original_words, important_words, combine_words, table_end)
+                        real_words, center_words = relate_obj.semantic_web_related(original_words, document_all_words, table_end)
                         # 如果识别成功，去找本体
                         if real_words and center_words:
-                            heading_words = [i for i in heading_words if (word_score_dict.get(i) and word_score_dict.get(i) > 0)]
-                            ontology_res, s_words = ontology_obj.find_ontology(real_words, center_words, heading_words, table_end)
+                            ontology_res, s_words = ontology_obj.find_ontology(original_words, real_words, center_words, table_end, 1)
                     if ontology_res:
                         # 保存到mongo
                         data_modify = dict()
@@ -101,7 +99,7 @@ class IdentifyKnowledge(IdentifyBase):
                 if (text.startswith('$$$$') and has_ontology == 0) or \
                         (normal_list and has_ontology == 0 and
                          (table_mark == 0 and (len(normal_words) > 8 and len(text) > 140))):
-                    if normal_list == ['$$$$./pd.||']:
+                    if normal_list == ['$$$$./pd.||'] or len(normal_words) < 3:
                         pass
                     else:
                         # 保存到mongo
@@ -137,6 +135,6 @@ class IdentifyKnowledge(IdentifyBase):
 
 
 if __name__ == '__main__':
-    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_2_1', 'COZJ_11_2')
-    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test11_知识点标注.docx', 'abcd')
+    recognition_obj = IdentifyKnowledge('COZJ_SGN_11_6_H', 'COZJ_11_6_H')
+    recognition_obj.docx_handle(r'C:\Users\huzhe\Desktop\坨斜XX井完井地质总结报告_test100_知识点标注.docx', 'abcd')
 

@@ -160,7 +160,6 @@ class GetWordScore:
         :param text: 标注文本
         :return: 重度标注文本
         """
-
         new_text = ''
         words = text.split(word_split)
         for word in words:

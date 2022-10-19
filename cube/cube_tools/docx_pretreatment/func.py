@@ -110,11 +110,15 @@ class FormExtractionFunc(object):
                 else:
                     hang_list.append(index_all)
             all1.append(hang_list)
+        # 针对钻井井史中套管记录 外径(mm)：273.10螺纹：短圆 的情况
+        if len(all1) > 2 and len(all1[0]) == 2 and all1[0][-1][0] == all1[1][0][0]:
+            for row in all1:
+                row.pop()
         return all1
 
     @staticmethod
-    def table_split_format(merge_list):
-        """拆分表格，统一单元格格式
+    def table_horizontal_split(merge_list):
+        """横向拆分表格，统一单元格格式
            [内容，是否是表头，x方向，y方向，x方向表头，y方向表头，合并表头，计量单位]
         """
         table_output_list, table_output, pre_row = [], [], None
@@ -123,20 +127,23 @@ class FormExtractionFunc(object):
             new_row = [[r[0], 1, r[1], r[2], '', '', '', ''] for r in row]
             if not new_row:
                 continue
-            # 如果一行有合计，而且其他单元格没有汉字
+            # 记录是否有合计单元格，记录汉字单元格
             row_len = len(row)-1
             for cell_index, table_cell in enumerate(row):
                 if table_cell[0] == '合计' and cell_index < row_len:
                     have_he_ji = 1
                 elif TypeJudgment.is_chinese(table_cell[0]):
                     have_chinese += 1
+            # 拆分单元格的情况
+            now_len, pre_len = len(row), len(pre_row) if pre_row else 0
+            # # 如果一行有合计，而且其他单元格没有汉字
             if have_he_ji and have_chinese < 3:
                 table_output.append(new_row)
                 table_output_list.append(table_output)
                 table_output = []
                 continue
-            # 如果该行单元格个数小于等于上一行个数/2,并且该行所有单元格y方向开始索引都一样
-            elif pre_row and (len(row) == 1 or len(row) < (len(pre_row)-1)/2):
+            # 如果该行单元格个数小于等于上一行个数/2,或者个数为1，或者该行是2个上一行是4个，并且该行所有单元格y方向开始索引都一样
+            elif pre_row and (now_len == 1 or now_len < (pre_len-1)/2 or (now_len == 2 and pre_len == 4)):
                 # 有的是因为空单元格导致的这种情况，把这种情况去掉
                 all_start_y = set([i[2][0] for i in row])
                 if len(all_start_y) == 1 and row[0][0] != '钻井液类型':
@@ -145,11 +152,42 @@ class FormExtractionFunc(object):
                     table_output = [new_row]
                 else:
                     table_output.append(new_row)
+            # 如果该行单元格个数是两个，上衣和
             else:
                 table_output.append(new_row)
             pre_row = row
         if table_output:
             table_output_list.append(table_output)
+        return table_output_list
+
+    @staticmethod
+    def table_vertical_split(table_output):
+        """纵向拆分表格
+        """
+        table_output_list = []
+        first_row_satisfies, second_row_satisfies, first_row, x_max1 = 0, 0, None, None
+        # 第一行有两个单元格, 且并且该行所有单元格y方向结束索引都一样
+        if len(table_output) > 1 and len(table_output[0]) == 2:
+            first_row = table_output[0]
+            all_start_y = set([i[3][-1] for i in first_row])
+            if len(all_start_y) == 1:
+                first_row_satisfies = 1
+        # 如果第一行满足,第二行有单元格和第一行第一个单元格对齐，且第二行单元格数超过4
+        if first_row_satisfies:
+            x_max1, second_row = first_row[0][2][-1], table_output[1]
+            row1, row2 = [cell for cell in second_row if cell[2][-1] <= x_max1], [cell for cell in second_row if x_max1 < cell[2][0]]
+            if any([cell[2][-1] == x_max1 for cell in second_row]) and len(row1) > 2 and len(row2) > 2:
+                second_row_satisfies = 1
+        # 如果第一行满足
+        if first_row_satisfies and second_row_satisfies:
+            table_output1, table_output2 = [], []
+            # 循环切分每行,以第一行第一个单元格的最大x为分割条件
+            for row in table_output:
+                row1, row2 = [cell for cell in row if cell[2][-1] <= x_max1], [cell for cell in row if x_max1 < cell[2][0]]
+                table_output1.append(row1)
+                table_output2.append(row2)
+            table_output_list.append(table_output1)
+            table_output_list.append(table_output2)
         return table_output_list
 
     def tow_cols_table(self, table_output_new):
@@ -221,6 +259,9 @@ class FormExtractionFunc(object):
         pp_num = 0
         half_row_num = 4 if row_num > 7 else math.ceil(row_num / 2)
         for row in table_output[half_row_num:]:
+            # 整行是合计的情况
+            if len(row) == 1 and row[0][0] == '合计':
+                continue
             # 一个表头一个数据一个表头一个数据，则不是二维表
             if len(row) > 3:
                 if row[0][1] == 0 and row[1][1] == 1 and row[2][1] == 0:

@@ -375,7 +375,7 @@ class FormExtractionFunc(object):
         if args:
             # 如果是纵向二维表
             table_output_new = []
-            for col in range(args[0]+1):
+            for col in range(args[0]+2):
                 new_row = []
                 for row in table_output:
                     for table_cell in row:

@@ -110,10 +110,11 @@ class FormExtractionFunc(object):
                 else:
                     hang_list.append(index_all)
             all1.append(hang_list)
-        # 针对钻井井史中套管记录 外径(mm)：273.10螺纹：短圆 的情况
+        # 针对钻井井史中套管记录 外径(mm)：273.10螺纹：短圆 的情况, 表格读取本身有错误
         if len(all1) > 2 and len(all1[0]) == 2 and all1[0][-1][0] == all1[1][0][0]:
-            for row in all1:
-                row.pop()
+            all1[0].pop()
+            if len(all1[1]) > 1 and len(all1[2]) > 1 and all1[1][-1][0] == all1[2][0][0]:
+                all1[1].pop()
         return all1
 
     @staticmethod

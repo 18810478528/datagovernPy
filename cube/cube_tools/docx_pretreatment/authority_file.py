@@ -99,6 +99,8 @@ class Pretreatment(object):
         # 读取文档所有part
         article_list = []
         for block in self.iter_block_items(new_input_file):
+            if block.style is None:
+                continue
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 if block.text == '':

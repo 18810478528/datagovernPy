@@ -210,14 +210,24 @@ class FormExtraction(FormExtractionFunc):
         old_table = self.get_table_raw_data(table_block, table_title)
         # 把整体的表格进行合并
         merge_list = self.table_merge_cell(old_table)
-        # 拆分表格
-        table_output_list = self.table_split_format(merge_list)
+        # 横向拆分表格
+        table_output_list = self.table_horizontal_split(merge_list)
         have_pd_list, only_head_list = [], []
+        # 判断表头， 纵向拆分表格
+        table_output_list1 = []
         for table_output in table_output_list:
             # 判断表头
             for row in table_output:
                 for table_cell in row:
                     self.measuring_unit(table_cell)
+            # 纵向拆分表格
+            min_table_output_list = self.table_vertical_split(table_output)
+            if min_table_output_list:
+                table_output_list1.extend(min_table_output_list)
+            else:
+                table_output_list1.append(table_output)
+        # 循环处理
+        for table_output in table_output_list1:
             # 行列数
             row_num, cols_num, table_output_new = self.count_cols_number(table_output)
             # 提取表格中的标题

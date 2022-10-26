@@ -1,35 +1,37 @@
 一、结构
 
 .
-├── cube   后端代码
-│  ├── admin                             管理模块
-│  ├── cube_algorithm               算法模块
-│  ├── cube_api                         接口模块
-│  ├── cube_tools                      工具模块
-│     ├─document_reading           四标功能
-│     ├─docx_pretreatment          文档预处理功能
-│     ├─find_new_words               新词发现功能
-│     ├─identify_ontology              旧的识别功能（弃用）
-│     ├─ontology                           本体管理功能
-│     ├─seg_mark                        分词标注功能
-│     └─semantic_recognition       语意识别功能
-│  ├── database                         数据库模块（文件服务器，数据库，图数据库）
-│  ├── utils                                  公共模块（封装的基本操作，公共函数，公共常量）
-│  └── __init__.py                        初始化app
-├── data                                       字典模块
-├── logs                                       日志目录
-├── static                                      静态文件
-├── templates                               html 文件
-├── config.py                                 数据库配置，路径配置
-├── get_config.py                          nocos获取配置转为py文件
-├── gun_run.py                              gunicorn启动，win不可用
-├── initialization.py                         初始化操作
-├── manage.py                             flask 启动文件
-├── nacos_conf.json                     nacos_conf配置文件
-├── README.md
-├── requirements_algorithm.txt      algorithm 依赖
-├── requirements_api.txt                api 依赖
-└── setting.py                                 设置文件
+├── cube                             主要代码
+│  ├── admin                             管理模块 (暂时不用)
+│  ├── cube_algorithm                    算法模块 (暂时基本不用)
+│  ├── cube_api                          接口模块
+│     ├─document_reading                     文档阅读——打四标
+│     ├─docx_pretreatment                    文档预处理
+│     ├─find_new_words                       新词发现
+│     ├─ontology                             本体管理
+│     ├─seg_mark                             分词标注
+│     └─semantic_recognition                 语意识别
+│  ├── cube_tools                        工具模块
+│     ├─document_reading                     文档阅读——打四标
+│     ├─docx_pretreatment                    文档预处理
+│     ├─find_new_words                       新词发现
+│     ├─ontology                             本体管理
+│     ├─seg_mark                             分词标注
+│     └─semantic_recognition                 语意识别
+│  ├── database                          数据库模块（文件服务器，数据库，图数据库）
+│  ├── utils                             公共模块（封装的基本操作，公共函数，公共常量）
+│  └── __init__.py                       初始化app
+├── data                                 初始文件存储
+├── logs                                 日志
+├── config.py                            数据库配置，路径配置
+├── get_config.py                        nocos获取配置转为py文件
+├── gun_run.py                           gunicorn启动，win不可用
+├── initialization.py                    初始化操作
+├── manage.py                            flask 启动文件
+├── nacos_conf.json                      nacos_conf配置文件
+├── requirements_algorithm.txt           algorithm 依赖
+├── requirements_api.txt                 api 依赖
+└── setting.py                           设置文件
 
 
 

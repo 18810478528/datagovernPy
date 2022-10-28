@@ -29,6 +29,8 @@ def create_app(mode_name):
     app.register_blueprint(reading_blue)
     from cube.cube_api.algorithm import algorithm_blue
     app.register_blueprint(algorithm_blue)
+    from cube.cube_api.data_search import data_search_blue
+    app.register_blueprint(data_search_blue)
 
     # 自定义异常
     @app.errorhandler(InvalidUsage)

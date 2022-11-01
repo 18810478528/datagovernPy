@@ -171,18 +171,17 @@ class FourSignBaseFunc(object):
             result_list.append(index_row)
         return result_list, data_elem_pd
 
-    def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words):
+    def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num):
         """构造名称处理
         """
         result_list = []
         split_elem_list = self.split_structure_name(data_elem_pd)
-        article_words.extend([j for i, j in split_elem_list])
         for min_elem, min_elem_pd in split_elem_list:
             res_dict = self.index_row_dict(min_elem, min_elem_pd, '', head_index, table_mark_num1, table_row_num)
             result_list.append(res_dict)
         return result_list
 
-    def stratum_name_handle(self, data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num):
+    def stratum_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num):
         """地层 界系统组段 处理
         """
         result_list = []
@@ -214,19 +213,6 @@ class FourSignBaseFunc(object):
                 if not wells_info.get(key, None):
                     wells_info[key] = ''
         return well_id, wells_info
-
-    @staticmethod
-    def drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name, stratum):
-        """钻井液信息
-        """
-        drilling_fluid_info = {}
-        if data_elem_pd and well_id and (data_elem.endswith('钻井液.体系') or data_elem.endswith('钻井液.类型')):
-            drilling_fluid_info['drilling_fluid'] = data_elem_pd.replace('m', '')
-            drilling_fluid_info['well_id'] = well_id
-            drilling_fluid_info['basin_name'] = basin_name
-            drilling_fluid_info['oil_name'] = oil_name
-            drilling_fluid_info['stratum'] = stratum
-        return drilling_fluid_info
 
     @staticmethod
     def get_stratum_name(data_elem, data_elem_pd):

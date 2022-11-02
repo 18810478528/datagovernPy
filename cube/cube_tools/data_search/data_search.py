@@ -68,6 +68,7 @@ class SearchComponents(DataSearchBase):
         data['摘要'] = result['abstract']
         data['正文文本'] = result['file_text']
         data['知识类型筛选标签'] = art_type
+        data['标题'] = self.well_id+art_type
         return data
 
 

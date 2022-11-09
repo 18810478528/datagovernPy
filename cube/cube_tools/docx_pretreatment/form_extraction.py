@@ -174,16 +174,18 @@ class FormExtraction(FormExtractionFunc):
     def no_dimensional_table(self, table_output):
         """复杂表处理
         """
-        # 每行是表头的个数大于等于4个，这一行则全是表头
+        # 每行是表头的个数大于一半，且行数<2，这一行则全是表头
+        row_index = 0
         for row in table_output:
             row_head_len = len([i for i in row if i[1] == 0])
             head_rate = row_head_len/len(row)
-            if head_rate > 0.5:
+            if head_rate > 0.5 and row_index < 2:
                 for table_cell in row:
                     cell_content = table_cell[0]
                     if cell_content and TypeJudgment.is_chinese(cell_content):
                         table_cell[1] = 0
                         self.measuring_unit_small(table_cell)
+            row_index += 1
         # 复杂表输出
         pre_row = None
         for row in table_output:

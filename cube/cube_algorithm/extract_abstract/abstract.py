@@ -41,7 +41,7 @@ class ExtractAbstract(object):
                 if text and not have_heading and paragraph.style.name.startswith('Heading'):
                     have_heading = 1
                 # 有标题而且不是表格的正文
-                if text and have_heading and not is_table and paragraph.style.name == 'Normal':
+                if text and have_heading and not is_table and paragraph.style.name == 'Normal' and len(text) > 100:
                     normal_content.append(text)
                 # 为了解决没有标题的文章
                 if text and not normal_content:

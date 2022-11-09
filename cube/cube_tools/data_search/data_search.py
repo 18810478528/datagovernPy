@@ -40,9 +40,12 @@ class SearchComponents(DataSearchBase):
     @staticmethod
     def attribute_names(art_type):
         if art_type == '钻井井史':
-            attributes = ['钻井.队长', '完钻.层位', '完钻.井深', '负责人', '井身.质量', '井型', '设计.井深', '固井.质量', '完钻.日期', '井别', '钻机.编号']
+            attributes = ['钻井.队长', '完钻.层位', '完钻.井深', '负责人', '井身.质量', '井型', '设计.井深', '固井.质量',
+                          '完钻.日期', '井别', '钻机.编号', '审查人', '完井.方法', '所属.采油厂', '钻井.目的', '地理.位置',
+                          '开始.搬迁.日期', '开始.安装.日期', '第一次.开钻.日期']
         else:
-            attributes = ['审核人', '开钻.日期', '编写人', '完钻.日期', '录井队', '设计.井深', '井别', '编写.单位', '完井.方法', '负责人', '井底.地层']
+            attributes = ['审核人', '开钻.日期', '编写人', '完钻.日期', '录井队', '设计.井深', '井别', '编写.单位', '完井.方法',
+                          '负责人', '井底.地层', '钻探.目的', '完钻.依据', '施工.单位', '钻井.队号', '目的层', '地质.监督']
         return attributes
 
     def get_search_components_data(self, art_type, file_fast):
@@ -52,7 +55,7 @@ class SearchComponents(DataSearchBase):
         for attribute in attributes:
             val = self.get_object_name([attribute]).replace('m', '')
             data[attribute.replace('.', '')] = val
-            if attribute in ['完钻.层位', '井底.地层']:
+            if attribute in ['完钻.层位', '井底.地层', '目的层']:
                 stratum = val
         # 获取文档标签
         labels = ['油田.名称', '区块==名称']
@@ -67,12 +70,12 @@ class SearchComponents(DataSearchBase):
         result = abstract_obj.chinese_abstract(file_fast, 3, 1)
         data['摘要'] = result['abstract']
         data['正文文本'] = result['file_text']
-        data['知识类型筛选标签'] = art_type
+        data['知识类型筛选标签'] = '井筒工程;'+art_type
         data['标题'] = self.well_id+art_type
         return data
 
 
 if __name__ == '__main__':
-    obj = SearchComponents('高891-16')
-    res = obj.get_search_components_data('完井地质总结', 'group1/M00/00/3F/CgAuN2NbdDCAYnOUAADh0htQS0Q97.docx')
+    obj = SearchComponents('1-1-斜更91')
+    res = obj.get_search_components_data('钻井井史', r'C:\Users\huzhe\Desktop\高43-平7_高43-平7_1_数据标注.docx')
     print(res)

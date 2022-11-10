@@ -214,4 +214,19 @@ class FourSignBaseFunc(object):
                     wells_info[key] = ''
         return well_id, wells_info
 
+    @staticmethod
+    def confirm_art_type(art_type, file_name):
+        """确认文档类型
+        """
+        if art_type:
+            art_type = art_type.replace('.', '')
+        elif '完井' in file_name:
+            art_type = '完井地质总结'
+        elif '_' in file_name:
+            art_type = '完井地质总结'
+        else:
+            art_type = '钻井井史'
+        return art_type
+
+
 

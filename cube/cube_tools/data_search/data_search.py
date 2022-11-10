@@ -1,5 +1,5 @@
 from cube.cube_algorithm.extract_abstract.abstract import ExtractAbstract
-from cube.cube_tools.data_search.func import DataSearchBase
+from cube.cube_tools.data_search.func import DataSearchBase, BasePara
 
 
 class DrillingFluid(DataSearchBase):
@@ -27,10 +27,10 @@ class DrillingFluid(DataSearchBase):
         # # 获取地层
         stratum = self.get_object_name(['目的层', '完钻.层位', '井底.地层'])
         # # 获取油田
-        oil_name = self.get_object_name(['油田.名称'])
+        oil_name = self.get_object_name(['油田.名称', '油田==名称', '所属.油田'])
         # # 获取区块
-        basin_name = self.get_object_name(['区块==名称'])
-        drilling_fluid_info_list = self.drilling_fluid_info_list(['钻井液.体系', '钻井液.类型'], self.well_id, basin_name, oil_name, stratum)
+        block_name = self.get_object_name(['区块==名称'])
+        drilling_fluid_info_list = self.drilling_fluid_info_list(['钻井液.体系', '钻井液.类型'], self.well_id, block_name, oil_name, stratum)
         return drilling_fluid_info_list
 
 
@@ -39,17 +39,18 @@ class SearchComponents(DataSearchBase):
     """
     @staticmethod
     def attribute_names(art_type):
+        """需要获取的属性值
+        """
         if art_type == '钻井井史':
-            attributes = ['钻井.队长', '完钻.层位', '完钻.井深', '负责人', '井身.质量', '井型', '设计.井深', '固井.质量',
-                          '完钻.日期', '井别', '钻机.编号', '审查人', '完井.方法', '所属.采油厂', '钻井.目的', '地理.位置',
-                          '开始.搬迁.日期', '开始.安装.日期', '第一次.开钻.日期']
+            attributes = BasePara.history_attributes
         else:
-            attributes = ['审核人', '开钻.日期', '编写人', '完钻.日期', '录井队', '设计.井深', '井别', '编写.单位', '完井.方法',
-                          '负责人', '井底.地层', '钻探.目的', '完钻.依据', '施工.单位', '钻井.队号', '目的层', '地质.监督']
+            attributes = BasePara.geology_attributes
         return attributes
 
     def get_search_components_data(self, art_type, file_fast):
-        stratum, data = '', {}
+        """获取组件需要的数据返回
+        """
+        oil_name, block_name, stratum, data = '', '', '', {'井号': self.well_id}
         attributes = self.attribute_names(art_type)
         # 获取属性数据
         for attribute in attributes:
@@ -57,21 +58,35 @@ class SearchComponents(DataSearchBase):
             data[attribute.replace('.', '')] = val
             if attribute in ['完钻.层位', '井底.地层', '目的层']:
                 stratum = val
-        # 获取文档标签
-        labels = ['油田.名称', '区块==名称']
+        # 获取研究对象标签
+        # # 获取盆地, 获取油田, 获取区块
+        basin_name = self.get_object_name(['盆地==名称'])
+        oil_name, block_name = self.get_object_name(['油田.名称', '油田==名称', '所属.油田']), self.get_object_name(['区块==名称'])
+        labels_val = [basin_name, oil_name, block_name, self.well_id, stratum]
+        data['研究对象'] = ';'.join(labels_val)
+        # 获取非地质类对象
         labels_val = []
-        for label in labels:
+        not_obj_labels = ['钻井液.体系', '钻井液.类型']
+        for label in not_obj_labels:
             label_val = self.get_object_name([label])
-            labels_val.append(label_val)
-        labels_val.extend([self.well_id, stratum, art_type])
-        data['文档标签'] = ';'.join(labels_val)
+            if label_val and label_val in BasePara.not_obj_fluid_list:
+                labels_val.append(label_val)
+        data['非地质类对象'] = ';'.join(labels_val)
         # 获取摘要
         abstract_obj = ExtractAbstract()
         result = abstract_obj.chinese_abstract(file_fast, 3, 1)
         data['摘要'] = result['abstract']
         data['正文文本'] = result['file_text']
-        data['知识类型筛选标签'] = '井筒工程;'+art_type
+        data['业务分类'] = '井筒工程;钻井工程;'+art_type
         data['标题'] = self.well_id+art_type
+        # 获取对象属性
+        obj_data = {}
+        if block_name:
+            obj_data['区块'] = {'名称': block_name, '所属油田': oil_name}
+        if stratum:
+            obj_data['地层'] = {'层位': stratum, '所属盆地': basin_name}
+        obj_data['井'] = {'井号': self.well_id, '所属区块': block_name, '所属油田': oil_name, '目的层': stratum}
+        data['obj_label'] = obj_data
         return data
 
 

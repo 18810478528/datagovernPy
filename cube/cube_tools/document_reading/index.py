@@ -156,7 +156,9 @@ class FourSignIndex(FourSignBaseFunc):
         mongo_obj = MongoDBOP(MongoDBConfig.db_files)
         del res['base_info']
         mongo_obj.insert_dataframe(well_id, res, title=str(file_id))
-        return res_path, art_type.replace('.', ''), wells_info
+        # 文档类型确定
+        art_type = FourSignBaseFunc.confirm_art_type(art_type, file_name)
+        return res_path, art_type, wells_info
 
 
 if __name__ == '__main__':

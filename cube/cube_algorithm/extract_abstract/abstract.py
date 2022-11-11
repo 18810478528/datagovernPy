@@ -44,7 +44,7 @@ class ExtractAbstract(object):
                 if text and have_heading and not is_table and paragraph.style.name == 'Normal' and len(text) > 100:
                     normal_content.append(text)
                 # 为了解决没有标题的文章
-                if text and not normal_content:
+                if text and not normal_content and ('/=' not in text and '\t' not in text):
                     content.append(text)
         # 正文
         if normal_content:
@@ -60,6 +60,8 @@ class ExtractAbstract(object):
         else:
             result = [str(i) for i in result]
             abstract = ''.join(result)
+        if abstract and len(abstract) > 241:
+            abstract = abstract[:240] + '......'
         result_data['abstract'] = abstract
         # 如果需要正文
         if all_text:
@@ -68,7 +70,7 @@ class ExtractAbstract(object):
 
 
 if __name__ == '__main__':
-    a = r'C:\Users\huzhe\Desktop\1-1-斜更91_数据预处理.docx'
+    a = r'C:\Users\huzhe\Desktop\高42-更6_高42-更6_数据预处理.docx'
     abstract_obj = ExtractAbstract()
     res = abstract_obj.chinese_abstract(a, 3, 1)
     print(res)

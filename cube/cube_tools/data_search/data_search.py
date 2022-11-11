@@ -69,7 +69,7 @@ class SearchComponents(DataSearchBase):
         not_obj_labels = ['钻井液.体系', '钻井液.类型']
         for label in not_obj_labels:
             label_val = self.get_object_name([label])
-            if label_val and label_val in BasePara.not_obj_fluid_list:
+            if label_val:
                 labels_val.append(label_val)
         data['非地质类对象'] = ';'.join(labels_val)
         # 获取摘要

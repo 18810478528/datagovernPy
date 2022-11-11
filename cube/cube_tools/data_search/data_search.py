@@ -56,7 +56,7 @@ class SearchComponents(DataSearchBase):
         for attribute in attributes:
             val = self.get_object_name([attribute]).replace('m', '')
             data[attribute.replace('.', '')] = val
-            if attribute in ['完钻.层位', '井底.地层', '目的层']:
+            if not stratum and attribute in ['完钻.层位', '井底.地层', '目的层']:
                 stratum = val
         # 获取研究对象标签
         # # 获取盆地, 获取油田, 获取区块

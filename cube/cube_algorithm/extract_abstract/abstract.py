@@ -19,14 +19,12 @@ class ExtractAbstract(object):
         normal_content, have_heading, is_table, all_text_list = [], 0, 0, []
         result_data = {'abstract': '', 'file_text': ''}
         # 如果是fast地址
-        # if 'group' in content:
-        if 1==1:
+        if 'group' in content:
             # 获取文件
-            # fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
-            # content_buffer = fast_obj.download_buffer(content)
-            # content_bytes = BytesIO(content_buffer)
-            # document = Document(content_bytes)
-            document = Document(content)
+            fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
+            content_buffer = fast_obj.download_buffer(content)
+            content_bytes = BytesIO(content_buffer)
+            document = Document(content_bytes)
             # 获取正文
             content = []
             for paragraph in document.paragraphs:

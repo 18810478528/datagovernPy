@@ -60,6 +60,8 @@ class ExtractAbstract(object):
         else:
             result = [str(i) for i in result]
             abstract = ''.join(result)
+        if len(abstract) > 2 and abstract.startswith('，'):
+            abstract = abstract[1:]
         if abstract and len(abstract) > 241:
             abstract = abstract[:240] + '......'
         result_data['abstract'] = abstract

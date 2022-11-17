@@ -106,10 +106,15 @@ class FourSignIndex(FourSignBaseFunc):
                 for data_elem in data_elem_list:
                     # 一行
                     data_elem_pd = self.get_data_elem_pd(text, data_elem, is_table)
+                    if data_elem_pd.strip() == '】':
+                        continue
+                    # 井号特殊处理
                     if data_elem.endswith('井号'):
                         data_elem_pd = data_elem_pd.replace('井', '')
+                    # 油田特殊处理
                     elif data_elem.endswith('所属.油田'):
                         data_elem = IndexingPara.oil_field_elem
+                    # 一行数据
                     res_dict = self.index_row_dict(data_elem, data_elem_pd, '', head_index, table_mark_num1, table_row_num)
                     special_indexing_list = self.special_indexing_handle(data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num)
                     result_list.extend(special_indexing_list)

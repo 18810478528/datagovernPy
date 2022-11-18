@@ -6,7 +6,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Emu
 
 from cube.utils.base_func1 import TypeJudgment
-from cube.utils.re_expression import pattern1
+from cube.utils.re_expression import pattern1, is_title_pattern, not_title_pattern
 
 
 class TitleExtraction(object):
@@ -87,10 +87,13 @@ class TitleExtraction(object):
     def add_title_style(self, text, paragraph, have_title, position):
         """添加title
         """
+        # 如果已经有title，并且有目录，并且该段位置大于目录位置
         if have_title and self.have_catalogue and position > self.have_catalogue:
             return 1
-        if re.search(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;；’，。、‘：“《》？~！])$", text):
-            if len([i for i in re.split(pattern1, text.strip()) if i]) > 1:
+        # 如果满足条件的赋为Title
+        if re.search(is_title_pattern, text):
+            # 如果该段可以分为几句话，或者有这种情况，不可以成为title
+            if (len([i for i in re.split(pattern1, text.strip()) if i]) > 1) or (re.search(not_title_pattern, text)):
                 return 0
             try:
                 paragraph.style = "Title"

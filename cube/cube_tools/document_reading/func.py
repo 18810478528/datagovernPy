@@ -85,7 +85,7 @@ class FourSignBaseFunc(object):
     def file_name_get_well_id(text):
         """文件名获取井号
         """
-        text = re.sub(r'【.*?】|\.docx', '', text)
+        text = re.sub(r'[(（【].*?[)）】]|\.docx', '', text)
         well_id = text.split('_')[0].strip()
         return well_id
 

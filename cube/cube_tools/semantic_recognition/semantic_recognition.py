@@ -123,8 +123,8 @@ class SemanticWebRelated(SemanticWebBase):
             combination_len = 3
         # 筛选词
         real_words, real_words_array, semantic_words_len = self.get_real_words(words, heading_words, combination_len)
-        # 有特殊标题，特别处理
-        center_words = self.special_heading_handle(heading_words)
+        # 关键字识别
+        center_words = self.key_words_identification(heading_words, normal_words)
         if real_words is None:
             return None, None
         elif center_words:

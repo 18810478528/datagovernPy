@@ -21,4 +21,5 @@ pattern12 = re.compile(r'({0}){{2,5}}'.format(word_split_re))   # 去多个word_
 pattern13 = re.compile(r'日期|时间|年|月|日|深|\.时\.')   # 匹配带时间性质的概念
 
 is_title_pattern = re.compile(r"^(?![\u4e00-\u9fa5|\d][、.])[\u4e00-\u9fa5| |\t|\w|-].*(?<![\?\:,\./;；’，。、‘：“《》？~！])$")
-not_title_pattern = re.compile(r'pp(\.\+){0,2}\.\|\|[:：]\./fh\.\|\|.{3,5}')
+# not_title_pattern = re.compile(r'pp(\.\+){0,2}\.\|\|[:：]\./fh\.\|\|.{3,5}')
+not_title_pattern = re.compile(r'[:：].{2,}')

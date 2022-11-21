@@ -22,13 +22,12 @@ class SemanticPara:
     not_center_words = ['井', '井筒', '深度', '钻井', '测试']
     not_ontology_list = ['井', '井筒', '构造.单元', '开发.单元', '钻井', '定向.钻进', '钻井.地质.设计', '钻头.运行.数据',
                          '钻进', '完钻', '钻井液.完井液.损害.油层.室内.评价', '钻井液.性能.调配.及.固相.控制', "地质.录井"]
-    special_title_words = []
     ontology_key_words = [('地层.分层.数据', ['地层', '岩性']), ('设备', ['设备', '情况']), ('井口.装置', ['井口', ' 装置']),
                           ('钻具.组合', ['钻具', '组合']), ('钻具.检查', ['钻具.%检查']), ('钻时.数据', ['钻时', '录井']),
                           ('套管.数据', ['套管', '固井']), ('井斜.数据', ['井斜.%数据']), ('全烃.异常.数据表', ['全烃.%异常']),
                           ('电缆.重复.测试.数据表', ['电缆', '重复'])]
-    semantic_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构']), ('钻时', ['钻时'])]
-    # ontology_key_words = []
+    semantic_head_key_words = [('设备', ['设备', '情况']), ('装置', ['井口', '装置']), ('井身', ['井身', '结构']), ('钻时', ['钻时'])]
+    semantic_normal_key_words = [('单井', ['所属', '油田', '质量', '搬迁'])]
     common_base_words = ['基础', '基本', '数据']
 
 
@@ -139,13 +138,28 @@ class SemanticWebBase(object):
     def special_heading_handle(heading_words):
         """特殊标题处理
         """
-        for word in SemanticPara.special_title_words:
-            if word in heading_words:
-                return [(word, SemanticPara.max_related_score)]
-        for key, words in SemanticPara.semantic_key_words:
+        for key, words in SemanticPara.semantic_head_key_words:
             if all(i in heading_words for i in words):
                 return [(key, SemanticPara.max_related_score)]
         return []
+
+    @staticmethod
+    def special_normal_handle(normal_words):
+        """特殊正文关键字处理
+        """
+        for key, words in SemanticPara.semantic_normal_key_words:
+            if all(i in normal_words for i in words):
+                return [(key, SemanticPara.max_related_score)]
+        return []
+
+    def key_words_identification(self, heading_words, normal_words):
+        """不需要语义网识别的情况：一部分是关键字判断，一部分是语义网识别还不准确，先用关键字判断
+        """
+        center_words = self.special_heading_handle(heading_words)
+        if center_words:
+            return center_words
+        center_words = self.special_normal_handle(normal_words)
+        return center_words
 
     @staticmethod
     def related_cql(words, semantic):

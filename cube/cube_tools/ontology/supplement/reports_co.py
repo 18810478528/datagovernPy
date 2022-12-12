@@ -240,3 +240,5 @@ class ReportsSupplementCO(object):
 if __name__ == '__main__':
     n_obj = ReportsSupplementCO('COZJ_11_2', 'abcd_knowledge')
     n_obj.report_supplement_co('abcd')
+
+

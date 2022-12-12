@@ -1,8 +1,8 @@
 import logging
 from concurrent_log_handler import ConcurrentRotatingFileHandler
-from redis import StrictRedis
+# from redis import StrictRedis
 
-from config import BasePathConfig, RedisConfig, LoggingConfig
+from config import BasePathConfig, LoggingConfig
 
 
 class Config:

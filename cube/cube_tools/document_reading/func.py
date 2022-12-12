@@ -4,16 +4,18 @@ from cube.utils.para import type_code_split, word_split, combine_split, special_
 
 
 class IndexingPara:
-    default_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井筒.工程==钻井.工程'
-    article_data_elem = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督', '编写人', '审核人']
+    default_oil_field_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田'
+    default_elem = default_oil_field_elem+'==油田==区块==井==井筒.工程==钻井.工程'
+    article_data_elem = ['井号', '钻机.%编号', '钻井.%队长', '技术.%负责人', '审查人', '施工.%单位', '负责人', '地质.%监督',
+                         '编写人', '审核人', '编写.%单位', '录井队', '总页数', '设计人', '初审人', '复审人', '批准人']
     basin_data_elem = '盆地==名称'
-    wells_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井号'
-    oil_field_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田.名称'
-    stratum_elem = '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块==井==井筒.工程==地质.录井==录井.资料.解释==岩性.地层.解释==地质.层位.解释==地层.分层.数据==地层'
+    wells_elem = default_oil_field_elem+'==油田==区块==井==井号'
+    oil_field_elem = default_oil_field_elem+'==油田.名称'
+    stratum_elem = default_oil_field_elem+'==油田==区块==井==井筒.工程==地质.录井==录井.资料.解释==岩性.地层.解释==地质.层位.解释==地层.分层.数据==地层'
     key_name_list = [('坳陷', '盆地==一级.构造.单元'), ('凹陷', '盆地==一级.构造.单元==二级.构造.单元'),
                      ('带', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元'),
                      ('盘', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==局部.构造.单元'),
-                     ('块', '盆地==一级.构造.单元==二级.构造.单元==三级.构造.单元==构造带==构造.单元==油气田==油田==区块')]
+                     ('块', default_oil_field_elem+'==油田==区块')]
 
 
 class FourSignBaseFunc(object):
@@ -83,7 +85,7 @@ class FourSignBaseFunc(object):
     def file_name_get_well_id(text):
         """文件名获取井号
         """
-        text = re.sub(r'【.*?】|\.docx', '', text)
+        text = re.sub(r'[(（【].*?[)）】]|\.docx', '', text)
         well_id = text.split('_')[0].strip()
         return well_id
 
@@ -169,18 +171,17 @@ class FourSignBaseFunc(object):
             result_list.append(index_row)
         return result_list, data_elem_pd
 
-    def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num, article_words):
+    def structure_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num):
         """构造名称处理
         """
         result_list = []
         split_elem_list = self.split_structure_name(data_elem_pd)
-        article_words.extend([j for i, j in split_elem_list])
         for min_elem, min_elem_pd in split_elem_list:
             res_dict = self.index_row_dict(min_elem, min_elem_pd, '', head_index, table_mark_num1, table_row_num)
             result_list.append(res_dict)
         return result_list
 
-    def stratum_name_handle(self, data_elem, data_elem_pd, head_index, table_mark_num1, table_row_num):
+    def stratum_name_handle(self, data_elem_pd, head_index, table_mark_num1, table_row_num):
         """地层 界系统组段 处理
         """
         result_list = []
@@ -214,47 +215,18 @@ class FourSignBaseFunc(object):
         return well_id, wells_info
 
     @staticmethod
-    def drilling_fluid_info_dict(data_elem, data_elem_pd, well_id, basin_name, oil_name, stratum):
-        """钻井液信息
+    def confirm_art_type(art_type, file_name):
+        """确认文档类型
         """
-        drilling_fluid_info = {}
-        if data_elem_pd and well_id and (data_elem.endswith('钻井液.体系') or data_elem.endswith('钻井液.类型')):
-            drilling_fluid_info['drilling_fluid'] = data_elem_pd.replace('m', '')
-            drilling_fluid_info['well_id'] = well_id
-            drilling_fluid_info['basin_name'] = basin_name
-            drilling_fluid_info['oil_name'] = oil_name
-            drilling_fluid_info['stratum'] = stratum
-        return drilling_fluid_info
+        if art_type:
+            art_type = art_type.replace('.', '')
+        elif '完井' in file_name:
+            art_type = '完井地质总结'
+        elif '_' in file_name:
+            art_type = '完井地质总结'
+        else:
+            art_type = '钻井井史'
+        return art_type
 
-    @staticmethod
-    def get_stratum_name(data_elem, data_elem_pd):
-        """钻井液信息
-        """
-        stratum = ''
-        if data_elem_pd and (data_elem.endswith('目的层') or data_elem.endswith('完钻.层位') or data_elem.endswith('井底.地层')):
-            stratum = data_elem_pd
-        return stratum
 
-    @staticmethod
-    def get_oil_name(data_elem, data_elem_pd):
-        """钻井液信息
-        """
-        oil_name = ''
-        if data_elem_pd and data_elem.endswith('所属.油田'):
-            oil_name = data_elem_pd
-        return oil_name
-
-    @staticmethod
-    def get_block_name(data_elem, data_elem_pd, special_indexing_list):
-        """钻井液信息
-        """
-        block_name = ''
-        if data_elem_pd and data_elem.endswith('区块==名称'):
-            block_name = data_elem_pd
-        elif special_indexing_list:
-            for special_indexing in special_indexing_list:
-                if special_indexing['data'] and special_indexing['data_elem'].endswith('区块==名称'):
-                    block_name = special_indexing['data']
-                    break
-        return block_name
 

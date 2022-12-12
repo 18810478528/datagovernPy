@@ -174,16 +174,18 @@ class FormExtraction(FormExtractionFunc):
     def no_dimensional_table(self, table_output):
         """复杂表处理
         """
-        # 每行是表头的个数大于等于4个，这一行则全是表头
+        # 每行是表头的个数大于一半，且行数<2，这一行则全是表头
+        row_index = 0
         for row in table_output:
             row_head_len = len([i for i in row if i[1] == 0])
             head_rate = row_head_len/len(row)
-            if head_rate > 0.5:
+            if head_rate > 0.5 and row_index < 2:
                 for table_cell in row:
                     cell_content = table_cell[0]
                     if cell_content and TypeJudgment.is_chinese(cell_content):
                         table_cell[1] = 0
                         self.measuring_unit_small(table_cell)
+            row_index += 1
         # 复杂表输出
         pre_row = None
         for row in table_output:
@@ -210,14 +212,24 @@ class FormExtraction(FormExtractionFunc):
         old_table = self.get_table_raw_data(table_block, table_title)
         # 把整体的表格进行合并
         merge_list = self.table_merge_cell(old_table)
-        # 拆分表格
-        table_output_list = self.table_split_format(merge_list)
+        # 横向拆分表格
+        table_output_list = self.table_horizontal_split(merge_list)
         have_pd_list, only_head_list = [], []
+        # 判断表头， 纵向拆分表格
+        table_output_list1 = []
         for table_output in table_output_list:
             # 判断表头
             for row in table_output:
                 for table_cell in row:
                     self.measuring_unit(table_cell)
+            # 纵向拆分表格
+            min_table_output_list = self.table_vertical_split(table_output)
+            if min_table_output_list:
+                table_output_list1.extend(min_table_output_list)
+            else:
+                table_output_list1.append(table_output)
+        # 循环处理
+        for table_output in table_output_list1:
             # 行列数
             row_num, cols_num, table_output_new = self.count_cols_number(table_output)
             # 提取表格中的标题

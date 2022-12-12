@@ -47,13 +47,13 @@ class Pretreatment(object):
                 yield Table(child, parent)
 
     @staticmethod
-    def table_block_handle(table_str_list, level, output_file):
+    def table_block_handle(table_str_list, output_file):
         for table_str in table_str_list:
             if not table_str:
                 continue
             if '&&' in table_str:
                 table_heading = table_str.replace('&&', '')
-                if level and TypeJudgment.is_all_chinese(table_heading):
+                if TypeJudgment.is_all_chinese(table_heading):
                     output_file.add_heading(table_heading, 7)
                 continue
             output_file.add_paragraph('$$$')
@@ -99,6 +99,8 @@ class Pretreatment(object):
         # 读取文档所有part
         article_list = []
         for block in self.iter_block_items(new_input_file):
+            if block.style is None:
+                continue
             # 正文处理 标题处理  Table Normal
             if 'Table' not in block.style.name:
                 if block.text == '':
@@ -117,8 +119,8 @@ class Pretreatment(object):
         for style_name, context in article_list:
             if style_name == 'Table':
                 have_pd_list, only_head_list = extraction_obj.convert_table_to_text(context, now_head)
-                self.table_block_handle(have_pd_list, level, output_file_data)
-                self.table_block_handle(only_head_list, level, output_file_knowledge)
+                self.table_block_handle(have_pd_list, output_file_data)
+                self.table_block_handle(only_head_list, output_file_knowledge)
             elif style_name:
                 if style_name == 'Title':
                     level = 0
@@ -170,5 +172,5 @@ class Pretreatment(object):
 
 if __name__ == '__main__':
     # handler = Pretreatment(r'C:\Users\huzhe\Desktop\表格测试三篇\表格测试_hu\垦92-斜36井完井地质总结报告.docx')
-    handler = Pretreatment(r'C:\Users\huzhe\Desktop\郑373-8井完井地质总结报告.docx')
+    handler = Pretreatment(r'C:\Users\huzhe\Desktop\abc.docx')
     handler.main_function()

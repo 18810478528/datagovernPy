@@ -183,7 +183,7 @@ class FourSignTag(FourSignBaseFunc):
         identify_dict_list = list(identify_mongo_obj.get_json_list(para_label_name, ['name', 'head', 'normal']))
         # 新文件实例化
         new_file = docx.Document()
-        heading_dict, head_identify_dict_list = {}, []
+        have_head, heading_dict, head_identify_dict_list = 0, {}, []
         for paragraph in raw_document.paragraphs:
             text = paragraph.text.replace(" ", "").replace("\n", "")
             text = text.replace('【', '[').replace('】', ']')
@@ -197,7 +197,7 @@ class FourSignTag(FourSignBaseFunc):
                 new_file.add_heading(text, level=0)
             # 等级标题去出标点符号，方便标引时位置列的书写
             if style_name.startswith("Heading"):
-                heading_dict = HeadingHandle.heading_record(style_name, heading_dict, text)
+                have_head, heading_dict = 1, HeadingHandle.heading_record(style_name, heading_dict, text)
                 level = int(style_name.split(' ')[1])
                 new_file.add_heading(text, level=level)
                 # 用标题筛选识别结果
@@ -211,15 +211,16 @@ class FourSignTag(FourSignBaseFunc):
                     tagging_text = article_metadata.get(text)
                 else:
                     is_table = 1 if '--./pp' in text else 0
+                    res_identify_dict_list = head_identify_dict_list if have_head else identify_dict_list
                     if is_table == 0:
                         # 不是表格用句号切分
                         tagging_sentences = []
                         for sentence in text.split('。'):
-                            tagging_sentence = self.normal_add_tagging(sentence, head_identify_dict_list, is_table)
+                            tagging_sentence = self.normal_add_tagging(sentence, res_identify_dict_list, is_table)
                             tagging_sentences.append(tagging_sentence)
                         tagging_text = '。'.join(tagging_sentences)
                     else:
-                        tagging_text = self.normal_add_tagging(text, head_identify_dict_list, is_table)
+                        tagging_text = self.normal_add_tagging(text, res_identify_dict_list, is_table)
                 new_file.add_paragraph(tagging_text)
         fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port)
         store_path = BasePathConfig.upload_path

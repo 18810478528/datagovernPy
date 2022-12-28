@@ -108,6 +108,10 @@ class SegMarkPD(object):
                 new_words.pop()
                 word, min_word = pre_min_word + word, pre_min_word + min_word
                 new_words.append(word)
+            elif pre_type_code in ['l_'] and type_code in ['pd']:
+                new_words.pop()
+                word, min_word = pre_min_word + word, pre_min_word + min_word
+                new_words.append(word)
             # 一个字的没有词性的字和pd、t_合并
             elif len(pre_min_word) == 1 and pre_min_word == pre_type_code and type_code in ['pd', 't_']:
                 new_words.pop()
@@ -162,6 +166,6 @@ class SegMarkPD(object):
 if __name__ == '__main__':
     mark_file = r'C:\Users\huzhe\Desktop\草4-平19井完井地质总结报告_test15_知识点标注.docx'
     seg_obj = SegMarkPD()
-    a = '下入./pd.||物./pd.||华./pd.||产./pd.||外径./pp.||339.7mm./pd.||表层.%套管./po.+.||33./pd.||根./pd.||，./fh.||下深./pp.+.||357.58m./pd.||，./fh.||阻流环.%深./pp.+.||344.92m./pd.||'
+    a = '东区./l_.||15-23./pd.||'
     b = seg_obj.paragraph_seg_mark_pd(a)
     print(b)

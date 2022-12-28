@@ -1,6 +1,7 @@
 import re
 
 from cube.utils.para import type_code_split, word_split, combine_split, special_split
+from cube.utils.re_expression import pattern2
 
 
 class IndexingPara:
@@ -70,8 +71,18 @@ class FourSignBaseFunc(object):
     def title_get_well_id(text):
         """标题获取井号
         """
+        # 括号处理
+        brackets = re.search(pattern2, text)
+        if brackets:
+            brackets_words = []
+            for word in brackets.group().split(word_split):
+                if word:
+                    brackets_words.append(word.split(type_code_split)[0])
+            text = text.replace(brackets.group(), ''.join(brackets_words))
+        # 替换符号
         text = text.replace(special_split, '')
         text_split = text.split(word_split)
+        # 获取井号
         pre_min_word, pre_min_type, well_id = '', '', ''
         for word in text_split:
             min_word, min_type = word.split(type_code_split)[0], word.split(type_code_split)[-1]
@@ -227,6 +238,11 @@ class FourSignBaseFunc(object):
         else:
             art_type = '钻井井史'
         return art_type
+
+
+if __name__ == '__main__':
+    a = FourSignBaseFunc.title_get_well_id('滨182-斜17./pd.||井./o.+.||')
+    print(a)
 
 
 

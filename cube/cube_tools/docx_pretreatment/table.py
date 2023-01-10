@@ -18,12 +18,12 @@ from cube.database.fast_dfs.dfs_base_func import FastDfsBase
 from cube.database.redis.base_func import RedisBaseOP
 from cube.cube_tools.seg_mark.seg_mark import SegMark
 from docx.text.paragraph import Paragraph
-from cube.cube_tools.docx_pretreatment.Merge import merge
+from cube.cube_tools.docx_pretreatment.from_extraction import FormExtraction
 import pandas as pd
 class Pretreatment(object):
     def __init__(self):
         # self.fast_obj = FastDfsBase(FastDfsConfig.host, FastDfsConfig.port
-        self.file = 'C:/Users/l/Desktop/文档处理/输入2022.4.7/完井地质总结报告--docx/完井地质总结报告--docx/垦92-斜36井完井地质总结报告.docx'#滨404-斜1.docx 样例井1钻井井史.docx
+        self.file = 'C:/Users/l/Desktop/11111.docx'#滨404-斜1.docx 样例井1钻井井史.docx
         # redis
         redis_obj = RedisBaseOP()
         # 基础词
@@ -36,11 +36,11 @@ class Pretreatment(object):
         # print(self.combine_obj)
         # 计量单位
         self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
-        print("===========计量单位==========\n", self.unit_words)
+        # print("===========计量单位==========\n", self.unit_words)
         # 标记函数
         self.paragraph_seg_mark = SegMark()
         # 独立pp
-        self.pp = ['设计','实际']
+        self.pp = []
         # 标题等级依据
         self.level_1 = ['一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、', '九、', '十、', '十一、']
         self.level_2 = ['（一）', '（二）', '（三）', '（四）', '（五）', '（六）', '（七）', '（八）', '（九）', '（十）']
@@ -75,6 +75,8 @@ class Pretreatment(object):
                 block_type_name = {'table': block}
                 article_list.append(block_type_name)
         count = 0
+        new_doc_data = Document()
+        new_doc_knowledge = Document()
         for item in article_list:
             # 如果没有标题等级全部是正文
             if 'Heading 1' and 'Heading 2' and 'Heading 3' not in self.get_type_list():
@@ -93,22 +95,15 @@ class Pretreatment(object):
                     output_file_data.add_heading(part, level=3)
 
                 elif 'table' in item.keys():
-                    # print(1)
-                    # print(item.get('table'))
-                    old_table = []
-                    for i, row in enumerate(item.get('table').rows[:]):  # 读每行
-                        row_content = []
-                        try:
-                            for cell in row.cells[:]:  # 读一行中的所有单元格
-                                c = cell.text
-                                row_content.append(c)
-                            # print(row_content)  # 以列表形式导出每一行数据
-                        except:
-                            continue
-                        old_table.append(row_content)
-                        print(old_table)
-                    # 处理好的table列表 [[['内容',[1],0,'']]]
+                    formExtraction = FormExtraction()
+                    a = formExtraction.data_processing(item)
+                    print(a)
+                    print("-----表------")
+                    new_doc_data.add_paragraph(a[0])
+                    new_doc_data.add_paragraph("-------------------------")
 
+                    new_doc_knowledge.add_paragraph(a[1])
+                    new_doc_knowledge.add_paragraph("-------------------------")
 
 
 
@@ -142,153 +137,26 @@ class Pretreatment(object):
             # 表格对象处理
 
             elif 'table' in item.keys():
-                # print(1)
-                # print(item.get('table'))
-                old_table = []
-                for i, row in enumerate(item.get('table').rows[:]):  # 读每行
-                    row_content = []
-                    try:
-                        for cell in row.cells[:]:  # 读一行中的所有单元格
-                            c = cell.text
-                            row_content.append(c)
-                        # print(row_content)  # 以列表形式导出每一行数据
-                    except:
-                        continue
-                    old_table.append(row_content)
-                # print(old_table)
+                formExtraction = FormExtraction()
+                a = formExtraction.data_processing(item)
+                print(a)
+                new_doc_data.add_paragraph(a[0])
+                new_doc_data.add_paragraph("-------------------------")
 
-                merge_list = merge(old_table)
-                # print(merge_list)
-                table_output=[]
-                for i in merge_list:
-                    table_hang=[]
-                    for j in i:
-                        tableInfos = []
-                        # print(j[0])
-                        # print(j[1])
-                        # print(j[2])
-                        tou_data = self.paragraph_seg_mark.paragraph_seg_mark(j[0].replace(" ", ""))
+                new_doc_knowledge.add_paragraph(a[1])
+                new_doc_knowledge.add_paragraph("-------------------------")
 
-                        # print(tou_data)
-                        tou_data_sp = tou_data.split('||')
-                        tou_data_sp = [i for i in tou_data_sp if i != ""]
-                        # print(tou_data_sp)
-                        # print('-长度',len(tou_data_sp))
-                        v = re.compile(r"[。:：！!?？]")
-                        number = re.compile(r"[0-9]")
-
-                        res = v.findall(j[0])
-                        res2 = number.findall(j[0])
-                        if ('pp' in tou_data) and (len(tou_data_sp)>=10):
-                            tableInfos.append(j[0])
-                            tableInfos.append(1)
-                            tableInfos.append(j[1])
-                            tableInfos.append(j[2])
-                            for i in range(4):
-                                tableInfos.append('')
-                        elif('pp' in tou_data) and (res or res2):
-                            tableInfos.append(j[0])
-                            tableInfos.append(1)
-                            tableInfos.append(j[1])
-                            tableInfos.append(j[2])
-                            for i in range(4):
-                                tableInfos.append('')
-                        elif('pp' in tou_data) and (len(tou_data_sp) < 10):
-                            clear = re.sub('[ ]', '', j[0])
-                            tableInfos.append(clear)
-                            tableInfos.append(0)
-                            tableInfos.append(j[1])
-                            tableInfos.append(j[2])
-                            for i in range(4):
-                                tableInfos.append('')
-                        elif (j[0].replace(" ", "") in self.pp):
-
-                            clear = re.sub('[ ]', '', j[0])
-                            tableInfos.append(clear)
-                            tableInfos.append(0)
-                            tableInfos.append(j[1])
-                            tableInfos.append(j[2])
-                            for i in range(4):
-                                tableInfos.append('')
-
-                        elif("pp" not in tou_data and j[0]!=''):
-                            tableInfos.append(j[0])
-                            tableInfos.append(1)
-                            tableInfos.append(j[1])
-                            tableInfos.append(j[2])
-                            for i in range(4):
-                                tableInfos.append('')
-                        table_hang.append(tableInfos)
-                        table_hang = list(filter(None, table_hang))
-                    table_output.append(table_hang)
-                    table_output = list(filter(None, table_output))
-                # print(table_output)
-                for i in range(len(table_output)):
-                    for j in range(len(table_output[i])):
-                        # print(table_output[i][j][0])
-
-                        if table_output[i][j][1] == 0:
-                            print(table_output[i][j][0])
-                            # 判断计量单位
-                            tou_data = self.paragraph_seg_mark.paragraph_seg_mark(table_output[i][j][0].replace(" ", ""))
-                            print(tou_data)
-                            tou_data_sp = tou_data.split('||')
-                            tou_data_sp = [i for i in tou_data_sp if i != ""]
-                            # print(tou_data_sp)
-                            for pd in tou_data_sp:
-                                if 'pd' in pd:
-                                    pd_data = pd.split('./')[0]
-                                    pd_data = re.sub('[(（)）]', '', pd_data)
-                                    for key in self.unit_words.keys():
-                                        if pd_data == key:
-                                            table_output[i][j][7]=key
-                                            table_output[i][j][0] = re.sub('[，,]', '', table_output[i][j][0])
-                                            # table_output[i][j][0] = table_output[i][j][0].replace(table_output[i][j][7], '')
-                            if table_output[i][j][7] in table_output[i][j][0]:
-                                table_output[i][j][0] = table_output[i][j][0].replace(table_output[i][j][7], '')
-                                table_output[i][j][0] = re.sub('[(（)）]', '', table_output[i][j][0])
-
-                            try:
-                                # x方向表头
-                                if i-1 != -1:
-                                    a=table_output[i-1]
-                                    # print(a)
-                                    for k in table_output[i-1]:
-                                        #包含 且是表头
-                                        if (set(table_output[i][j][2])<set(k[2])) and (k[1]==0):
-                                            table_output[i][j][4] = k[6]
-                                        # x方向索引相等 且内容相等
-                                        elif(table_output[i][j][2] ==k[2]) and (table_output[i][j][0] ==k[0]):
-                                            table_output[i][j][4] = k[6]
-
-
-                                # y方向表头
-                                # print(table_output[i][j][0])
-                                if j-1 != -1:
-                                    if(set(table_output[i][j][3])<set(table_output[i][j-1][3])) and (table_output[i][j-1][1]==0):
-                                         if table_output[i][j][6] == '':
-                                             table_output[i][j][5]=table_output[i][j-1][0]
-                                         else:
-                                             table_output[i][j][5]=table_output[i][j-1][6]
-                                    elif(table_output[i][j][3] ==table_output[i][j-1][3]) and (table_output[i][j][0] ==table_output[i][j-1][0]):
-                                         table_output[i][j][5] = table_output[i][j-1][5]
-
-                                #     print(b)
-                                # print("-----")
-                                print(table_output[i][j])
-                                #合并表头
-                            except IndexError:
-                                pass
-                #     print("-------行-------")
-                # for i in table_output:
-                #     print(i)
-                # print(table_output)
                 print("--------表---------")
             elif 'toc' in item.keys():
                 continue
             # 其他 类型  直接跳过
             else:
                 continue
+            new_doc_data.save('C:/Users/l/Desktop/11111--输出.docx')
+            new_doc_knowledge.save('C:/Users/l/Desktop/11111_knowledge.docx')
+
+            # tou_data = self.paragraph_seg_mark.paragraph_seg_mark("斜深m")
+            # print(tou_data)
 
 
 

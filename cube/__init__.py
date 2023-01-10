@@ -13,8 +13,8 @@ def create_app(mode_name):
     # 实例化Session
     Session(app)
     # 注册蓝图
-    from cube.admin import admin_blue
-    app.register_blueprint(admin_blue)
+    # from cube.admin import admin_blue
+    # app.register_blueprint(admin_blue)
     from cube.cube_api.ontology import ontology_blue
     app.register_blueprint(ontology_blue)
     from cube.cube_api.find_new_words import find_word_blue

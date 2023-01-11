@@ -27,9 +27,9 @@ class SegMark(object):
         self.special_words_dict = self.words_dict_obj.get_hash('words_dict', 'base_special_words')
         self.combine_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_words')
         self.combine_special_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_special_words')
-        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
-        # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\combine_words.txt')
-        # jieba_base_word.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
+        jieba.load_userdict(r'/home/bmsmart/lxxtest/v1.0-smart-data-govern-py/data/base_words.txt')
+        jieba.load_userdict(r'/home/bmsmart/lxxtest/v1.0-smart-data-govern-py/data/combine_words.txt')
+        jieba_base_word.load_userdict(r'/home/bmsmart/lxxtest/v1.0-smart-data-govern-py/data/base_words.txt')
 
     def record_none_words(self, try_word, text):
         """记录不存在值

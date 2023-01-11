@@ -191,6 +191,8 @@ class FormExtraction(FormExtractionFunc):
         for row in table_output:
             pre_cell = None
             for cell_index, table_cell in enumerate(row):
+                if table_cell[0] == "胡哲":
+                    a = 1
                 self.x_header(table_cell, pre_cell)
                 try:
                     next_cell = row[cell_index+1]

@@ -6,7 +6,10 @@
 # 导入create_app函数
 from cube import create_app
 from config import ProjectConfig
+from initialization import Initialization
 
+init_obj = Initialization()
+init_obj.words_dict_initialization()
 # 调用工厂函数，传入开发模式的配置信息
 # production or development
 app = create_app(mode_name=ProjectConfig.mode_name)

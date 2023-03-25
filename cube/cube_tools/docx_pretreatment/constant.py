@@ -2,7 +2,11 @@
 
 class BaseConstant:
     # 默认表头
-    default_table_head = ['设计', '实际', '井底地层', '界', '系', '统', '组', '段']
+    # # 胜利油田数据治理临时设置
+    default_table_head1 = ['设计', '实际', '井底地层', '界', '系', '统', '组', '段']
+    # # 大庆油田测试临时设置
+    default_table_head2 = ['X，m', 'Y，m', '井位设计', '地质分层']
+    default_table_head = default_table_head1+default_table_head2
     # pp不能作为表头
     pp_not_pp_list = ['钻井液体系']
     # 括号里不能作为单位

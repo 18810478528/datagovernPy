@@ -167,26 +167,46 @@ class FormExtractionFunc(object):
         """
         table_output_list = []
         first_row_satisfies, second_row_satisfies, first_row, x_max1 = 0, 0, None, None
-        # 第一行有两个单元格, 且并且该行所有单元格y方向结束索引都一样
-        if len(table_output) > 1 and len(table_output[0]) == 2:
-            first_row = table_output[0]
-            all_start_y = set([i[3][-1] for i in first_row])
-            if len(all_start_y) == 1:
-                first_row_satisfies = 1
-        # 如果第一行满足,第二行有单元格和第一行第一个单元格对齐，且第二行单元格数超过4
-        if first_row_satisfies:
-            x_max1, second_row = first_row[0][2][-1], table_output[1]
-            row1, row2 = [cell for cell in second_row if cell[2][-1] <= x_max1], [cell for cell in second_row if x_max1 < cell[2][0]]
-            if any([cell[2][-1] == x_max1 for cell in second_row]) and len(row1) > 2 and len(row2) > 2:
-                second_row_satisfies = 1
+        # =========================
+        # 大庆油田测试临时加的
+        if len(table_output) > 1 and len(table_output[0]) > 1 and table_output[0][-1][0] == '地质分层':
+            if len(table_output[1]) > 1 and table_output[1][-1][0] in ['厚度', '底深']:
+                x_max1 = table_output[0][-1][2][0]-1
+                first_row_satisfies, second_row_satisfies = 1, 1
+                # 目的层之前为pd 这里为pp
+                for row in table_output:
+                    is_break = 0
+                    for table_cell in row:
+                        if table_cell[0] == '目的层':
+                            table_cell[1] = 0
+                            is_break = 1
+                            break
+                    if is_break:
+                        break
+        # =========================
+        else:
+            # 第一行有两个单元格, 且并且该行所有单元格y方向结束索引都一样
+            if len(table_output) > 1 and len(table_output[0]) == 2:
+                first_row = table_output[0]
+                all_start_y = set([i[3][-1] for i in first_row])
+                if len(all_start_y) == 1:
+                    first_row_satisfies = 1
+            # 如果第一行满足,第二行有单元格和第一行第一个单元格对齐，且第二行单元格数超过4
+            if first_row_satisfies:
+                x_max1, second_row = first_row[0][2][-1], table_output[1]
+                row1, row2 = [cell for cell in second_row if cell[2][-1] <= x_max1], [cell for cell in second_row if x_max1 < cell[2][0]]
+                if any([cell[2][-1] == x_max1 for cell in second_row]) and len(row1) > 2 and len(row2) > 2:
+                    second_row_satisfies = 1
         # 如果第一行满足
         if first_row_satisfies and second_row_satisfies:
             table_output1, table_output2 = [], []
             # 循环切分每行,以第一行第一个单元格的最大x为分割条件
             for row in table_output:
                 row1, row2 = [cell for cell in row if cell[2][-1] <= x_max1], [cell for cell in row if x_max1 < cell[2][0]]
-                table_output1.append(row1)
-                table_output2.append(row2)
+                if row1:
+                    table_output1.append(row1)
+                if row2:
+                    table_output2.append(row2)
             table_output_list.append(table_output1)
             table_output_list.append(table_output2)
         return table_output_list

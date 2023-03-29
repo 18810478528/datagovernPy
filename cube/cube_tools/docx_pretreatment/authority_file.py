@@ -102,7 +102,7 @@ class Pretreatment(object):
             if block.style is None:
                 continue
             # 正文处理 标题处理  Table Normal
-            if 'Table' not in block.style.name:
+            if 'Table' not in block.style.name or 'TableCaption' in block.style.name:
                 if block.text == '':
                     continue
                 article_list.append((block.style.name, block.text))

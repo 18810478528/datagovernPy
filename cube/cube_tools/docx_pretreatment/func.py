@@ -17,6 +17,7 @@ class FormExtractionFunc(object):
         self.paragraph_seg_mark = SegMark()
         redis_obj = self.paragraph_seg_mark.words_dict_obj
         self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+        print()
 
     @staticmethod
     def row_col_merge(row_col, *args):
@@ -357,7 +358,8 @@ class FormExtractionFunc(object):
                     break
         elif pre_row:
             for pre_cell in pre_row:
-                if (set(table_cell[2]) <= set(pre_cell[2])) or (not pre_cell[0] and set(pre_cell[2]) <= set(table_cell[2])):
+                # if (set(table_cell[2]) <= set(pre_cell[2])) or (not pre_cell[0] and set(pre_cell[2]) <= set(table_cell[2])):
+                if (set(table_cell[2]) <= set(pre_cell[2])) :
                     table_cell[5] = pre_cell[6] if pre_cell[1] == 0 else pre_cell[5]
                     if not table_cell[7]:
                         table_cell[7] = pre_cell[7]
@@ -436,7 +438,8 @@ class FormExtractionFunc(object):
             return 1
         # 如果不是纵向表，且第一列的全是表头，则为三维表
         first_col_head = [1 for row in table_output if row[0][1] == 0]
-        if len(first_col_head) / len(table_output) > 0.7:
+        second_col_head = [1 for row in table_output if row[1][1] == 0]
+        if (len(first_col_head)+ len(second_col_head)) / len(table_output) > 0.5:
             return 3
         return 0
 

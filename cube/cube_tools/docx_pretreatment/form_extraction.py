@@ -37,12 +37,12 @@ class FormExtraction(FormExtractionFunc):
         # 1.在默认列表中 。2. 序号开头且有汉字的为表头
         if (table_content in BaseConstant.default_table_head) or 'θ' in table_content:
             table_head = 0
-        elif serial_start.match(table_content) and have_chinese:
-            if match_start_num.match(table_content):
-                if float(match_start_num.match(table_content).group()) < 30:
-                    table_content, table_head = re.sub(serial_start, '', table_content), 0
-            else:
-                table_content, table_head = re.sub(serial_start, '', table_content), 0
+        # elif serial_start.match(table_content) and have_chinese:
+        #     if match_start_num.match(table_content):
+        #         if float(match_start_num.match(table_content).group()) < 30:
+        #             table_content, table_head = re.sub(serial_start, '', table_content), 0
+        #     else:
+        #         table_content, table_head = re.sub(serial_start, '', table_content), 0
         # 分号结尾
         elif table_content.endswith(':') or table_content.endswith('：'):
             table_content, table_head = re.sub(r'[:：]', '', table_content), 0
@@ -191,7 +191,7 @@ class FormExtraction(FormExtractionFunc):
         for row in table_output:
             pre_cell = None
             for cell_index, table_cell in enumerate(row):
-                if table_cell[0] == "胡哲":
+                if table_cell[0] == "0.3":
                     a = 1
                 self.x_header(table_cell, pre_cell)
                 try:
@@ -251,17 +251,17 @@ class FormExtraction(FormExtractionFunc):
                     have_pd_str, only_head_str = self.output_result(table_output)
                 # 二维表
                 elif is_two_dimension:
-                    # 第一、二行为表头的个数, 第一、二列为表头的个数
-                    is_portrait = self.two_dimension_is_portrait(table_output)
-                    # 列为表头
-                    if is_portrait == 1:
-                        have_pd_str, only_head_str = self.two_dimensional_portrait(table_output, cols_num)
-                    # 行为表头
-                    elif is_portrait == 0:
-                        have_pd_str, only_head_str = self.two_dimensional_horizontal(table_output)
-                    # 三维表
-                    else:
-                        have_pd_str, only_head_str = self.no_dimensional_table(table_output)
+                    # # 第一、二行为表头的个数, 第一、二列为表头的个数
+                    # is_portrait = self.two_dimension_is_portrait(table_output)
+                    # # 列为表头
+                    # if is_portrait == 1:
+                    #     have_pd_str, only_head_str = self.two_dimensional_portrait(table_output, cols_num)
+                    # # 行为表头
+                    # elif is_portrait == 0:
+                    #     have_pd_str, only_head_str = self.two_dimensional_horizontal(table_output)
+                    # # 三维表
+                    # else:
+                    have_pd_str, only_head_str = self.no_dimensional_table(table_output)
                 else:
                     # 复杂表
                     have_pd_str, only_head_str = self.no_dimensional_table(table_output)

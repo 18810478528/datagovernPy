@@ -1,7 +1,5 @@
 import re
-import pandas
-import math
-import itertools
+
 
 import pandas as pd
 
@@ -473,24 +471,23 @@ class FormExtractionFunc(object):
             return first_col_values[0]
         return ''
 
-    @staticmethod
-    def get_table_raw_data(table_block, table_title):
-        old_table = []
-        # 按行读取表格
-        # # 如果有特殊情况，按特殊情况处理
-        if table_title in BaseConstant.special_table_record.keys():
-            for row in table_block.rows[:]:
-                row_content = []
-                for cell in row.cells[:]:
-                    cell_text = cell.text
-                    for special_word in BaseConstant.special_table_record[table_title]:
-                        if cell_text.endswith(special_word):
-                            cell_text = ''
-                            break
-                    row_content.append(cell_text)
-                old_table.append(row_content)
-        else:
-            for row in table_block.rows[:]:
-                row_content = [cell.text for cell in row.cells[:]]
-                old_table.append(row_content)
-        return old_table
+def data_handle(merge_list):
+    table_output = []
+    for i in range(len(merge_list)):
+        table_hang = []
+        for j in range(len(merge_list[i])):
+            try:
+                tableInfos = []
+                tableInfos.append(merge_list[i][j][0])
+                tableInfos.append(1)
+                tableInfos.append(merge_list[i][j][1])
+                tableInfos.append(merge_list[i][j][2])
+                for k in range(4):
+                    tableInfos.append('')
+                table_hang.append(tableInfos)
+            except IndexError:
+                pass
+        table_output.append(table_hang)
+    return table_output
+
+

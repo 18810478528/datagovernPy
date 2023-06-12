@@ -7,7 +7,7 @@ from docx import Document
 
 from config import FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
-from cube.database.redis.base_func import RedisBaseOP
+from cube.utils.base_func import g_words_dict, g_special_words_dict, g_combine_words_dict, g_combine_special_words_dict
 from cube.utils.base_func1 import type_judgment, TypeJudgment, jieba_base_word
 from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import pattern3
@@ -22,11 +22,10 @@ class SegMark(object):
     def __init__(self):
         self.words_none = []  # 词库中没有的词
         # 加载词库
-        self.words_dict_obj = RedisBaseOP()
-        self.words_dict = self.words_dict_obj.get_hash('words_dict', 'base_words')
-        self.special_words_dict = self.words_dict_obj.get_hash('words_dict', 'base_special_words')
-        self.combine_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_words')
-        self.combine_special_words_dict = self.words_dict_obj.get_hash('words_dict', 'combine_special_words')
+        self.words_dict = g_words_dict
+        self.special_words_dict = g_special_words_dict
+        self.combine_words_dict = g_combine_words_dict
+        self.combine_special_words_dict = g_combine_special_words_dict
         # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
         # jieba.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\combine_words.txt')
         # jieba_base_word.load_userdict(r'D:\work\code\v1.0-smart-data-govern-py\data\base_words.txt')
@@ -191,8 +190,7 @@ class COSegMark(object):
     """专为概念本体分词（只用基本词分词）
     """
     def __init__(self):
-        words_dict_obj = RedisBaseOP()
-        self.words_dict = words_dict_obj.get_hash('words_dict', 'base_words')
+        self.words_dict = g_words_dict
 
     def seg_mark(self, text, split_fh):
         # 设置长词最大长度

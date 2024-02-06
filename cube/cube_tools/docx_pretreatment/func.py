@@ -7,6 +7,7 @@ import pandas as pd
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.seg_mark.seg_mark import SegMark
+from cube.utils.base_func import g_words_dict_obj
 from cube.utils.base_func1 import TypeJudgment
 
 
@@ -15,8 +16,8 @@ class FormExtractionFunc(object):
     """
     def __init__(self):
         self.paragraph_seg_mark = SegMark()
-        redis_obj = self.paragraph_seg_mark.words_dict_obj
-        self.unit_words = redis_obj.get_hash('words_dict', 'unit_words')
+        # redis_obj = self.paragraph_seg_mark.words_dict_obj
+        self.unit_words = g_words_dict_obj.get_hash('words_dict', 'unit_words')
 
     @staticmethod
     def row_col_merge(row_col, *args):
@@ -507,6 +508,9 @@ class FormExtractionFunc(object):
                 old_table.append(row_content)
         else:
             for row in table_block.rows[:]:
-                row_content = [cell.text for cell in row.cells[:]]
+                try:
+                    row_content = [cell.text for cell in row.cells[:]]
+                except:
+                    continue
                 old_table.append(row_content)
         return old_table

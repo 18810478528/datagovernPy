@@ -147,7 +147,7 @@ class FourSignTag(FourSignBaseFunc):
             none_pd_sentence = text
         # 匹配识别结果
         for item in identify_dict_list:
-            if none_pd_sentence in item['normal']:
+            if none_pd_sentence in item.get('normal', ''):
                 identify_dict = item
                 break
         if not identify_dict:

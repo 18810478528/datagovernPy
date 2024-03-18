@@ -7,7 +7,7 @@ from docx import Document
 
 from config import FastDfsConfig
 from cube.database.fast_dfs.dfs_base_func import FastDfsBase
-from cube.utils.base_func import g_words_dict, g_special_words_dict, g_combine_words_dict, g_combine_special_words_dict
+from cube.utils.inni_dict import g_words_dict, g_special_words_dict, g_combine_words_dict, g_combine_special_words_dict
 from cube.utils.base_func1 import type_judgment, TypeJudgment, jieba_base_word
 from cube.utils.para import word_split, type_code_split, combine_split, special_split
 from cube.utils.re_expression import pattern3

@@ -7,7 +7,7 @@ import pandas as pd
 
 from cube.cube_tools.docx_pretreatment.constant import BaseConstant
 from cube.cube_tools.seg_mark.seg_mark import SegMark
-from cube.utils.base_func import g_words_dict_obj
+from cube.utils.inni_dict import g_words_dict_obj
 from cube.utils.base_func1 import TypeJudgment
 
 
